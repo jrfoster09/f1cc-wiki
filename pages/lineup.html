@@ -629,18 +629,18 @@ const F1_PAIRINGS = {
   alpine:       ['jk_67', 'ff_19']  // #67 Julian Kondra, #19 Frederik Frid (ROOKIE)
 };
 
-// In F2: Promoted to F1 (Premier, Melon, Frid, Porter) and Tim Mittens removed
+// Official confirmed 2027 F2 Grid (complete 20-driver lineup)
 const F2_PAIRINGS = {
-  rodin:         [null, 'rk_19'],    // TBD, #19 Ricardo Kaka (ROOKIE) [Melon promoted to F1]
+  rodin:         ['jt_74', 'kn_47'], // #74 Jayden Tan (ROOKIE), #47 Kaizer Navarro (ROOKIE)
   trident:       ['at_76', 'dp_88'], // #76 Alex Thompson, #88 Daniel Park
-  aix:           ['jg_43', 'jv_45'], // #43 Jaromir Grunt, #45 Jacob Vavro
-  var:           [null, null],       // TBD, TBD [Frid & Premier promoted to F1]
-  invicta:       ['md_03', null],    // #33 Marek Dubišar, TBD [Porter promoted to F1]
-  hitech:        [null, 'kr_86'],    // TBD, #86 Kanata Rivington [Tim Mittens removed]
-  campos:        ['mo_54', 'ta_10'], // #54 Marcos Olmedo, #10 Takumi Aizawa
+  aix:           ['sg_20', 'jv_45'], // #20 Soren Geady (ROOKIE), #45 Jacob Vavro
+  var:           ['re_66', 'mk_52'], // #66 Reinier Ekitike (ROOKIE), #52 Morial Krominom (ROOKIE)
+  invicta:       ['md_03', 'lw_57'], // #33 Marek Dubišar, #57 Lily Wiśniewska (ROOKIE)
+  hitech:        ['jj_17', 'kr_86'], // #17 Jordan Junter (ROOKIE), #86 Kanata Rivington
+  campos:        ['al_20', 'ta_10'], // #20 Alex Lolki (ROOKIE), #10 Takumi Aizawa
   dams:          ['kc_44', 'ya_29'], // #44 Kodiak Callahan, #29 Yann Asdelion
-  mp_motorsport: ['cm_75', 'jk_34'], // #75 Charles Mounir, #34 Jan Kaskela (ROOKIE)
-  prema:         ['ap_09', 'vj_55']  // #9 Andrew Price, #55 Vladimir Jaximus III (ROOKIE)
+  mp_motorsport: ['py_12', 'jk_34'], // #12 Proto Yagami (ROOKIE), #34 Jan Kaskela
+  prema:         ['ap_09', 'vj_55']  // #9 Andrew Price, #55 Vladimir Jaximus III
 };
 
 // Custom display name overrides to match exact visual
@@ -651,7 +651,10 @@ const DISPLAY_NAMES = {
 
 // Exact rookies with gold highlight
 const ROOKIES_F1 = new Set(['cp_02', 'rm_14', 'hp_26', 'ff_19']);
-const ROOKIES_F2 = new Set(['vj_55', 'jk_34', 'rk_19']);
+const ROOKIES_F2 = new Set([
+  'jt_74', 'kn_47', 'sg_20', 're_66', 'mk_52',
+  'lw_57', 'jj_17', 'al_20', 'py_12'
+]);
 
 let CURRENT_SERIES = 'f1';
 

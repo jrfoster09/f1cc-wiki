@@ -122,7 +122,7 @@
       });
       const allStars = champIcons;
 
-      const has2026Seat = d.seasons['2026'] || d.seasons['2026_f2'];
+      const hasActiveSeat = d.seasons['2026'] || d.seasons['2026_f2'] || d.seasons['2027'] || d.seasons['2027_f2'];
       const isRetired = d.status === 'retired';
       const isPrincipal = d.status === 'principal';
 
@@ -137,7 +137,7 @@
         badgesHtml = `<span class="team-pill" style="background:var(--status-principal-bg);color:var(--status-principal-text);border-color:var(--status-principal-border)">Team Principal 👔</span>`;
       } else if (!selectedYear && isRetired) {
         badgesHtml = `<span class="team-pill" style="background:var(--status-retired-bg);color:var(--status-retired-text);border-color:var(--status-retired-border)">Retired</span>`;
-      } else if (!selectedYear && !has2026Seat) {
+      } else if (!selectedYear && !hasActiveSeat) {
         const lastKey = seasons[0];
         const sClass = lastKey?.includes('_f2') ? 'tag-f2' : 'tag-f1';
         const sLabel = lastKey?.includes('_f2') ? 'F2' : 'F1';

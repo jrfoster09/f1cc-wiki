@@ -387,9 +387,12 @@ async function init() {
             `<span class="series-tag tag-f2" style="margin-left:8px; font-size:10px; vertical-align:middle;">F2</span>` :
             `<span class="series-tag tag-f1" style="margin-left:8px; font-size:10px; vertical-align:middle;">F1</span>`;
 
+    const isUpcomingSeason = DB.seasons[yearKey]?.status === 'upcoming';
     const champPos = champData?.champPos;
-    const champPosLabel = champPos === 1 ? '<img src="../assets/WDC.svg" class="trophy-icon sm" alt="WDC" style="margin-right:4px">Champion' : champPos ? `P${champPos}` : '—';
-    const champColor = champPos === 1 ? 'var(--gold)' : champPos <= 3 ? 'var(--silver)' : 'var(--text-primary)';
+    const champPosLabel = isUpcomingSeason
+      ? 'Upcoming'
+      : (champPos === 1 ? '<img src="../assets/WDC.svg" class="trophy-icon sm" alt="WDC" style="margin-right:4px">Champion' : champPos ? `P${champPos}` : '—');
+    const champColor = isUpcomingSeason ? 'var(--text-muted)' : (champPos === 1 ? 'var(--gold)' : champPos <= 3 ? 'var(--silver)' : 'var(--text-primary)');
 
     // Academy pill (shown for F2 seasons only)
     let academyHtml = '';

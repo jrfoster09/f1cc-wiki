@@ -1172,6 +1172,15 @@
           "teams": [
             "prema"
           ]
+        },
+        "2027_f2": {
+          "team": "prema",
+          "pos": null,
+          "points": 0,
+          "teams": [
+            "prema"
+          ],
+          "number": 9
         }
       },
       "flag": "de"
@@ -1240,6 +1249,15 @@
           "teams": [
             "dams"
           ]
+        },
+        "2027_f2": {
+          "team": "dams",
+          "pos": null,
+          "points": 0,
+          "teams": [
+            "dams"
+          ],
+          "number": 44
         }
       },
       "flag": "au"
@@ -1257,6 +1275,15 @@
           "teams": [
             "dams"
           ]
+        },
+        "2027_f2": {
+          "team": "dams",
+          "pos": null,
+          "points": 0,
+          "teams": [
+            "dams"
+          ],
+          "number": 29
         }
       },
       "flag": "fr"
@@ -1333,6 +1360,15 @@
           "teams": [
             "campos"
           ]
+        },
+        "2027_f2": {
+          "team": "campos",
+          "pos": null,
+          "points": 0,
+          "teams": [
+            "campos"
+          ],
+          "number": 10
         }
       },
       "flag": "jp"
@@ -1358,6 +1394,15 @@
           "teams": [
             "trident"
           ]
+        },
+        "2027_f2": {
+          "team": "trident",
+          "pos": null,
+          "points": 0,
+          "teams": [
+            "trident"
+          ],
+          "number": 76
         }
       },
       "flag": "gb"
@@ -1375,6 +1420,15 @@
           "teams": [
             "trident"
           ]
+        },
+        "2027_f2": {
+          "team": "trident",
+          "pos": null,
+          "points": 0,
+          "teams": [
+            "trident"
+          ],
+          "number": 88
         }
       },
       "flag": "kr"
@@ -1392,6 +1446,15 @@
           "teams": [
             "invicta"
           ]
+        },
+        "2027_f2": {
+          "team": "invicta",
+          "pos": null,
+          "points": 0,
+          "teams": [
+            "invicta"
+          ],
+          "number": 33
         }
       },
       "flag": "cz"
@@ -1451,6 +1514,15 @@
           "teams": [
             "hitech"
           ]
+        },
+        "2027_f2": {
+          "team": "hitech",
+          "pos": null,
+          "points": 0,
+          "teams": [
+            "hitech"
+          ],
+          "number": 86
         }
       },
       "flag": "jp"
@@ -1519,6 +1591,15 @@
           "teams": [
             "aix"
           ]
+        },
+        "2027_f2": {
+          "team": "aix",
+          "pos": null,
+          "points": 0,
+          "teams": [
+            "aix"
+          ],
+          "number": 45
         }
       },
       "flag": "sk"
@@ -1608,6 +1689,15 @@
           "teams": [
             "prema"
           ]
+        },
+        "2027_f2": {
+          "team": "prema",
+          "pos": null,
+          "points": 0,
+          "teams": [
+            "prema"
+          ],
+          "number": 55
         }
       },
       "photo": null,
@@ -1627,6 +1717,15 @@
           "teams": [
             "mp_motorsport"
           ]
+        },
+        "2027_f2": {
+          "team": "mp_motorsport",
+          "pos": null,
+          "points": 0,
+          "teams": [
+            "mp_motorsport"
+          ],
+          "number": 34
         }
       },
       "photo": null,
@@ -1664,6 +1763,186 @@
       "seasons": {},
       "photo": null,
       "flag_emoji": "🇸🇰"
+    },
+    "jt_74": {
+      "flag": "my",
+      "name": "Jayden Tan",
+      "number": 74,
+      "seasons": {
+        "2027_f2": {
+          "team": "rodin",
+          "pos": null,
+          "points": 0,
+          "teams": [
+            "rodin"
+          ],
+          "number": 74
+        }
+      },
+      "photo": null,
+      "flag_emoji": "🇲🇾",
+      "academy": "mercedes",
+      "rookie": true
+    },
+    "kn_47": {
+      "flag": "ph",
+      "name": "Kaizer Navarro",
+      "number": 47,
+      "seasons": {
+        "2027_f2": {
+          "team": "rodin",
+          "pos": null,
+          "points": 0,
+          "teams": [
+            "rodin"
+          ],
+          "number": 47
+        }
+      },
+      "photo": null,
+      "flag_emoji": "🇵🇭",
+      "academy": "alpine",
+      "rookie": true
+    },
+    "sg_20": {
+      "flag": "ca",
+      "name": "Soren Geady",
+      "number": 20,
+      "seasons": {
+        "2027_f2": {
+          "team": "aix",
+          "pos": null,
+          "points": 0,
+          "teams": [
+            "aix"
+          ],
+          "number": 20
+        }
+      },
+      "photo": null,
+      "flag_emoji": "🇨🇦",
+      "academy": "mercedes",
+      "rookie": true
+    },
+    "re_66": {
+      "flag": "fr",
+      "name": "Reinier Ekitike",
+      "number": 66,
+      "seasons": {
+        "2027_f2": {
+          "team": "var",
+          "pos": null,
+          "points": 0,
+          "teams": [
+            "var"
+          ],
+          "number": 66
+        }
+      },
+      "photo": null,
+      "flag_emoji": "🇫🇷",
+      "academy": "alpine",
+      "rookie": true
+    },
+    "mk_52": {
+      "flag": "it",
+      "name": "Morial Krominom",
+      "number": 52,
+      "seasons": {
+        "2027_f2": {
+          "team": "var",
+          "pos": null,
+          "points": 0,
+          "teams": [
+            "var"
+          ],
+          "number": 52
+        }
+      },
+      "photo": null,
+      "flag_emoji": "🇮🇹",
+      "academy": "haas",
+      "rookie": true
+    },
+    "lw_57": {
+      "flag": "pl",
+      "name": "Lily Wiśniewska",
+      "number": 57,
+      "seasons": {
+        "2027_f2": {
+          "team": "invicta",
+          "pos": null,
+          "points": 0,
+          "teams": [
+            "invicta"
+          ],
+          "number": 57
+        }
+      },
+      "photo": null,
+      "flag_emoji": "🇵🇱",
+      "academy": "haas",
+      "rookie": true
+    },
+    "jj_17": {
+      "flag": "us",
+      "name": "Jordan Junter",
+      "number": 17,
+      "seasons": {
+        "2027_f2": {
+          "team": "hitech",
+          "pos": null,
+          "points": 0,
+          "teams": [
+            "hitech"
+          ],
+          "number": 17
+        }
+      },
+      "photo": null,
+      "flag_emoji": "🇺🇸",
+      "academy": "alpine",
+      "rookie": true
+    },
+    "al_20": {
+      "flag": "au",
+      "name": "Alex Lolki",
+      "number": 20,
+      "seasons": {
+        "2027_f2": {
+          "team": "campos",
+          "pos": null,
+          "points": 0,
+          "teams": [
+            "campos"
+          ],
+          "number": 20
+        }
+      },
+      "photo": null,
+      "flag_emoji": "🇦🇺",
+      "academy": null,
+      "rookie": true
+    },
+    "py_12": {
+      "flag": "au",
+      "name": "Proto Yagami",
+      "number": 12,
+      "seasons": {
+        "2027_f2": {
+          "team": "mp_motorsport",
+          "pos": null,
+          "points": 0,
+          "teams": [
+            "mp_motorsport"
+          ],
+          "number": 12
+        }
+      },
+      "photo": null,
+      "flag_emoji": "🇦🇺",
+      "academy": null,
+      "rookie": true
     }
   },
   "seasons": {
@@ -5431,6 +5710,409 @@
       ],
       "champion_driver": "rm_14",
       "champion_constructor": "rodin"
+    },
+    "2027_f2": {
+      "year": 2027,
+      "rounds": 0,
+      "status": "upcoming",
+      "series": "f2",
+      "champion_driver": null,
+      "champion_constructor": null,
+      "driver_standings": [
+        {
+          "pos": 1,
+          "driver": "jt_74",
+          "team": "rodin",
+          "teams": [
+            "rodin"
+          ],
+          "academy": "mercedes",
+          "points": 0,
+          "wins": 0,
+          "sprint_wins": 0,
+          "podiums": 0,
+          "poles": 0,
+          "fastest_laps": 0,
+          "races": 0
+        },
+        {
+          "pos": 2,
+          "driver": "kn_47",
+          "team": "rodin",
+          "teams": [
+            "rodin"
+          ],
+          "academy": "alpine",
+          "points": 0,
+          "wins": 0,
+          "sprint_wins": 0,
+          "podiums": 0,
+          "poles": 0,
+          "fastest_laps": 0,
+          "races": 0
+        },
+        {
+          "pos": 3,
+          "driver": "at_76",
+          "team": "trident",
+          "teams": [
+            "trident"
+          ],
+          "academy": "mercedes",
+          "points": 0,
+          "wins": 0,
+          "sprint_wins": 0,
+          "podiums": 0,
+          "poles": 0,
+          "fastest_laps": 0,
+          "races": 0
+        },
+        {
+          "pos": 4,
+          "driver": "dp_88",
+          "team": "trident",
+          "teams": [
+            "trident"
+          ],
+          "academy": "mercedes",
+          "points": 0,
+          "wins": 0,
+          "sprint_wins": 0,
+          "podiums": 0,
+          "poles": 0,
+          "fastest_laps": 0,
+          "races": 0
+        },
+        {
+          "pos": 5,
+          "driver": "sg_20",
+          "team": "aix",
+          "teams": [
+            "aix"
+          ],
+          "academy": "mercedes",
+          "points": 0,
+          "wins": 0,
+          "sprint_wins": 0,
+          "podiums": 0,
+          "poles": 0,
+          "fastest_laps": 0,
+          "races": 0
+        },
+        {
+          "pos": 6,
+          "driver": "jv_45",
+          "team": "aix",
+          "teams": [
+            "aix"
+          ],
+          "academy": "mclaren",
+          "points": 0,
+          "wins": 0,
+          "sprint_wins": 0,
+          "podiums": 0,
+          "poles": 0,
+          "fastest_laps": 0,
+          "races": 0
+        },
+        {
+          "pos": 7,
+          "driver": "re_66",
+          "team": "var",
+          "teams": [
+            "var"
+          ],
+          "academy": "alpine",
+          "points": 0,
+          "wins": 0,
+          "sprint_wins": 0,
+          "podiums": 0,
+          "poles": 0,
+          "fastest_laps": 0,
+          "races": 0
+        },
+        {
+          "pos": 8,
+          "driver": "mk_52",
+          "team": "var",
+          "teams": [
+            "var"
+          ],
+          "academy": "haas",
+          "points": 0,
+          "wins": 0,
+          "sprint_wins": 0,
+          "podiums": 0,
+          "poles": 0,
+          "fastest_laps": 0,
+          "races": 0
+        },
+        {
+          "pos": 9,
+          "driver": "md_03",
+          "team": "invicta",
+          "teams": [
+            "invicta"
+          ],
+          "academy": "audi",
+          "points": 0,
+          "wins": 0,
+          "sprint_wins": 0,
+          "podiums": 0,
+          "poles": 0,
+          "fastest_laps": 0,
+          "races": 0
+        },
+        {
+          "pos": 10,
+          "driver": "lw_57",
+          "team": "invicta",
+          "teams": [
+            "invicta"
+          ],
+          "academy": "haas",
+          "points": 0,
+          "wins": 0,
+          "sprint_wins": 0,
+          "podiums": 0,
+          "poles": 0,
+          "fastest_laps": 0,
+          "races": 0
+        },
+        {
+          "pos": 11,
+          "driver": "jj_17",
+          "team": "hitech",
+          "teams": [
+            "hitech"
+          ],
+          "academy": "alpine",
+          "points": 0,
+          "wins": 0,
+          "sprint_wins": 0,
+          "podiums": 0,
+          "poles": 0,
+          "fastest_laps": 0,
+          "races": 0
+        },
+        {
+          "pos": 12,
+          "driver": "kr_86",
+          "team": "hitech",
+          "teams": [
+            "hitech"
+          ],
+          "academy": "ferrari",
+          "points": 0,
+          "wins": 0,
+          "sprint_wins": 0,
+          "podiums": 0,
+          "poles": 0,
+          "fastest_laps": 0,
+          "races": 0
+        },
+        {
+          "pos": 13,
+          "driver": "al_20",
+          "team": "campos",
+          "teams": [
+            "campos"
+          ],
+          "academy": null,
+          "points": 0,
+          "wins": 0,
+          "sprint_wins": 0,
+          "podiums": 0,
+          "poles": 0,
+          "fastest_laps": 0,
+          "races": 0
+        },
+        {
+          "pos": 14,
+          "driver": "ta_10",
+          "team": "campos",
+          "teams": [
+            "campos"
+          ],
+          "academy": "red_bull",
+          "points": 0,
+          "wins": 0,
+          "sprint_wins": 0,
+          "podiums": 0,
+          "poles": 0,
+          "fastest_laps": 0,
+          "races": 0
+        },
+        {
+          "pos": 15,
+          "driver": "kc_44",
+          "team": "dams",
+          "teams": [
+            "dams"
+          ],
+          "academy": "mercedes",
+          "points": 0,
+          "wins": 0,
+          "sprint_wins": 0,
+          "podiums": 0,
+          "poles": 0,
+          "fastest_laps": 0,
+          "races": 0
+        },
+        {
+          "pos": 16,
+          "driver": "ya_29",
+          "team": "dams",
+          "teams": [
+            "dams"
+          ],
+          "academy": "alpine",
+          "points": 0,
+          "wins": 0,
+          "sprint_wins": 0,
+          "podiums": 0,
+          "poles": 0,
+          "fastest_laps": 0,
+          "races": 0
+        },
+        {
+          "pos": 17,
+          "driver": "py_12",
+          "team": "mp_motorsport",
+          "teams": [
+            "mp_motorsport"
+          ],
+          "academy": null,
+          "points": 0,
+          "wins": 0,
+          "sprint_wins": 0,
+          "podiums": 0,
+          "poles": 0,
+          "fastest_laps": 0,
+          "races": 0
+        },
+        {
+          "pos": 18,
+          "driver": "jk_34",
+          "team": "mp_motorsport",
+          "teams": [
+            "mp_motorsport"
+          ],
+          "academy": "aston_martin",
+          "points": 0,
+          "wins": 0,
+          "sprint_wins": 0,
+          "podiums": 0,
+          "poles": 0,
+          "fastest_laps": 0,
+          "races": 0
+        },
+        {
+          "pos": 19,
+          "driver": "ap_09",
+          "team": "prema",
+          "teams": [
+            "prema"
+          ],
+          "academy": "mercedes",
+          "points": 0,
+          "wins": 0,
+          "sprint_wins": 0,
+          "podiums": 0,
+          "poles": 0,
+          "fastest_laps": 0,
+          "races": 0
+        },
+        {
+          "pos": 20,
+          "driver": "vj_55",
+          "team": "prema",
+          "teams": [
+            "prema"
+          ],
+          "academy": "audi",
+          "points": 0,
+          "wins": 0,
+          "sprint_wins": 0,
+          "podiums": 0,
+          "poles": 0,
+          "fastest_laps": 0,
+          "races": 0
+        }
+      ],
+      "constructor_standings": [
+        {
+          "pos": 1,
+          "team": "rodin",
+          "points": 0,
+          "wins": 0,
+          "podiums": 0
+        },
+        {
+          "pos": 2,
+          "team": "trident",
+          "points": 0,
+          "wins": 0,
+          "podiums": 0
+        },
+        {
+          "pos": 3,
+          "team": "aix",
+          "points": 0,
+          "wins": 0,
+          "podiums": 0
+        },
+        {
+          "pos": 4,
+          "team": "var",
+          "points": 0,
+          "wins": 0,
+          "podiums": 0
+        },
+        {
+          "pos": 5,
+          "team": "invicta",
+          "points": 0,
+          "wins": 0,
+          "podiums": 0
+        },
+        {
+          "pos": 6,
+          "team": "hitech",
+          "points": 0,
+          "wins": 0,
+          "podiums": 0
+        },
+        {
+          "pos": 7,
+          "team": "campos",
+          "points": 0,
+          "wins": 0,
+          "podiums": 0
+        },
+        {
+          "pos": 8,
+          "team": "dams",
+          "points": 0,
+          "wins": 0,
+          "podiums": 0
+        },
+        {
+          "pos": 9,
+          "team": "mp_motorsport",
+          "points": 0,
+          "wins": 0,
+          "podiums": 0
+        },
+        {
+          "pos": 10,
+          "team": "prema",
+          "points": 0,
+          "wins": 0,
+          "podiums": 0
+        }
+      ],
+      "calendar": []
     }
   }
 }
