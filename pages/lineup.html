@@ -408,6 +408,7 @@
     <a class="nav-link" href="seasons">Seasons</a>
     <a class="nav-link" href="drivers">Drivers</a>
     <a class="nav-link active" href="lineup">Lineup</a>
+    <a class="nav-link" href="timeline">Timeline</a>
     <a class="nav-link" href="../f1_teams">F1 Teams</a>
     <a class="nav-link" href="../f2_teams">F2 Teams</a>
     <a class="nav-link" href="records">Records</a>
@@ -724,9 +725,53 @@ function switchSeries(series, updateHistory = true) {
   }
 }
 
+// Offline fallback metadata (used when opened directly via file:// without HTTP server)
+const DRIVER_FALLBACK = {
+  ac_16: { name: 'Afonso Cachinho', number: 16 },
+  al_20: { name: 'Alex Lolki', number: 20 },
+  ap_09: { name: 'Andrew Price', number: 9 },
+  at_76: { name: 'Alex Thompson', number: 76 },
+  cp_02: { name: 'Corentin Premier', number: 2 },
+  dp_88: { name: 'Daniel Park', number: 88 },
+  ea_18: { name: 'Eren Aygen', number: 18 },
+  ev_69: { name: 'Eetu Väisänen', number: 69 },
+  ff_19: { name: 'Frederik Frid', number: 19 },
+  gk_07: { name: 'George Konstantaras', number: 7 },
+  hp_26: { name: 'Hamish Porter', number: 26 },
+  jj_17: { name: 'Jordan Junter', number: 17 },
+  jk_34: { name: 'Jan Kaskela', number: 34 },
+  jk_67: { name: 'Julian Kondra', number: 67 },
+  jr_40: { name: 'Jason Roy', number: 40 },
+  jt_74: { name: 'Jayden Tan', number: 74 },
+  jt_94: { name: 'Jack TEF', number: 94 },
+  jv_45: { name: 'Jacob Vavro', number: 45 },
+  kc_44: { name: 'Kodiak Callahan', number: 44 },
+  kn_47: { name: 'Kaizer Navarro', number: 47 },
+  kr_86: { name: 'Kanata Rivington', number: 86 },
+  lk_88: { name: 'Lucas Koopman', number: 88 },
+  lw_57: { name: 'Lily Wiśniewska', number: 57 },
+  lw_81: { name: 'Lukus Wright', number: 81 },
+  md_03: { name: 'Marek Dubišar', number: 33 },
+  mk_52: { name: 'Morial Krominom', number: 52 },
+  mm_15: { name: 'Michiii Maradöner', number: 15 },
+  mz_13: { name: 'Maikel Zwart', number: 13 },
+  pv_04: { name: 'Philippe Verhaeren', number: 4 },
+  py_12: { name: 'Proto Yagami', number: 12 },
+  re_66: { name: 'Reinier Ekitike', number: 66 },
+  rh_24: { name: 'Richard Hicks', number: 24 },
+  rk_99: { name: 'Robin Keisner', number: 99 },
+  rm_14: { name: 'Ryan Melon', number: 14 },
+  rs_22: { name: 'Riley Swansson', number: 22 },
+  sg_20: { name: 'Soren Geady', number: 20 },
+  ta_10: { name: 'Takumi Aizawa', number: 10 },
+  vj_55: { name: 'Vladimir Jaximus III', number: 55 },
+  ya_29: { name: 'Yann Asdelion', number: 29 },
+  zl_89: { name: 'Zhao Lei', number: 89 },
+};
+
 function getDriverMeta(id, isF2) {
   if (!id) return { id: '', name: 'TBD', displayName: 'TBD', number: '—', isRookie: false, isEmpty: true };
-  const d = (DB && DB.drivers && DB.drivers[id]) ? DB.drivers[id] : {};
+  const d = (DB && DB.drivers && DB.drivers[id]) ? DB.drivers[id] : (DRIVER_FALLBACK[id] || {});
   let num = d.number != null ? d.number : '—';
   if (isF2 && id === 'md_03') num = 33;
 

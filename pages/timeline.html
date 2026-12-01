@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#35383d">
+  <title>Career Timeline — F1CC Wiki</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="icon" type="image/png" href="../assets/icon.svg">
+  <script src="https://unpkg.com/twemoji@14.0.2/dist/twemoji.min.js" crossorigin="anonymous" async></script>
+  <style>
+    /* ── CAREER TIMELINE PAGE STYLES ── */
+    .timeline-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .timeline-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tl-pill-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--blue-border);
+      background: var(--navy-deep);
+      color: var(--text-secondary);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .tl-pill-btn:hover {
+      color: #fff;
+      border-color: rgba(255,255,255,0.28);
+      background: var(--navy-light);
+    }
+    .tl-pill-btn.active {
+      background: var(--blue-accent);
+      color: #fff;
+      border-color: var(--blue-accent);
+      box-shadow: 0 2px 10px rgba(59, 141, 224, 0.35);
+    }
+
+    .timeline-search-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tl-search {
+      background: var(--navy-deep);
+      border: 1px solid var(--blue-border);
+      color: var(--text-primary);
+      padding: 8px 12px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      min-width: 210px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .tl-search:focus {
+      border-color: var(--blue-accent);
+    }
+
+    .tl-select {
+      background: var(--navy-deep);
+      border: 1px solid var(--blue-border);
+      color: var(--text-secondary);
+      padding: 8px 10px;
+      border-radius: var(--radius);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Team Spotlight Legend */
+    .team-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      background: var(--navy-deep);
+      border: 1px solid var(--blue-border);
+      border-radius: var(--radius-md);
+    }
+    .legend-label {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .legend-chip:hover {
+      background: rgba(255,255,255,0.11);
+      color: #fff;
+    }
+    .legend-chip.active {
+      border-color: #fff;
+      color: #fff;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.35);
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Timeline Matrix Shell */
+    .timeline-shell {
+      background: #1f2228;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .timeline-scroll {
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 78vh;
+      scrollbar-width: thin;
+      scrollbar-color: #5a6370 #1f2228;
+    }
+
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: 224px repeat(8, minmax(84px, 1fr));
+      min-width: 900px;
+      position: relative;
+    }
+
+    /* Sticky Header Row */
+    .tl-head-driver,
+    .tl-head-year {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #181a1f;
+      border-bottom: 2px solid rgba(255,255,255,0.14);
+      font-family: var(--font-display);
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      height: 44px;
+    }
+
+    .tl-head-driver {
+      left: 0;
+      z-index: 30;
+      padding: 0 14px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      border-right: 1px solid rgba(255,255,255,0.12);
+      justify-content: space-between;
+    }
+
+    .tl-head-year {
+      justify-content: center;
+      font-size: 14px;
+      border-right: 1px solid rgba(255,255,255,0.1);
+      flex-direction: column;
+      gap: 1px;
+    }
+    .tl-head-year:last-child {
+      border-right: none;
+    }
+    .tl-head-year .yr-sub {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+    }
+    .tl-head-year.is-upcoming {
+      background: #1a212d;
+      color: #7cc4ff;
+    }
+
+    /* Rows */
+    .tl-row-driver {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 10px 0 12px;
+      height: 34px;
+      text-decoration: none;
+      font-family: 'Barlow', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(0,0,0,0.38);
+      border-right: 2px solid rgba(0,0,0,0.45);
+      white-space: nowrap;
+      overflow: hidden;
+      transition: filter 0.14s ease;
+    }
+    .tl-row-driver:hover {
+      filter: brightness(1.1);
+    }
+    .tl-row-driver .drv-flag {
+      flex-shrink: 0;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .tl-row-driver .drv-flag img.emoji {
+      height: 13px;
+      width: 13px;
+      vertical-align: -1px;
+    }
+    .tl-row-driver .drv-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+    .tl-row-driver .drv-wdc {
+      height: 12px;
+      width: auto;
+      flex-shrink: 0;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6));
+    }
+
+    /* Timeline Segment Cells */
+    .tl-seg {
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 0 6px;
+      font-family: var(--font-display);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.45px;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(0,0,0,0.38);
+      border-right: 1px solid rgba(0,0,0,0.22);
+      position: relative;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: filter 0.14s ease, opacity 0.18s ease, transform 0.14s ease;
+      cursor: pointer;
+    }
+    .tl-seg:hover {
+      filter: brightness(1.12);
+      z-index: 6;
+      box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.65);
+    }
+
+    /* Year boundary crisp vertical divider */
+    .tl-seg.year-end {
+      border-right: 1px solid rgba(0,0,0,0.48);
+    }
+
+    /* Junior series (F2 / F3) subtle diagonal stripe so it reads clearly vs F1 */
+    .tl-seg.is-junior::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(0,0,0,0.14) 0px,
+        rgba(0,0,0,0.14) 5px,
+        transparent 5px,
+        transparent 11px
+      );
+      pointer-events: none;
+    }
+    .tl-seg.is-junior > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* TP / Reserve subtle marker */
+    .tl-seg.is-role {
+      font-style: italic;
+    }
+    .tl-seg.is-role::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(255,255,255,0.55);
+      pointer-events: none;
+    }
+
+    /* Retired / Free Agent / IndyCar */
+    .tl-seg.is-retired {
+      background: #e8cdd0;
+      color: #24191b;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+    .tl-seg.is-free-agent {
+      background: #ebd8c8;
+      color: #2b1f14;
+      font-weight: 700;
+    }
+    .tl-seg.is-other-series {
+      background: #e6cedb;
+      color: #261626;
+      font-weight: 800;
+    }
+
+    .tl-seg-logo {
+      height: 13px;
+      width: auto;
+      max-width: 18px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.35));
+    }
+    .tl-seg-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Dimming when highlighting a specific team */
+    .timeline-grid.has-highlight .tl-seg.is-dimmed {
+      opacity: 0.2;
+      filter: grayscale(0.55);
+    }
+    .timeline-grid.has-highlight .tl-row-driver.is-dimmed {
+      opacity: 0.35;
+    }
+
+    /* Dark Mode vs Sheet Classic mode for status cells */
+    .timeline-grid.dark-status .tl-seg.is-retired {
+      background: #332a2e;
+      color: #c5aeb2;
+    }
+    .timeline-grid.dark-status .tl-seg.is-free-agent {
+      background: #353028;
+      color: #d8c2a0;
+    }
+    .timeline-grid.dark-status .tl-seg.is-other-series {
+      background: #322838;
+      color: #d2b6e6;
+    }
+    .timeline-grid.dark-status .tl-row-driver.is-retired-name {
+      background: #332a2e !important;
+      color: #d4c3c6 !important;
+    }
+
+    /* Floating Hover Tooltip */
+    .tl-tooltip {
+      position: fixed;
+      z-index: 1000;
+      pointer-events: none;
+      background: rgba(20, 23, 29, 0.96);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 8px;
+      padding: 10px 13px;
+      min-width: 210px;
+      max-width: 290px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.65);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+    .tl-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .tl-tt-driver {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .tl-tt-stint {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tl-tt-period {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .tl-tt-stats {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 6px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .tl-footer-note {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .tl-key-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+    .tl-key-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tl-key-swatch {
+      width: 20px;
+      height: 12px;
+      border-radius: 2px;
+      display: inline-block;
+      position: relative;
+      overflow: hidden;
+    }
+    .tl-key-swatch.junior {
+      background: #3465B8;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(0,0,0,0.22) 0px,
+        rgba(0,0,0,0.22) 4px,
+        transparent 4px,
+        transparent 8px
+      );
+    }
+    .tl-key-swatch.role {
+      background: #DA0825;
+      border-bottom: 3px solid rgba(255,255,255,0.7);
+    }
+
+    @media (max-width: 720px) {
+      .timeline-grid {
+        grid-template-columns: 168px repeat(8, minmax(72px, 1fr));
+      }
+      .tl-row-driver {
+        font-size: 12px;
+        padding: 0 8px;
+      }
+      .tl-seg {
+        font-size: 10.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+<div class="sticky-header">
+  <div class="topbar">
+    <a href="../" class="brand-link"><img src="../assets/photos/wikilogo.png" alt="F1CC Wiki" class="brand-logo" onerror="this.onerror=null;this.src='assets/photos/wikilogo.png';"></a>
+    <div class="tagline">Community Career &middot; Official Database</div>
+    <button class="nav-hamburger" id="nav-hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <nav class="nav-row" id="nav-links" aria-label="Site navigation">
+    <a class="nav-link" href="../" onclick="if(!window.location.pathname.includes('/pages/')){this.href='./';}">Home</a>
+    <a class="nav-link" href="seasons">Seasons</a>
+    <a class="nav-link" href="drivers">Drivers</a>
+    <a class="nav-link" href="lineup">Lineup</a>
+    <a class="nav-link active" href="timeline">Timeline</a>
+    <a class="nav-link" href="../f1_teams">F1 Teams</a>
+    <a class="nav-link" href="../f2_teams">F2 Teams</a>
+    <a class="nav-link" href="records">Records</a>
+    <a class="nav-link" href="elo">ELO</a>
+    <a class="nav-link" href="radio">Radio Card</a>
+    <a class="nav-link" href="absolute-data">Absolute Data</a>
+    <a class="nav-link news-link" href="https://thated.github.io/F1CC-News-Site/index.html" target="_blank" rel="noopener">News ↗</a>
+  </nav>
+</div>
+
+<div class="hero-strip">
+  <div class="hero-eyebrow">F1CC Driver History &middot; 2024–2027</div>
+  <h1 class="hero-title">Driver Career Timeline</h1>
+  <p class="hero-sub">Every F1CC driver's journey from F3 &amp; F2 through mid-season transfers, Team Principal roles, and confirmed 2027 seats. Hover any stint for stats or click a team to spotlight its seat lineage.</p>
+  <div class="hero-stats" id="hero-stats">
+    <div class="hero-stat"><div class="val">35</div><div class="lbl">Drivers</div></div>
+    <div class="hero-stat"><div class="val">20</div><div class="lbl">Active 2027</div></div>
+    <div class="hero-stat"><div class="val">4</div><div class="lbl">Seasons</div></div>
+    <div class="hero-stat"><div class="val">11</div><div class="lbl">Constructors</div></div>
+  </div>
+</div>
+
+<main class="page-container" id="main-content" style="max-width: 1440px;">
+
+  <!-- Toolbar -->
+  <div class="timeline-toolbar">
+    <div class="timeline-filters" role="group" aria-label="Filter drivers">
+      <button class="tl-pill-btn active" data-filter="all" onclick="setFilter('all', this)">All Drivers (35)</button>
+      <button class="tl-pill-btn" data-filter="active" onclick="setFilter('active', this)">2027 Grid (20)</button>
+      <button class="tl-pill-btn" data-filter="out" onclick="setFilter('out', this)">Retired / Out (15)</button>
+      <button class="tl-pill-btn" data-filter="switchers" onclick="setFilter('switchers', this)">Multi-Team</button>
+      <button class="tl-pill-btn" data-filter="tp" onclick="setFilter('tp', this)">Team Principals</button>
+    </div>
+
+    <div class="timeline-search-group">
+      <label for="tl-search" class="sr-only">Search driver or team</label>
+      <input type="text" id="tl-search" class="tl-search" placeholder="Search driver or team…" oninput="renderTimeline()">
+
+      <label for="tl-style" class="sr-only">Status cell theme</label>
+      <select id="tl-style" class="tl-select" onchange="toggleStatusTheme(this.value)">
+        <option value="classic">Sheet Classic Tint</option>
+        <option value="dark">Dark Mode Tint</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Team Spotlight Legend -->
+  <div class="team-legend" id="team-legend" aria-label="Spotlight constructor">
+    <span class="legend-label">Spotlight Team:</span>
+  </div>
+
+  <!-- Timeline Matrix -->
+  <div class="timeline-shell">
+    <div class="timeline-scroll">
+      <div class="timeline-grid" id="timeline-grid">
+        <div style="grid-column:1/-1;padding:2.5rem;text-align:center;color:var(--text-muted)">Loading career timeline…</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tl-footer-note">
+    <div class="tl-key-items">
+      <span class="tl-key-item"><span class="tl-key-swatch junior"></span> Striped = Junior Series (F2 / F3) colored by academy</span>
+      <span class="tl-key-item"><span class="tl-key-swatch role"></span> Underlined Italic = Team Principal / Reserve role</span>
+      <span class="tl-key-item">Each season is split into H1 / H2 to show mid-season switches</span>
+    </div>
+    <span id="visible-count">Showing 35 of 35 drivers</span>
+  </div>
+
+</main>
+
+<!-- Floating Tooltip -->
+<div class="tl-tooltip" id="tl-tooltip" role="tooltip" aria-hidden="true"></div>
+
+<footer><p>F1CC Wiki · <a href="../">Home</a> · <a href="lineup">2027 Lineup</a></p></footer>
+
+<script src="../js/core.js"></script>
+<script>
+// ── TEAM VISUAL PALETTE (Matched to official F1CC sheet graphic) ──
+const TEAM_STYLES = {
+  vcarb:        { label: 'RACING BULLS', bg: '#5B8CF5', text: '#FFFFFF', logo: 'visarb.png' },
+  red_bull:     { label: 'RED BULL',     bg: '#3465B8', text: '#FFFFFF', logo: 'redbull.png' },
+  aston_martin: { label: 'ASTON MARTIN', bg: '#1B8B63', text: '#FFFFFF', logo: 'astonMartin.png' },
+  ferrari:      { label: 'FERRARI',      bg: '#D90424', text: '#FFFFFF', logo: 'ferrari.png' },
+  mclaren:      { label: 'MCLAREN',      bg: '#F58800', text: '#111111', logo: 'mclaren.png' },
+  mercedes:     { label: 'MERCEDES',     bg: '#25E2C3', text: '#0B1315', logo: 'mercedes.png' },
+  williams:     { label: 'WILLIAMS',     bg: '#5ABAF8', text: '#0A131A', logo: 'williams.png' },
+  kick_sauber:  { label: 'SAUBER',       bg: '#00DD18', text: '#0B170C', logo: 'kick_sauber.png' },
+  haas:         { label: 'HAAS',         bg: '#7D8085', text: '#FFFFFF', logo: 'haas.png' },
+  alpine:       { label: 'ALPINE',       bg: '#F586BA', text: '#FFFFFF', logo: 'alpine.png' },
+  audi:         { label: 'AUDI',         bg: '#EB0000', text: '#FFFFFF', logo: 'audi.png' },
+};
+
+// Half-season slot labels (8 slots = 2024 H1 .. 2027 H2)
+const SLOT_LABELS = [
+  '2024 H1', '2024 H2',
+  '2025 H1', '2025 H2',
+  '2026 H1', '2026 H2',
+  '2027 H1', '2027 H2',
+];
+
+function formatRange(start, span) {
+  const end = start + span - 1;
+  const startYr = 2024 + Math.floor(start / 2);
+  const endYr   = 2024 + Math.floor(end / 2);
+  const startFull = start % 2 === 0;
+  const endFull   = end % 2 === 1;
+  if (startFull && endFull) {
+    return startYr === endYr ? `${startYr}` : `${startYr}–${endYr}`;
+  }
+  if (start === end) return SLOT_LABELS[start];
+  return `${startFull ? startYr : SLOT_LABELS[start]} – ${endFull ? endYr : SLOT_LABELS[end]}`;
+}
+
+// ── COMPLETE 2024–2027 DRIVER CAREER TIMELINE DATA ──
+// Each segment: { span: number (1 = half season, 2 = full season), label: string, team?: teamKey, kind?: 'f1'|'junior'|'role'|'retired'|'free_agent'|'other' }
+// Total span per driver MUST equal 8 (2024 H1 through 2027 H2).
+const TIMELINE_DRIVERS = [
+  {
+    id: 'qk_21', name: 'Quarter Kevu', flag: '🇪🇪', number: 21, nameTheme: 'retired', active2027: false,
+    segments: [
+      { span: 6, label: 'RACING BULLS', team: 'vcarb', kind: 'f1' },
+      { span: 2, label: 'RETIRED', kind: 'retired' },
+    ]
+  },
+  {
+    id: 'lw_81', name: 'Lukus Wright', flag: '🇺🇸', number: 81, nameTheme: 'aston_martin', active2027: true,
+    segments: [
+      { span: 3, label: 'RACING BULLS', team: 'vcarb', kind: 'f1' },
+      { span: 1, label: 'RED BULL', team: 'red_bull', kind: 'f1' },
+      { span: 2, label: 'RACING BULLS', team: 'vcarb', kind: 'f1' },
+      { span: 2, label: 'ASTON MARTIN', team: 'aston_martin', kind: 'f1' },
+    ]
+  },
+  {
+    id: 'so_33', name: 'Shane Onim', flag: '🇺🇳', number: 33, nameTheme: 'retired', active2027: false,
+    segments: [
+      { span: 3, label: 'RED BULL', team: 'red_bull', kind: 'f1' },
+      { span: 1, label: 'RETIRED', kind: 'retired' },
+      { span: 2, label: 'Ferrari TP', team: 'ferrari', kind: 'role' },
+      { span: 2, label: 'RETIRED', kind: 'retired' },
+    ]
+  },
+  {
+    id: 'sf_25', name: 'Sam Fakt', flag: '🇩🇪', number: 25, nameTheme: 'retired', active2027: false,
+    segments: [
+      { span: 2, label: 'RED BULL', team: 'red_bull', kind: 'f1' },
+      { span: 4, label: 'ASTON MARTIN', team: 'aston_martin', kind: 'f1' },
+      { span: 2, label: 'Free Agent', kind: 'free_agent' },
+    ]
+  },
+  {
+    id: 'ld_56', name: 'Liam Dela Cruz', flag: '🇩🇪', number: 56, nameTheme: 'retired', active2027: false,
+    segments: [
+      { span: 4, label: 'FERRARI', team: 'ferrari', kind: 'f1' },
+      { span: 4, label: 'RETIRED', kind: 'retired' },
+    ]
+  },
+  {
+    id: 'cf_47', name: 'Car Fok', flag: '🇪🇸', number: 47, nameTheme: 'retired', active2027: false,
+    segments: [
+      { span: 1, label: 'FERRARI', team: 'ferrari', kind: 'f1' },
+      { span: 1, label: 'RB Reserve', team: 'vcarb', kind: 'role' },
+      { span: 6, label: 'RETIRED', kind: 'retired' },
+    ]
+  },
+  {
+    id: 'ss_09', name: 'Severi Seuranen', flag: '🇫🇮', number: 9, nameTheme: 'retired', active2027: false,
+    segments: [
+      { span: 2, label: 'ASTON MARTIN', team: 'aston_martin', kind: 'f1' },
+      { span: 6, label: 'RETIRED', kind: 'retired' },
+    ]
+  },
+  {
+    id: 'ss_87', name: 'Sarah Springfield', flag: '🇺🇸', number: 87, nameTheme: 'retired', active2027: false,
+    segments: [
+      { span: 6, label: 'ASTON MARTIN', team: 'aston_martin', kind: 'f1' },
+      { span: 2, label: 'INDYCAR', kind: 'other' },
+    ]
+  },
+  {
+    id: 'zl_89', name: 'Zhao Lei', flag: '🇨🇳', number: 89, nameTheme: 'mclaren', active2027: true,
+    segments: [
+      { span: 8, label: 'MCLAREN', team: 'mclaren', kind: 'f1' },
+    ]
+  },
+  {
+    id: 'jn_11', name: 'Joshua Nathanial', flag: '🇦🇺', number: 11, nameTheme: 'retired', active2027: false,
+    segments: [
+      { span: 6, label: 'MCLAREN', team: 'mclaren', kind: 'f1' },
+      { span: 2, label: 'Free Agent', kind: 'free_agent' },
+    ]
+  },
+  {
+    id: 'mz_13', name: 'Maikel Zwart', flag: '🇳🇱', number: 13, nameTheme: 'vcarb', active2027: true,
+    segments: [
+      { span: 3, label: 'MERCEDES', team: 'mercedes', kind: 'f1' },
+      { span: 1, label: 'WILLIAMS', team: 'williams', kind: 'f1' },
+      { span: 2, label: 'MERCEDES', team: 'mercedes', kind: 'f1' },
+      { span: 2, label: 'RACING BULLS', team: 'vcarb', kind: 'f1' },
+    ]
+  },
+  {
+    id: 'iu_26', name: 'Ignacio Urreta', flag: '🇪🇸', number: 26, nameTheme: 'retired', active2027: false,
+    segments: [
+      { span: 3, label: 'MERCEDES', team: 'mercedes', kind: 'f1' },
+      { span: 3, label: 'RETIRED', kind: 'retired' },
+      { span: 2, label: 'WILLIAMS TP', team: 'williams', kind: 'role' },
+    ]
+  },
+  {
+    id: 'ds_27', name: 'Duarte Sardinha', flag: '🇵🇹', number: 27, nameTheme: 'retired', active2027: false,
+    segments: [
+      { span: 4, label: 'SAUBER', team: 'kick_sauber', kind: 'f1' },
+      { span: 4, label: 'RETIRED', kind: 'retired' },
+    ]
+  },
+  {
+    id: 'ks_07', name: 'Kuba Sepiol', flag: '🇵🇱', number: 7, nameTheme: 'retired', active2027: false,
+    segments: [
+      { span: 2, label: 'SAUBER', team: 'kick_sauber', kind: 'f1' },
+      { span: 6, label: 'RETIRED', kind: 'retired' },
+    ]
+  },
+  {
+    id: 'jt_94', name: 'Jack TEF', flag: '🇬🇧', number: 94, nameTheme: 'williams', active2027: true,
+    segments: [
+      { span: 4, label: 'WILLIAMS', team: 'williams', kind: 'f1' },
+      { span: 2, label: 'WILLIAMS TP', team: 'williams', kind: 'role' },
+      { span: 2, label: 'WILLIAMS', team: 'williams', kind: 'f1' },
+    ]
+  },
+  {
+    id: 'ja_37', name: 'James Atara', flag: '🇬🇧', number: 37, nameTheme: 'retired', active2027: false,
+    segments: [
+      { span: 2, label: 'WILLIAMS', team: 'williams', kind: 'f1' },
+      { span: 6, label: 'RETIRED', kind: 'retired' },
+    ]
+  },
+  {
+    id: 'ea_18', name: 'Eren Aygen', flag: '🇹🇷', number: 18, nameTheme: 'williams', active2027: true,
+    segments: [
+      { span: 2, label: 'HAAS', team: 'haas', kind: 'f1' },
+      { span: 1, label: 'WILLIAMS', team: 'williams', kind: 'f1' },
+      { span: 1, label: 'MERCEDES', team: 'mercedes', kind: 'f1' },
+      { span: 4, label: 'WILLIAMS', team: 'williams', kind: 'f1' },
+    ]
+  },
+  {
+    id: 'ev_69', name: 'Eetu Väisänen', flag: '🇫🇮', number: 69, nameTheme: 'ferrari', active2027: true,
+    segments: [
+      { span: 1, label: 'HAAS', team: 'haas', kind: 'f1' },
+      { span: 7, label: 'FERRARI', team: 'ferrari', kind: 'f1' },
+    ]
+  },
+  {
+    id: 'rk_99', name: 'Robin Keisner', flag: '🇩🇪', number: 99, nameTheme: 'audi', active2027: true,
+    segments: [
+      { span: 2, label: 'ALPINE', team: 'alpine', kind: 'f1' },
+      { span: 2, label: 'SAUBER', team: 'kick_sauber', kind: 'f1' },
+      { span: 4, label: 'AUDI', team: 'audi', kind: 'f1' },
+    ]
+  },
+  {
+    id: 'lg_84', name: 'Luis Guerro', flag: '🇳🇮', number: 84, nameTheme: 'retired', active2027: false,
+    segments: [
+      { span: 2, label: 'ALPINE', team: 'alpine', kind: 'f1' },
+      { span: 6, label: 'RETIRED', kind: 'retired' },
+    ]
+  },
+  {
+    id: 'ac_16', name: 'Afonso Cachinho', flag: '🇵🇹', number: 16, nameTheme: 'aston_martin', active2027: true,
+    segments: [
+      { span: 1, label: 'F2', team: 'ferrari', kind: 'junior' },
+      { span: 3, label: 'HAAS', team: 'haas', kind: 'f1' },
+      { span: 1, label: 'FERRARI', team: 'ferrari', kind: 'f1' },
+      { span: 1, label: 'HAAS', team: 'haas', kind: 'f1' },
+      { span: 2, label: 'ASTON MARTIN', team: 'aston_martin', kind: 'f1' },
+    ]
+  },
+  {
+    id: 'jr_40', name: 'Jason Roy', flag: '🇬🇧', number: 40, nameTheme: 'red_bull', active2027: true,
+    segments: [
+      { span: 2, label: 'F2', team: 'vcarb', kind: 'junior' },
+      { span: 1, label: 'ALPINE', team: 'alpine', kind: 'f1' },
+      { span: 1, label: 'RACING BULLS', team: 'vcarb', kind: 'f1' },
+      { span: 4, label: 'RED BULL', team: 'red_bull', kind: 'f1' },
+    ]
+  },
+  {
+    id: 'nb_96', name: 'Nick Beier', flag: '🇩🇪', number: 96, nameTheme: 'retired', active2027: false,
+    segments: [
+      { span: 2, label: 'F2', team: 'alpine', kind: 'junior' },
+      { span: 2, label: 'ALPINE', team: 'alpine', kind: 'f1' },
+      { span: 4, label: 'RETIRED', kind: 'retired' },
+    ]
+  },
+  {
+    id: 'pv_04', name: 'Philippe Verhaeren', flag: '🇧🇪', number: 4, nameTheme: 'mercedes', active2027: true,
+    segments: [
+      { span: 3, label: 'F2', team: 'red_bull', kind: 'junior' },
+      { span: 3, label: 'RED BULL', team: 'red_bull', kind: 'f1' },
+      { span: 2, label: 'MERCEDES', team: 'mercedes', kind: 'f1' },
+    ]
+  },
+  {
+    id: 'wv_77', name: 'Wesley Vandesteene', flag: '🇧🇪', number: 77, nameTheme: 'retired', active2027: false,
+    segments: [
+      { span: 3, label: 'F2', team: 'williams', kind: 'junior' },
+      { span: 3, label: 'MERCEDES', team: 'mercedes', kind: 'f1' },
+      { span: 2, label: 'RETIRED', kind: 'retired' },
+    ]
+  },
+  {
+    id: 'rs_22', name: 'Riley Swansson', flag: '🇦🇺', number: 22, nameTheme: 'ferrari', active2027: true,
+    segments: [
+      { span: 2, label: 'F2', team: 'haas', kind: 'junior' },
+      { span: 3, label: 'HAAS', team: 'haas', kind: 'f1' },
+      { span: 3, label: 'FERRARI', team: 'ferrari', kind: 'f1' },
+    ]
+  },
+  {
+    id: 'mm_15', name: 'Michiii Maradöner', flag: '🇬🇷', number: 15, nameTheme: 'vcarb', active2027: true,
+    segments: [
+      { span: 2, label: 'F3', team: 'vcarb', kind: 'junior' },
+      { span: 1, label: 'F2', team: 'alpine', kind: 'junior' },
+      { span: 3, label: 'ALPINE', team: 'alpine', kind: 'f1' },
+      { span: 2, label: 'RACING BULLS', team: 'vcarb', kind: 'f1' },
+    ]
+  },
+  {
+    id: 'jk_67', name: 'Julian Kondra', flag: '🇧🇬', number: 67, nameTheme: 'alpine', active2027: true,
+    segments: [
+      { span: 4, label: 'F2', team: 'aston_martin', kind: 'junior' },
+      { span: 4, label: 'ALPINE', team: 'alpine', kind: 'f1' },
+    ]
+  },
+  {
+    id: 'rh_24', name: 'Richard Hicks', flag: '🇦🇺', number: 24, nameTheme: 'audi', active2027: true,
+    segments: [
+      { span: 2, label: 'F3', team: 'audi', kind: 'junior' },
+      { span: 2, label: 'F2', team: 'audi', kind: 'junior' },
+      { span: 4, label: 'AUDI', team: 'audi', kind: 'f1' },
+    ]
+  },
+  {
+    id: 'gk_07', name: 'George Konstantaras', flag: '🇬🇷', number: 7, nameTheme: 'haas', active2027: true,
+    segments: [
+      { span: 2, label: 'F2', team: 'mclaren', kind: 'junior' },
+      { span: 2, label: 'F2', team: 'mclaren', kind: 'junior' },
+      { span: 4, label: 'HAAS', team: 'haas', kind: 'f1' },
+    ]
+  },
+  {
+    id: 'lk_88', name: 'Lucas Koopman', flag: '🇳🇱', number: 88, nameTheme: 'haas', active2027: true,
+    segments: [
+      { span: 2, label: 'F3', team: 'williams', kind: 'junior' },
+      { span: 2, label: 'F2', team: 'williams', kind: 'junior' },
+      { span: 2, label: 'WILLIAMS', team: 'williams', kind: 'f1' },
+      { span: 2, label: 'HAAS', team: 'haas', kind: 'f1' },
+    ]
+  },
+  {
+    id: 'hp_26', name: 'Hamish Porter', flag: '🏴󠁧󠁢󠁳󠁣󠁴󠁿', number: 26, nameTheme: 'mercedes', active2027: true,
+    segments: [
+      { span: 4, label: 'F3', team: 'williams', kind: 'junior' },
+      { span: 2, label: 'F2', team: 'williams', kind: 'junior' },
+      { span: 2, label: 'MERCEDES', team: 'mercedes', kind: 'f1' },
+    ]
+  },
+  {
+    id: 'ff_19', name: 'Frederik Frid', flag: '🇩🇰', number: 19, nameTheme: 'alpine', active2027: true,
+    segments: [
+      { span: 4, label: 'F3', team: 'red_bull', kind: 'junior' },
+      { span: 2, label: 'F2', team: 'vcarb', kind: 'junior' },
+      { span: 2, label: 'ALPINE', team: 'alpine', kind: 'f1' },
+    ]
+  },
+  {
+    id: 'rm_14', name: 'Ryan Melon', flag: '🇬🇧', number: 14, nameTheme: 'mclaren', active2027: true,
+    segments: [
+      { span: 2, label: 'F3', team: 'mclaren', kind: 'junior' },
+      { span: 4, label: 'F2', team: 'mclaren', kind: 'junior' },
+      { span: 2, label: 'MCLAREN', team: 'mclaren', kind: 'f1' },
+    ]
+  },
+  {
+    id: 'cp_02', name: 'Corentin Premier', flag: '🇫🇷', number: 2, nameTheme: 'red_bull', active2027: true,
+    segments: [
+      { span: 4, label: 'F3', team: 'red_bull', kind: 'junior' },
+      { span: 2, label: 'F2', team: 'red_bull', kind: 'junior' },
+      { span: 2, label: 'RED BULL', team: 'red_bull', kind: 'f1' },
+    ]
+  },
+];
+
+let ACTIVE_FILTER = 'all';
+let HIGHLIGHT_TEAM = null;
+let STATUS_THEME = 'classic';
+let DRIVER_CAREER = {};
+
+function buildLegend() {
+  const legend = document.getElementById('team-legend');
+  const order = ['vcarb', 'red_bull', 'ferrari', 'mclaren', 'mercedes', 'aston_martin', 'williams', 'haas', 'alpine', 'audi', 'kick_sauber'];
+  const chips = order.map(key => {
+    const t = TEAM_STYLES[key];
+    return `<button type="button" class="legend-chip" data-team="${key}" onclick="toggleTeamHighlight('${key}', this)">
+      <span class="legend-dot" style="background:${t.bg}"></span>
+      <span>${t.label}</span>
+    </button>`;
+  }).join('');
+  legend.innerHTML = `<span class="legend-label">Spotlight Team:</span>${chips}
+    <button type="button" class="legend-chip" id="btn-clear-hl" style="display:none;border-color:rgba(255,255,255,0.3)" onclick="clearTeamHighlight()">✕ Clear</button>`;
+}
+
+function toggleTeamHighlight(teamKey, btn) {
+  if (HIGHLIGHT_TEAM === teamKey) {
+    clearTeamHighlight();
+    return;
+  }
+  HIGHLIGHT_TEAM = teamKey;
+  document.querySelectorAll('#team-legend .legend-chip[data-team]').forEach(el => {
+    el.classList.toggle('active', el.dataset.team === teamKey);
+  });
+  const clr = document.getElementById('btn-clear-hl');
+  if (clr) clr.style.display = 'inline-flex';
+  renderTimeline();
+}
+
+function clearTeamHighlight() {
+  HIGHLIGHT_TEAM = null;
+  document.querySelectorAll('#team-legend .legend-chip[data-team]').forEach(el => el.classList.remove('active'));
+  const clr = document.getElementById('btn-clear-hl');
+  if (clr) clr.style.display = 'none';
+  renderTimeline();
+}
+
+function setFilter(filterKey, btn) {
+  ACTIVE_FILTER = filterKey;
+  document.querySelectorAll('.timeline-filters .tl-pill-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTimeline();
+}
+
+function toggleStatusTheme(val) {
+  STATUS_THEME = val;
+  renderTimeline();
+}
+
+function getFilteredRows() {
+  const q = (document.getElementById('tl-search')?.value || '').trim().toLowerCase();
+
+  return TIMELINE_DRIVERS.filter(row => {
+    const d = DB?.drivers?.[row.id] || {};
+    const name = (d.name || row.name || row.id).toLowerCase();
+    const f1Teams = new Set(row.segments.filter(s => s.kind === 'f1' && s.team).map(s => s.team));
+    const hasTP = row.segments.some(s => s.kind === 'role');
+
+    if (ACTIVE_FILTER === 'active' && !row.active2027) return false;
+    if (ACTIVE_FILTER === 'out' && row.active2027) return false;
+    if (ACTIVE_FILTER === 'switchers' && f1Teams.size < 2) return false;
+    if (ACTIVE_FILTER === 'tp' && !hasTP) return false;
+
+    if (q) {
+      const matchName = name.includes(q);
+      const matchSeg = row.segments.some(s => s.label.toLowerCase().includes(q));
+      if (!matchName && !matchSeg) return false;
+    }
+
+    return true;
+  });
+}
+
+function renderTimeline() {
+  const grid = document.getElementById('timeline-grid');
+  const rows = getFilteredRows();
+
+  grid.classList.toggle('has-highlight', !!HIGHLIGHT_TEAM);
+  grid.classList.toggle('dark-status', STATUS_THEME === 'dark');
+
+  let html = `
+    <div class="tl-head-driver">
+      <span>Driver</span>
+      <span style="font-size:10px;color:var(--text-muted);font-weight:600">${rows.length}</span>
+    </div>
+    <div class="tl-head-year" style="grid-column: span 2;"><span>2024</span><span class="yr-sub">H1 · H2</span></div>
+    <div class="tl-head-year" style="grid-column: span 2;"><span>2025</span><span class="yr-sub">H1 · H2</span></div>
+    <div class="tl-head-year" style="grid-column: span 2;"><span>2026</span><span class="yr-sub">H1 · H2</span></div>
+    <div class="tl-head-year is-upcoming" style="grid-column: span 2;"><span>2027</span><span class="yr-sub">CONFIRMED</span></div>
+  `;
+
+  if (!rows.length) {
+    html += `<div style="grid-column:1/-1;padding:2.5rem;text-align:center;color:var(--text-muted)">No matching drivers found.</div>`;
+    grid.innerHTML = html;
+    document.getElementById('visible-count').textContent = `Showing 0 of ${TIMELINE_DRIVERS.length} drivers`;
+    return;
+  }
+
+  rows.forEach((row, rowIdx) => {
+    const d = DB?.drivers?.[row.id] || {};
+    const name = d.name || row.name || row.id;
+    const flag = d.flag_emoji || row.flag || '';
+    const slug = name.trim().replace(/\s+/g, '_');
+    const career = DRIVER_CAREER[row.id] || {};
+    const titles = career.titles || 0;
+
+    let nameBg, nameText, isRetiredName = false;
+    if (row.nameTheme && TEAM_STYLES[row.nameTheme]) {
+      nameBg = TEAM_STYLES[row.nameTheme].bg;
+      nameText = TEAM_STYLES[row.nameTheme].text;
+    } else {
+      nameBg = '#e8cdd0';
+      nameText = '#1d1416';
+      isRetiredName = true;
+    }
+
+    const rowMatchesHL = !HIGHLIGHT_TEAM || row.segments.some(s => s.team === HIGHLIGHT_TEAM);
+    const dimDriverCls = rowMatchesHL ? '' : 'is-dimmed';
+    const wdcHtml = titles > 0
+      ? Array(titles).fill('<img src="../assets/WDC.svg" class="drv-wdc" alt="WDC" title="World Drivers Champion">').join('')
+      : '';
+
+    html += `
+      <a href="../${slug}" class="tl-row-driver ${isRetiredName ? 'is-retired-name' : ''} ${dimDriverCls}"
+         style="background:${nameBg};color:${nameText};"
+         title="${name} — View Driver Profile">
+        <span class="drv-flag">${flag}</span>
+        <span class="drv-name">${name}</span>
+        ${wdcHtml}
+      </a>
+    `;
+
+    let slotCursor = 0;
+    row.segments.forEach((seg, segIdx) => {
+      const startSlot = slotCursor;
+      const endSlot = slotCursor + seg.span - 1;
+      slotCursor += seg.span;
+
+      const isYearEnd = (endSlot % 2 === 1);
+      const tStyle = seg.team ? TEAM_STYLES[seg.team] : null;
+      const isDimmed = HIGHLIGHT_TEAM && seg.team !== HIGHLIGHT_TEAM;
+
+      let extraClasses = [];
+      if (isYearEnd) extraClasses.push('year-end');
+      if (seg.kind === 'junior') extraClasses.push('is-junior');
+      if (seg.kind === 'role') extraClasses.push('is-role');
+      if (seg.kind === 'retired') extraClasses.push('is-retired');
+      if (seg.kind === 'free_agent') extraClasses.push('is-free-agent');
+      if (seg.kind === 'other') extraClasses.push('is-other-series');
+      if (isDimmed) extraClasses.push('is-dimmed');
+
+      const inlineStyle = tStyle
+        ? `grid-column: span ${seg.span}; background:${tStyle.bg}; color:${tStyle.text};`
+        : `grid-column: span ${seg.span};`;
+
+      const showLogo = seg.kind === 'f1' && tStyle?.logo && seg.span >= 2;
+      const logoHtml = showLogo
+        ? `<img src="../assets/logos/${tStyle.logo}" alt="" class="tl-seg-logo" onerror="this.style.display='none'">`
+        : '';
+
+      const href = (seg.team && (seg.kind === 'f1' || seg.kind === 'role'))
+        ? `team?id=${seg.team}`
+        : `../${slug}`;
+
+      html += `
+        <a href="${href}"
+           class="tl-seg ${extraClasses.join(' ')}"
+           style="${inlineStyle}"
+           data-driver="${row.id}"
+           data-start="${startSlot}"
+           data-span="${seg.span}"
+           data-label="${seg.label}"
+           data-kind="${seg.kind || ''}"
+           data-team="${seg.team || ''}"
+           onmouseenter="showTooltip(event, this)"
+           onmousemove="moveTooltip(event)"
+           onmouseleave="hideTooltip()">
+          ${logoHtml}<span class="tl-seg-text">${seg.label}</span>
+        </a>
+      `;
+    });
+  });
+
+  grid.innerHTML = html;
+  document.getElementById('visible-count').textContent = `Showing ${rows.length} of ${TIMELINE_DRIVERS.length} drivers`;
+
+  if (window.twemoji) {
+    twemoji.parse(grid, { folder: 'svg', ext: '.svg' });
+  }
+}
+
+// ── TOOLTIP LOGIC ──
+function showTooltip(ev, el) {
+  const tt = document.getElementById('tl-tooltip');
+  const driverId = el.dataset.driver;
+  const start = parseInt(el.dataset.start, 10);
+  const span = parseInt(el.dataset.span, 10);
+  const label = el.dataset.label;
+  const kind = el.dataset.kind;
+  const teamKey = el.dataset.team;
+
+  const rowMeta = TIMELINE_DRIVERS.find(r => r.id === driverId) || {};
+  const d = DB?.drivers?.[driverId] || rowMeta;
+  const career = DRIVER_CAREER[driverId] || {};
+  const tStyle = teamKey ? TEAM_STYLES[teamKey] : null;
+  const period = formatRange(start, span);
+
+  let kindDesc = '';
+  if (kind === 'f1') kindDesc = 'Formula 1 Seat';
+  else if (kind === 'junior') kindDesc = tStyle ? `Junior Series (${tStyle.label} Academy)` : 'Junior Series';
+  else if (kind === 'role') kindDesc = 'Team Management / Reserve';
+  else if (kind === 'retired') kindDesc = 'Retired from F1CC';
+  else if (kind === 'free_agent') kindDesc = 'Free Agent (2027)';
+  else if (kind === 'other') kindDesc = 'Outside F1CC';
+
+  // Pull matching year season summary if F1
+  const yearsSpanned = [];
+  for (let s = start; s < start + span; s++) {
+    const yr = String(2024 + Math.floor(s / 2));
+    if (!yearsSpanned.includes(yr)) yearsSpanned.push(yr);
+  }
+  const yearLines = [];
+  if (kind === 'f1') {
+    yearsSpanned.forEach(yr => {
+      const sRow = (DB?.seasons?.[yr]?.driver_standings || []).find(r => r.driver === driverId);
+      if (sRow) {
+        if (DB.seasons[yr].status === 'upcoming') {
+          yearLines.push(`<strong>${yr}:</strong> Confirmed seat`);
+        } else {
+          yearLines.push(`<strong>${yr}:</strong> P${sRow.pos} · ${sRow.points} pts${sRow.wins ? ` · ${sRow.wins}W` : ''}${sRow.podiums ? ` · ${sRow.podiums}P` : ''}`);
+        }
+      }
+    });
+  } else if (kind === 'junior' && label === 'F2') {
+    yearsSpanned.forEach(yr => {
+      const sRow = (DB?.seasons?.[`${yr}_f2`]?.driver_standings || []).find(r => r.driver === driverId);
+      if (sRow) {
+        yearLines.push(`<strong>${yr} F2:</strong> P${sRow.pos} · ${sRow.points} pts${sRow.wins ? ` · ${sRow.wins}W` : ''}`);
+      }
+    });
+  }
+
+  const careerLine = career.races
+    ? `F1CC Career: ${career.wins}W · ${career.podiums}P · ${career.points} pts`
+    : 'No F1CC starts yet';
+
+  tt.innerHTML = `
+    <div class="tl-tt-driver">
+      <span>${d.flag_emoji || rowMeta.flag || ''}</span>
+      <span>${d.name || rowMeta.name || driverId}</span>
+      ${d.number != null ? `<span style="color:var(--text-muted);font-size:11px">#${d.number}</span>` : ''}
+    </div>
+    <div class="tl-tt-stint">
+      ${tStyle ? `<span style="width:9px;height:9px;border-radius:2px;background:${tStyle.bg};display:inline-block;flex-shrink:0"></span>` : ''}
+      <span style="color:#fff">${label}</span>
+      <span style="color:var(--text-muted);font-weight:500;font-size:11px">· ${kindDesc}</span>
+    </div>
+    <div class="tl-tt-period">${period}</div>
+    <div class="tl-tt-stats">
+      ${yearLines.length ? yearLines.join('<br>') + '<br>' : ''}
+      <span style="color:var(--text-muted)">${careerLine}</span>
+    </div>
+  `;
+
+  if (window.twemoji) {
+    twemoji.parse(tt, { folder: 'svg', ext: '.svg' });
+  }
+  tt.classList.add('visible');
+  tt.setAttribute('aria-hidden', 'false');
+  moveTooltip(ev);
+}
+
+function moveTooltip(ev) {
+  const tt = document.getElementById('tl-tooltip');
+  const pad = 14;
+  const rect = tt.getBoundingClientRect();
+  let x = ev.clientX + pad;
+  let y = ev.clientY + pad;
+  if (x + rect.width > window.innerWidth - 10) x = ev.clientX - rect.width - pad;
+  if (y + rect.height > window.innerHeight - 10) y = ev.clientY - rect.height - pad;
+  tt.style.left = Math.max(8, x) + 'px';
+  tt.style.top  = Math.max(8, y) + 'px';
+}
+
+function hideTooltip() {
+  const tt = document.getElementById('tl-tooltip');
+  tt.classList.remove('visible');
+  tt.setAttribute('aria-hidden', 'true');
+}
+
+async function init() {
+  try {
+    DB = await fetch('../data/db.json', { cache: 'no-cache' }).then(r => r.json());
+  } catch (e) {
+    try {
+      DB = await fetch('data/db.json', { cache: 'no-cache' }).then(r => r.json());
+    } catch (e2) {}
+  }
+
+  // Precompute F1CC career totals & titles for tooltips / WDC trophies
+  DRIVER_CAREER = {};
+  if (DB?.seasons) {
+    Object.entries(DB.seasons).forEach(([skey, s]) => {
+      if (skey.includes('_f2')) return;
+      (s.driver_standings || []).forEach(r => {
+        if (!DRIVER_CAREER[r.driver]) {
+          DRIVER_CAREER[r.driver] = { wins: 0, podiums: 0, points: 0, races: 0, titles: 0 };
+        }
+        DRIVER_CAREER[r.driver].wins    += r.wins || 0;
+        DRIVER_CAREER[r.driver].podiums += r.podiums || 0;
+        DRIVER_CAREER[r.driver].points  += r.points || 0;
+        DRIVER_CAREER[r.driver].races   += r.races || 0;
+      });
+      if (s.champion_driver && s.status === 'complete') {
+        if (!DRIVER_CAREER[s.champion_driver]) {
+          DRIVER_CAREER[s.champion_driver] = { wins: 0, podiums: 0, points: 0, races: 0, titles: 0 };
+        }
+        DRIVER_CAREER[s.champion_driver].titles++;
+      }
+    });
+  }
+
+  buildLegend();
+  renderTimeline();
+}
+
+init();
+</script>
+</body>
+</html>
