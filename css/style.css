@@ -3146,6 +3146,8 @@ body.f2-theme .lbl,
 .ss-panel h3, .ss-h { font: 800 13px var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: var(--text-primary); margin: 0 0 10px;
   display: flex; justify-content: space-between; align-items: baseline; }
 .ss-panel h3 a { font-size: 11px; color: var(--blue-bright) !important; letter-spacing: .06em; }
+.ss-rnd { font: 700 11px var(--font-display); color: var(--text-muted); margin-left: 4px; letter-spacing: .06em; }
+.ss-spr { margin-top: 8px; border-top: 1px solid rgba(255,255,255,.05); }
 .ss-panel h3 span { font-size: 11px; color: var(--text-muted); letter-spacing: .06em; }
 .ss-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.05); font-size: 14px; color: var(--text-secondary); }
 .ss-row:last-child { border-bottom: 0; }

@@ -119,7 +119,7 @@
   const L = (rLast?.races || []).filter(r => r.status === 'complete' && !r.sprint).pop();
   if (L) {
     $('lr-h').innerHTML = `${S.status === 'complete' ? 'Final race' : 'Last race'} <a href="/race?id=${L.id}&season=${last}">Result →</a>`;
-    $('latest').innerHTML = `<div style="font:800 17px var(--font-display);color:var(--text-primary);margin-bottom:6px">${L.flag || ''} ${L.circuit || L.name} <span class="hm-eyebrow">R${L.round}</span></div>` +
+    $('latest').innerHTML = `<div style="font:800 17px var(--font-display);color:var(--text-primary);margin-bottom:6px">${L.flag || ''} ${L.circuit || L.name} <span class="hm-eyebrow">R${rLast.races.filter(r => !r.sprint && r.round <= L.round).length}</span></div>` +
       L.results.slice(0, 3).map((r, i) => `<div class="hm-row"><span class="hm-pos" style="color:${['var(--gold)', 'var(--silver)', 'var(--bronze)'][i]}">${i + 1}</span>${drv(r.driver)}</div>`).join('');
   } else $('latest').closest('section').remove();
   const F2 = db.seasons[`${last}_f2`];
