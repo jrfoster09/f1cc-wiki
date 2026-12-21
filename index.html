@@ -97,11 +97,11 @@
   // Strip: what's next
   const today = new Date(new Date().toDateString());
   const nDone = (rNext?.races || []).filter(r => r.status === 'complete').length;
-  const nextRace = (N?.calendar || []).map(c => ({ ...c, when: new Date(c.date) })).find(c => !isNaN(c.when) && c.when >= today && c.round > nDone);
+  const nextRace = (N?.calendar || []).map(c => ({ ...c, when: new Date(c.date) })).find(c => !isNaN(c.when) && !(rNext?.races || []).some(r => r.round === c.round && r.status === 'complete'));
   if (N && nextRace) {
     const days = Math.round((nextRace.when - today) / 864e5);
     $('strip').innerHTML = `<span class="dot"></span><span><b>${nextKey} season</b> · ${nDone}/${N.rounds} rounds done · Next: <b>R${nextRace.round} ${nextRace.name}</b>,
-      ${nextRace.when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} (${days === 0 ? 'today' : days === 1 ? 'tomorrow' : 'in ' + days + ' days'})</span>
+      ${nextRace.when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} (${days < 0 ? 'awaiting results' : days === 0 ? 'today' : days === 1 ? 'tomorrow' : 'in ' + days + ' days'})</span>
       <a class="hm-btn ghost" href="/season?year=${nextKey}">${nextKey} season</a>`;
   } else if (N) {
     $('strip').innerHTML = `<span class="dot"></span><span><b>${last} season complete.</b> The ${nextKey} grid is set.</span><a class="hm-btn ghost" href="/lineup">See the ${nextKey} grid</a>`;

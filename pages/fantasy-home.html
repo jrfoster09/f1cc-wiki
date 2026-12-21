@@ -51,6 +51,7 @@
 (async () => {
   const get = u => fetch(u, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
   const [db, P] = await Promise.all([get('/data/db.json'), get('/data/fantasy_prices.json')]);
+  const R = P ? await get(`/data/races_${P.season}.json`) : null;
   const $ = id => document.getElementById(id);
   if (!db || !P) { $('grid').innerHTML = '<div class="elo-empty">Could not load fantasy data.</div>'; return; }
   const name = id => db.drivers[id]?.name || id;
@@ -62,8 +63,8 @@
 
   // Hero: next race of the fantasy season, from its calendar
   const today = new Date(new Date().toDateString());
-  const next = (S?.calendar || []).map(c => ({ ...c, when: new Date(c.date) })).find(c => !isNaN(c.when) && c.when >= today);
-  $('eyebrow').textContent = next ? `F1CC Fantasy · Next: R${next.round} ${next.name} · ${next.when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : `F1CC Fantasy · ${P.season}`;
+  const next = (S?.calendar || []).map(c => ({ ...c, when: new Date(c.date) })).find(c => !isNaN(c.when) && !(R?.races || []).some(r => r.round === c.round && r.status === 'complete'));
+  $('eyebrow').textContent = next ? `F1CC Fantasy · Next: R${next.round} ${next.name} · ${next.when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}${next.when < today ? ' (awaiting results)' : ''}` : `F1CC Fantasy · ${P.season}`;
   $('title').innerHTML = `The <em>${P.season}</em> grid`;
   $('sub').textContent = `${P.drivers.length} drivers, ${P.constructors.length} constructors, ${S?.rounds ?? ''} rounds. Pick 5 drivers and 2 constructors under a ${cap} cost cap.`;
   $('stats-cta').textContent = `${P.based_on} stats`;

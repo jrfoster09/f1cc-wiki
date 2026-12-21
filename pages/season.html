@@ -371,7 +371,7 @@
       return p > r.pos ? `<span class="ss-mv up">▲${p - r.pos}</span>` : `<span class="ss-mv down">▼${r.pos - p}</span>`; };
     const today = new Date(new Date().toDateString());
     const cal = (s.calendar || []).map(c => ({ ...c, when: c.date ? new Date(c.date) : null }));
-    const next = s.status !== 'complete' ? cal.find(c => c.when && !isNaN(c.when) && c.when >= today && !done.some(r => r.round === c.round)) : null;
+    const next = s.status !== 'complete' ? cal.find(c => c.when && !isNaN(c.when) && !done.some(r => r.round === c.round)) : null;
     const tab = t => `<a href="#" onclick="document.querySelector('.tab-btn[data-tab=${t}]').click();return false">Full →</a>`;
 
     // 1. Status card: champions when complete, next race countdown otherwise
@@ -398,7 +398,7 @@
       </div>`;
     } else if (next) {
       const days = Math.round((next.when - today) / 864e5);
-      head = `<div class="ss-next"><div class="ss-count"><b>${days}</b><span>${days === 1 ? 'day' : 'days'} to go</span></div>
+      head = `<div class="ss-next"><div class="ss-count">${days < 0 ? '<b>⏳</b><span>awaiting results</span>' : `<b>${days}</b><span>${days === 1 ? 'day' : 'days'} to go</span>`}</div>
         <div><div class="ss-eye">Next race · Round ${next.round} of ${cal.length}</div>
           <div class="ss-big">${next.name}${next.sprint ? ' <span class="ss-tag">SPRINT</span>' : ''}${next.double_points ? ' <span class="ss-tag dp">2× POINTS</span>' : ''}</div>
           <div class="ss-meta">${next.when.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div></div></div>`;
