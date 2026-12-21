@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="F1CC Fantasy: pick 5 drivers and 2 constructors from the Community Career grid under a $100M cost cap.">
+  <title>Fantasy — F1CC Wiki</title>
+  <script src="/js/head.js"></script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+<div class="sticky-header">
+  <div id="site-header" data-active="fantasy"></div>
+  <script src="/js/layout.js"></script>
+</div>
+
+<section class="fl-hero"><div class="hm-wrap">
+  <div class="hm-eyebrow" id="eyebrow">F1CC Fantasy</div>
+  <h1 id="title">Fantasy</h1>
+  <p id="sub">Pick 5 drivers and 2 constructors under a $100M cost cap and score points with F1 Fantasy rules every round.</p>
+  <div class="fl-cta"><a class="hm-btn" href="/fantasy">Build your team</a><a class="hm-btn ghost" href="/fantasy-stats" id="stats-cta">Last season's stats</a></div>
+</div></section>
+
+<main class="hm-wrap" id="main-content">
+
+  <div class="fx-subnav series-toggle" role="group" aria-label="Fantasy pages">
+    <a class="series-toggle-btn active-f1" href="fantasy-home" aria-current="page">Overview</a>
+    <a class="series-toggle-btn" href="fantasy">Team Builder</a>
+    <a class="series-toggle-btn" href="fantasy-stats">Stats</a>
+  </div>
+
+  <div class="fl-sec"><h2 id="grid-h">Prices</h2><a href="/fantasy">Full price list →</a></div>
+  <div class="fl-grid" id="grid"></div>
+
+  <div class="fl-sec"><h2>How it works</h2></div>
+  <div class="fl-how" id="how"></div>
+
+  <div class="fl-sec"><h2 id="tops-h">Top scorers</h2><a href="/fantasy-stats">All stats →</a></div>
+  <div class="fl-tops">
+    <section class="hm-panel"><h3 class="hm-h">Drivers</h3><div id="top-d"></div></section>
+    <section class="hm-panel"><h3 class="hm-h">Constructors</h3><div id="top-c"></div></section>
+  </div>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="/js/core.js"></script>
+<script>
+(async () => {
+  const get = u => fetch(u, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const [db, P] = await Promise.all([get('/data/db.json'), get('/data/fantasy_prices.json')]);
+  const $ = id => document.getElementById(id);
+  if (!db || !P) { $('grid').innerHTML = '<div class="elo-empty">Could not load fantasy data.</div>'; return; }
+  const name = id => db.drivers[id]?.name || id;
+  const flag = id => db.drivers[id]?.flag_emoji || '';
+  const team = t => db.teams[t] || { short: t, color: '#8e9aaa' };
+  const logo = t => { const l = getTeamLogo(t, '/'); return l ? `<img class="hm-logo" src="${l}" alt="" onerror="this.remove()">` : ''; };
+  const money = v => `$${(+v).toFixed(1)}M`, cap = `$${+P.budget}M`;
+  const S = db.seasons[String(P.season)];
+
+  // Hero: next race of the fantasy season, from its calendar
+  const today = new Date(new Date().toDateString());
+  const next = (S?.calendar || []).map(c => ({ ...c, when: new Date(c.date) })).find(c => !isNaN(c.when) && c.when >= today);
+  $('eyebrow').textContent = next ? `F1CC Fantasy · Next: R${next.round} ${next.name} · ${next.when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : `F1CC Fantasy · ${P.season}`;
+  $('title').innerHTML = `The <em>${P.season}</em> grid`;
+  $('sub').textContent = `${P.drivers.length} drivers, ${P.constructors.length} constructors, ${S?.rounds ?? ''} rounds. Pick 5 drivers and 2 constructors under a ${cap} cost cap.`;
+  $('stats-cta').textContent = `${P.based_on} stats`;
+
+  // The grid, in order of constructor price, each with its price
+  const byTeam = {};
+  P.drivers.forEach(d => (byTeam[d.team] ||= []).push(d));
+  $('grid-h').textContent = `${P.season} prices`;
+  $('grid').innerHTML = [...P.constructors].sort((a, b) => b.price - a.price).map(c => {
+    const T = team(c.id);
+    return `<a class="fl-team" href="/fantasy" style="--tc:${T.color}" title="${c.name} · ${money(c.price)}"><header>${logo(c.id)}${T.short}<span class="fl-price">${money(c.price)}</span></header>` +
+      (byTeam[c.id] || []).sort((a, b) => b.price - a.price).map(d =>
+        `<div class="fl-drv"><small>${db.drivers[d.id]?.number ?? ''}</small><span>${flag(d.id)} ${d.name}</span><span class="fl-price">${money(d.price)}</span></div>`).join('') + '</a>';
+  }).join('');
+
+  $('how').innerHTML = [
+    ['Your team', '5 + 2', '5 drivers and 2 constructors.'],
+    ['Cost cap', cap, `Prices start from the ${P.based_on} fantasy points and move after every round on form.`],
+    ['Race', '25 → 1', '25-18-15…1 for the top 10, ±1 per place gained or lost, +10 fastest lap, −20 DNF.'],
+    ['Sprint & quali', '8 → 1 · 10 → 1', 'Sprint and qualifying score too. Constructors get both drivers plus a Q2/Q3 bonus.'],
+  ].map(([l, v, s]) => `<div><div class="hm-eyebrow">${l}</div><b>${v}</b><span>${s}</span></div>`).join('');
+
+  // Top fantasy scorers of the season prices are based on
+  const st = P.stats?.[String(P.based_on)];
+  $('tops-h').textContent = `${P.based_on} top scorers`;
+  const rows = (list, isTeam) => [...(list || [])].sort((a, b) => b.total - a.total).slice(0, 5).map((r, i) =>
+    `<div class="hm-row"><span class="hm-pos">${i + 1}</span>${isTeam ? logo(r.id) : `<span class="hm-bar" style="background:${team(r.team).color}"></span>${flag(r.id)}`}
+      <a href="/fantasy-stats">${isTeam ? team(r.id).short : r.name}</a><span class="hm-pts">${r.total}</span></div>`).join('');
+  $('top-d').innerHTML = rows(st?.drivers, false);
+  $('top-c').innerHTML = rows(st?.constructors, true);
+
+  if (window.twemoji) twemoji.parse(document.body, { folder: 'svg', ext: '.svg' });
+})();
+</script>
+</body>
+</html>

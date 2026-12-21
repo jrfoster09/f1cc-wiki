@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fantasy Stats — F1CC Wiki</title>
+  <script src="/js/head.js"></script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+<div class="sticky-header">
+  <div id="site-header" data-active="fantasy"></div>
+  <script src="/js/layout.js"></script>
+</div>
+
+<div class="hero-strip">
+  <div class="hero-eyebrow">F1CC Fantasy</div>
+  <h1 class="hero-title" id="hero-title">Season Stats</h1>
+  <p class="hero-sub" id="hero-sub">Every driver and constructor scored with F1 Fantasy rules, round by round.</p>
+</div>
+
+<main class="page-container" id="main-content">
+
+  <div class="fx-subnav series-toggle" role="group" aria-label="Fantasy pages">
+    <a class="series-toggle-btn" href="fantasy-home">Overview</a>
+    <a class="series-toggle-btn" href="fantasy">Team Builder</a>
+    <a class="series-toggle-btn active-f1" href="fantasy-stats" aria-current="page" id="stats-tab">Stats</a>
+  </div>
+
+  <div class="elo-controls">
+    <div class="series-toggle" role="group" aria-label="Select season" id="season-toggle"></div>
+    <div class="series-toggle" role="group" aria-label="Select asset type">
+      <button class="series-toggle-btn active-f1" id="btn-drivers" onclick="setTab('drivers')">Drivers</button>
+      <button class="series-toggle-btn" id="btn-constructors" onclick="setTab('constructors')">Constructors</button>
+    </div>
+    <input class="elo-search" type="search" id="fx-search" placeholder="Search…" aria-label="Filter by name" oninput="renderTable()">
+  </div>
+
+  <section class="fx-stats" id="fx-stats" aria-label="Top five"></section>
+
+  <div class="info-section-label" style="margin:0 0 .5rem">Round by round</div>
+  <div class="elo-table-wrap" id="fx-table-wrap"><div class="elo-empty">Loading stats…</div></div>
+
+</main>
+
+<div class="modal-backdrop" id="fx-detail" onclick="if (event.target === this) closeDetail()">
+  <div class="modal fx-detail" role="dialog" aria-modal="true" aria-labelledby="fx-detail-title">
+    <button class="modal-close" onclick="closeDetail()" aria-label="Close">×</button>
+    <div id="fx-detail-body"></div>
+  </div>
+</div>
+
+<footer id="site-footer"></footer>
+
+<script src="../js/core.js"></script>
+<script>
+  let ALL = null, STATS = null, BASED_ON = null, season = null, tab = 'drivers', sortKey = 'total', sortDir = -1;
+
+  const teamColor = id => DB?.teams?.[id]?.color || '#888888';
+  const teamShort = id => DB?.teams?.[id]?.short || id;
+  const slug = name => encodeURIComponent(name.trim().replace(/\s+/g, '_'));
+  const logoImg = (teamId, cls = 'fx-mini-logo') => {
+    const src = getTeamLogo(teamId);
+    return src ? `<img class="${cls}" src="${src}" alt="" onerror="this.style.display='none'">` : '';
+  };
+
+  const roundName = id => STATS.rounds.find(r => r.id === id)?.name || id;
+
+  // derived numbers per asset
+  function enrich(x) {
+    const entries = Object.entries(x.rounds);
+    const vals = entries.map(([, v]) => v);
+    const best = entries.reduce((a, b) => (b[1] > a[1] ? b : a), entries[0]);
+    return { ...x, races: vals.length, avg: x.total / vals.length, best: best[1], bestRound: best[0], worst: Math.min(...vals) };
+  }
+
+  function setTab(t) {
+    tab = t; sortKey = 'total'; sortDir = -1;
+    document.getElementById('btn-drivers').className = 'series-toggle-btn' + (t === 'drivers' ? ' active-f1' : '');
+    document.getElementById('btn-constructors').className = 'series-toggle-btn' + (t === 'constructors' ? ' active-f1' : '');
+    renderCards(); renderTable();
+  }
+
+  function setSeason(y) {
+    season = y; STATS = ALL[y];
+    document.getElementById('season-toggle').innerHTML = Object.keys(ALL).sort((a, b) => b - a).map(s =>
+      `<button class="series-toggle-btn${s === y ? ' active-f1' : ''}" aria-pressed="${s === y}" onclick="setSeason('${s}')">${s}</button>`).join('');
+    document.getElementById('hero-title').textContent = y + ' Season Stats';
+    document.getElementById('hero-sub').textContent = 'Every driver and constructor scored with F1 Fantasy rules, round by round.'
+      + (y === BASED_ON ? ' These totals set the starting prices for next season.' : '');
+    renderCards(); renderTable();
+  }
+
+  // ── Points breakdown popup ──────────────────────────────────────────────────
+  const GROUP_ORDER = ['Sprint', 'Qualifying', 'Race', 'Drivers', 'Qualifying bonus'];   // weekend order
+  let lastFocus = null;
+
+  function openDetail(id, rid) {
+    const x = STATS[tab].find(a => a.id === id);
+    const r = STATS.rounds.find(a => a.id === rid);
+    const lines = x?.detail?.[rid] || [];
+    const isD = tab === 'drivers';
+    const sign = v => (v > 0 ? '+' : '') + v;
+    const groups = GROUP_ORDER.map(g => [g, lines.filter(l => l[0] === g)]).filter(([, ls]) => ls.length);
+    const label = (g, l) => g === 'Drivers' ? (DB?.drivers?.[l]?.name || l) : l;
+    const total = lines.reduce((a, l) => a + l[2], 0);
+    const h = teamColor(x.team);
+    document.getElementById('fx-detail-body').innerHTML = `
+      <div class="fx-detail-head" style="--tc:${h}">
+        ${logoImg(x.team, 'fx-detail-logo')}
+        <div>
+          <div class="fx-detail-name" id="fx-detail-title">${isD ? `<span>${DB?.drivers?.[id]?.flag_emoji || ''}</span> ` : ''}${x.name}</div>
+          <div class="fx-detail-round">${r.title || r.name} · ${season}${r.sprint ? ' <span class="fx-detail-tag">Sprint weekend</span>' : ''}</div>
+        </div>
+      </div>
+      ${groups.map(([g, ls]) => `
+        <div class="fx-detail-group">
+          <div class="fx-detail-row fx-detail-gh"><span>${g === 'Drivers' ? 'Driver points' : g + (g.endsWith('bonus') ? '' : ' points')}</span><span>${ls.reduce((a, l) => a + l[2], 0)}</span></div>
+          ${ls.map(l => `<div class="fx-detail-row"><span>${label(g, l[1])}</span><span class="${l[2] < 0 ? 'neg' : ''}">${sign(l[2])}</span></div>`).join('')}
+        </div>`).join('') || '<p class="col-muted">No scoring events.</p>'}
+      <div class="fx-detail-row fx-detail-total"><span>Total points</span><span>${total}</span></div>`;
+    if (window.twemoji) twemoji.parse(document.getElementById('fx-detail-body'), { folder: 'svg', ext: '.svg' });
+    lastFocus = document.activeElement;
+    document.getElementById('fx-detail').classList.add('open');
+    document.querySelector('#fx-detail .modal-close').focus();
+  }
+
+  function closeDetail() {
+    document.getElementById('fx-detail').classList.remove('open');
+    lastFocus?.focus();
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+
+  function setSort(key) {
+    if (sortKey === key) sortDir *= -1; else { sortKey = key; sortDir = -1; }
+    renderTable();
+  }
+
+  function renderCards() {
+    const rows = STATS[tab].map(enrich);
+    const cards = [
+      ['Total Fantasy Points', [...rows].sort((a, b) => b.total - a.total), x => x.total],
+      ['Average per Round', [...rows].filter(x => x.races >= 5).sort((a, b) => b.avg - a.avg), x => x.avg.toFixed(1)],
+      ['Best Single Round', [...rows].sort((a, b) => b.best - a.best), x => `${x.best} <small>${roundName(x.bestRound)}</small>`],
+    ];
+    document.getElementById('fx-stats').innerHTML = cards.map(([title, list, fmt]) => `
+      <div class="fx-stat-card">
+        <div class="fx-stat-head">${title}</div>
+        ${list.slice(0, 5).map((x, i) => `
+          <div class="fx-stat-row" style="--tc:${teamColor(x.team)}">
+            <span class="fx-stat-rank">${i + 1}</span>
+            <span class="fx-stat-name"><span>${tab === 'drivers' ? `<span class="fx-flag">${DB?.drivers?.[x.id]?.flag_emoji || ''}</span> ` : ''}${x.name}</span><span class="fx-stat-team">${logoImg(x.team)}${teamShort(x.team)}</span></span>
+            <span class="fx-stat-val">${fmt(x)}</span>
+          </div>`).join('')}
+      </div>`).join('');
+    if (window.twemoji) twemoji.parse(document.getElementById('fx-stats'), { folder: 'svg', ext: '.svg' });
+  }
+
+  // green for good rounds, red for negative ones; scale to the tab's best round
+  function cellStyle(v, max) {
+    if (v == null) return '';
+    const a = Math.min(1, Math.abs(v) / max) * 0.55;
+    return v >= 0 ? `background:rgba(77,204,132,${a})` : `background:rgba(255,107,107,${Math.max(a, 0.2)})`;
+  }
+
+  function renderTable() {
+    const q = document.getElementById('fx-search').value.trim().toLowerCase();
+    const isD = tab === 'drivers';
+    const rows = STATS[tab].map(enrich)
+      .filter(x => !q || x.name.toLowerCase().includes(q))
+      .sort((a, b) => sortDir * (a[sortKey] - b[sortKey]));
+    const max = Math.max(...STATS[tab].flatMap(x => Object.values(x.rounds)));
+
+    const th = (key, label, extra = '') => {
+      const active = sortKey === key;
+      const glyph = !active ? '↕' : sortDir === -1 ? '↓' : '↑';
+      return `<th class="sortable ${active ? 'sort-active' : ''} ${extra}" onclick="setSort('${key}')">${label} <span class="sort-arrow${active ? ' live' : ''}" aria-hidden="true">${glyph}</span></th>`;
+    };
+
+    let html = `<table class="elo-table fx-rounds" aria-label="Fantasy points per round"><thead><tr>
+      <th class="fx-pin fx-pin-0">#</th><th class="fx-pin fx-pin-1">${isD ? 'Driver' : 'Constructor'}</th>
+      ${th('total', 'Total', 'fx-pin fx-pin-2')}${th('avg', 'Avg')}
+      ${STATS.rounds.map(r => `<th class="fx-round-h${r.sprint ? ' sprint' : ''}" title="${r.title || r.name}${r.sprint ? ' · Sprint weekend' : ''}">${r.name}</th>`).join('')}
+    </tr></thead><tbody>`;
+
+    if (!rows.length) html += `<tr><td colspan="${4 + STATS.rounds.length}" class="elo-empty">No match for &ldquo;${q.replace(/</g, '&lt;')}&rdquo;</td></tr>`;
+
+    rows.forEach((x, i) => {
+      const d = isD ? DB?.drivers?.[x.id] : null;
+      const h = teamColor(x.team);
+      const name = isD
+        ? `${logoImg(x.team)}<span>${d?.flag_emoji || ''}</span> <a class="driver-name-link" href="${slug(x.name)}">${x.name}</a>`
+        : `${logoImg(x.team)}<span style="color:${h};font-weight:700">${x.name}</span>`;
+      html += `<tr>
+        <td class="fx-pin fx-pin-0"><div class="elo-rank ${i < 3 ? 'r' + (i + 1) : ''}">${i + 1}</div></td>
+        <td class="fx-pin fx-pin-1" style="box-shadow:inset 3px 0 0 ${h}">${name}</td>
+        <td class="fx-pin fx-pin-2"><span class="elo-val f1">${x.total}</span></td>
+        <td><span class="mono">${x.avg.toFixed(1)}</span></td>
+        ${STATS.rounds.map(r => {
+          const v = x.rounds[r.id];
+          return v == null
+            ? `<td class="fx-cell"><span class="col-muted">–</span></td>`
+            : `<td class="fx-cell" style="${cellStyle(v, max)}"><button class="fx-cell-btn" onclick="openDetail('${x.id}','${r.id}')" aria-label="${x.name}, ${r.name}: ${v} points, show breakdown">${v}</button></td>`;
+        }).join('')}
+      </tr>`;
+    });
+
+    html += '</tbody></table>';
+    const wrap = document.getElementById('fx-table-wrap');
+    wrap.innerHTML = html;
+    if (window.twemoji) twemoji.parse(wrap, { folder: 'svg', ext: '.svg' });
+  }
+
+  async function init() {
+    try {
+      let prices;
+      [prices, DB] = await Promise.all([
+        fetch('../data/fantasy_prices.json', { cache: 'no-cache' }).then(r => r.json()),
+        fetch('../data/db.json', { cache: 'no-cache' }).then(r => r.json()),
+      ]);
+      ALL = prices.stats; BASED_ON = String(prices.based_on);
+    } catch {
+      document.getElementById('fx-table-wrap').innerHTML = '<div class="elo-empty">Could not load stats. Run fantasy.py to generate fantasy_prices.json.</div>';
+      return;
+    }
+    setSeason(BASED_ON);
+  }
+
+  init();
+</script>
+</body>
+</html>

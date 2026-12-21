@@ -3,40 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#35383d">
   <title>F1CC Season — Wiki</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="../css/style.css">
-  <link rel="icon" type="image/png" href="../assets/icon.svg">
-  <script src="https://unpkg.com/twemoji@14.0.2/dist/twemoji.min.js" crossorigin="anonymous" async></script>
+  <script src="/js/head.js"></script>
 </head>
 <body>
 
 <a href="#main-content" class="skip-link">Skip to content</a>
 
 <div class="sticky-header">
-  <div class="topbar">
-    <a href="../" class="brand-link"><img src="../assets/photos/wikilogo.png" alt="F1CC Wiki" class="brand-logo"></a>
-    <div class="tagline">Community Career &middot; Official Database</div>
-    <button class="nav-hamburger" id="nav-hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-links">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
-  <nav class="nav-row" id="nav-links" aria-label="Site navigation">
-    <a class="nav-link" href="../">Home</a>
-    <a class="nav-link active" href="seasons" data-page="seasons">Seasons</a>
-    <a class="nav-link" href="drivers" data-page="drivers">Drivers</a>
-    <a class="nav-link" href="lineup">Lineup</a>
-    <a class="nav-link" href="timeline">Timeline</a>
-    <a class="nav-link" href="../f1_teams">F1 Teams</a>
-    <a class="nav-link" href="../f2_teams">F2 Teams</a>
-    <a class="nav-link" href="records" data-page="records">Records</a>
-    <a class="nav-link" href="elo">ELO</a>
-    <a class="nav-link" href="radio">Radio Card</a>
-    <a class="nav-link" href="absolute-data">Absolute Data</a>
-    <a class="nav-link news-link" href="https://thated.github.io/F1CC-News-Site/index.html" target="_blank" rel="noopener">News ↗</a>
-  </nav>
+  <div id="site-header" data-active="seasons"></div>
+  <script src="/js/layout.js"></script>
 </div>
 
 <div id="season-hero" class="hero-strip">
@@ -64,9 +40,14 @@
   </div>
 
   <div class="tabs" role="tablist">
+    <button class="tab-btn" data-tab="summary" data-tab-group="main">Summary</button>
     <button class="tab-btn" data-tab="drivers" data-tab-group="main">Drivers Championship</button>
     <button class="tab-btn" data-tab="constructors" data-tab-group="main">Constructors Championship</button>
     <button class="tab-btn" data-tab="races" data-tab-group="main">Race Calendar</button>
+  </div>
+
+  <div class="tab-panel" data-tab="summary" data-tab-group="main">
+    <div id="season-summary"></div>
   </div>
 
   <div class="tab-panel" data-tab="drivers" data-tab-group="main">
@@ -82,9 +63,7 @@
   </div>
 </main>
 
-<footer>
-  <p>F1CC Wiki · <a href="../">Home</a></p>
-</footer>
+<footer id="site-footer"></footer>
 
 <script src="../js/core.js"></script>
 <script>
@@ -340,7 +319,129 @@
       document.getElementById('race-calendar').innerHTML = '<p style="color:var(--text-muted)">No races scheduled yet.</p>';
     }
 
+    renderSummary(seasonKey, s);
     if (window.twemoji) twemoji.parse(document.body, {folder:'svg',ext:'.svg'});
+  }
+
+  // Clicking a round in the Summary strip rewinds the summary to just after that round
+  function summaryAt(round) {
+    renderSummary(YEAR, DB.seasons[YEAR], round);
+    if (window.twemoji) twemoji.parse(document.getElementById('season-summary'), {folder:'svg',ext:'.svg'});
+  }
+
+  // Summary tab: status card, round-by-round strip, then the key numbers of the season
+  function renderSummary(seasonKey, s, at = null) {
+    const el = document.getElementById('season-summary');
+    const name = id => DB.drivers[id]?.name || id;
+    const flag = id => DB.drivers[id]?.flag_emoji || '';
+    const link = id => `<a href="${getDriverSlug(id, DB.drivers)}">${name(id)}</a>`;
+    const team = id => DB.teams[id] || { short: id, color: '#8e9aaa' };
+    const logo = id => { const l = getTeamLogo(id); return l ? `<img class="ss-logo" src="${l}" alt="" onerror="this.remove()">` : ''; };
+    const races = [...(RACES?.races || [])].sort((a, b) => a.round - b.round);
+    const done = races.filter(r => r.status === 'complete' && r.results?.length);
+    let ds = s.driver_standings || [], cs = s.constructor_standings || [];
+    if (at === done[done.length - 1]?.round) at = null;   // the last round run is the official table
+
+    // Standings rebuilt from race results up to round n, counted like the official table:
+    // points + podiums + poles + fastest laps from every race (sprints too), wins from Grand Prix only
+    const tally = n => {
+      const D = {}, C = {};
+      done.filter(r => r.round <= n).forEach(r => r.results.forEach(x => {
+        const d = D[x.driver] ||= { driver: x.driver, points: 0, wins: 0, podiums: 0, poles: 0, fastest_laps: 0 };
+        d.team = x.team; d.points += x.points || 0;
+        if (x.pos === 1 && !r.sprint) d.wins++;
+        if (x.pos <= 3) d.podiums++;
+        if (x.quali_pos === 1) d.poles++;
+        if (x.fastest_lap) d.fastest_laps++;
+        if (x.team) C[x.team] = (C[x.team] || 0) + (x.points || 0);
+      }));
+      const rank = a => (a.forEach((r, i) => r.pos = i + 1), a);
+      return { ds: rank(Object.values(D).sort((a, b) => b.points - a.points || b.wins - a.wins || b.podiums - a.podiums)),
+               cs: rank(Object.entries(C).map(([team, points]) => ({ team, points })).sort((a, b) => b.points - a.points)) };
+    };
+    let moved = {}, exact = true;
+    if (at) {
+      const t = tally(at), prevRound = done.filter(r => r.round < at).pop()?.round;
+      if (prevRound) tally(prevRound).ds.forEach(r => moved[r.driver] = r.pos);
+      const fin = tally(done[done.length - 1].round).ds;
+      exact = ds.every(d => (fin.find(x => x.driver === d.driver)?.points || 0) === d.points);
+      ds = t.ds; cs = t.cs;
+    }
+    const delta = r => { const p = moved[r.driver]; if (!p || p === r.pos) return '';
+      return p > r.pos ? `<span class="ss-mv up">▲${p - r.pos}</span>` : `<span class="ss-mv down">▼${r.pos - p}</span>`; };
+    const today = new Date(new Date().toDateString());
+    const cal = (s.calendar || []).map(c => ({ ...c, when: c.date ? new Date(c.date) : null }));
+    const next = s.status !== 'complete' ? cal.find(c => c.when && !isNaN(c.when) && c.when >= today && !done.some(r => r.round === c.round)) : null;
+    const tab = t => `<a href="#" onclick="document.querySelector('.tab-btn[data-tab=${t}]').click();return false">Full →</a>`;
+
+    // 1. Status card: champions when complete, next race countdown otherwise
+    let head;
+    if (at) {
+      const race = done.find(r => r.round === at), gap = ds[0].points - (ds[1]?.points || 0);
+      head = `<div class="ss-champs ss-at">
+        <div><div class="ss-eye">After round ${at} of ${cal.length || races.length} · ${race.flag || ''} ${race.circuit || race.name}${race.sprint ? ' sprint' : ''}</div>
+          <div class="ss-big">${flag(ds[0].driver)} ${link(ds[0].driver)}</div>
+          <div class="ss-meta">Leads with ${ds[0].points} pts${gap ? ` · +${gap} over ${name(ds[1].driver).split(' ').pop()}` : ' · tied'}</div></div>
+        <div><div class="ss-eye">Constructors' leader</div><div class="ss-big">${logo(cs[0].team)} ${team(cs[0].team).short}</div>
+          <div class="ss-meta">${cs[0].points} pts</div></div>
+        <button class="ss-back" onclick="summaryAt(null)">↺ ${s.status === 'complete' ? 'Final standings' : 'Latest'}</button>
+        ${exact ? '' : '<div class="ss-note">Rebuilt from race results — may differ slightly from the official table (penalties, missing results).</div>'}
+      </div>`;
+    } else if (s.status === 'complete' && s.champion_driver) {
+      const winners = new Set(done.filter(r => !r.sprint).map(r => r.results[0].driver)).size;
+      head = `<div class="ss-champs">
+        <div><div class="ss-eye">Drivers' champion</div><div class="ss-big">${flag(s.champion_driver)} ${link(s.champion_driver)}</div>
+          <div class="ss-meta">${ds[0]?.points ?? ''} pts · ${team(ds[0]?.team).short}</div></div>
+        <div><div class="ss-eye">Constructors' champion</div><div class="ss-big">${logo(s.champion_constructor)} ${team(s.champion_constructor).short}</div>
+          <div class="ss-meta">${cs[0]?.points ?? ''} pts</div></div>
+        <div class="ss-nums"><div><b>${done.length}</b><span>Rounds</span></div><div><b>${winners}</b><span>Winners</span></div></div>
+      </div>`;
+    } else if (next) {
+      const days = Math.round((next.when - today) / 864e5);
+      head = `<div class="ss-next"><div class="ss-count"><b>${days}</b><span>${days === 1 ? 'day' : 'days'} to go</span></div>
+        <div><div class="ss-eye">Next race · Round ${next.round} of ${cal.length}</div>
+          <div class="ss-big">${next.name}${next.sprint ? ' <span class="ss-tag">SPRINT</span>' : ''}${next.double_points ? ' <span class="ss-tag dp">2× POINTS</span>' : ''}</div>
+          <div class="ss-meta">${next.when.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div></div></div>`;
+    } else {
+      head = `<div class="ss-next"><div><div class="ss-eye">Season ${s.status}</div><div class="ss-big">${(cal.length || races.length) ? `${done.length} of ${cal.length || races.length} rounds done` : 'Calendar TBA'}</div></div></div>`;
+    }
+
+    // 2. Every round: winner's team colour underneath, or the date if not run yet
+    const strip = (cal.length ? cal : races).map(c => {
+      const r = races.find(x => x.round === c.round), w = r?.status === 'complete' && r.results?.[0];
+      const code = (c.code || r?.name || '').replace(/^(\w{3})S$/, c.sprint ? '$1' : '$&');  // CHNS -> CHN + sprint mark
+      const label = w ? name(w.driver).split(' ').pop() : (c.when && !isNaN(c.when) ? c.when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '—');
+      const cls = (w ? 'done' : '') + (next && c.round === next.round ? ' next' : '') + (c.sprint ? ' sprint' : '') + (at === c.round ? ' sel' : '');
+      const tag = w ? 'button' : 'div';
+      return `<${tag} class="ss-round ${cls}" ${w ? `onclick="summaryAt(${c.round})" aria-pressed="${at === c.round}"` : ''} style="--c:${w ? team(w.team).color : 'transparent'}"
+        title="R${c.round} ${c.name || r?.name || ''}${w ? ' · ' + name(w.driver) + ' — show standings after this round' : ''}"><b>${code}${c.sprint ? '<i>S</i>' : ''}</b><small>${label}</small></${tag}>`;
+    }).join('');
+
+    // 3. Panels — only once there are results; before that, the grid
+    let panels;
+    if (done.length) {
+      const top = (key, label) => { const r = [...ds].sort((a, b) => (b[key] || 0) - (a[key] || 0))[0];
+        return r && r[key] ? `<div class="ss-row"><span class="ss-lbl">${label}</span>${flag(r.driver)} ${link(r.driver)}<span class="ss-pts">${r[key]}</span></div>` : ''; };
+      const last = at ? done.find(r => r.round === at) : (done.filter(r => !r.sprint).pop() || done[done.length - 1]);
+      const pod = [1, 0, 2].map(i => { const r = last.results[i]; if (!r) return '';
+        return `<div style="--c:${['var(--gold)', 'var(--silver)', 'var(--bronze)'][i]}" class="${i === 0 ? 'p1' : ''}" title="${name(r.driver)}"><b>${i + 1}</b>${flag(r.driver)}<a href="${getDriverSlug(r.driver, DB.drivers)}">${name(r.driver).split(' ').pop()}</a></div>`; }).join('');
+      panels = `<div class="ss-grid">
+        <section class="ss-panel"><h3>Drivers ${tab('drivers')}</h3>${ds.slice(0, 5).map(r => `<div class="ss-row"><span class="ss-pos">${r.pos}</span><span class="ss-bar" style="background:${team(r.team).color}"></span>${flag(r.driver)} ${link(r.driver)}${delta(r)}<span class="ss-pts">${r.points}</span></div>`).join('')}</section>
+        <div class="ss-col">
+          <section class="ss-panel"><h3>${at ? `Round ${at}${last.sprint ? ' · Sprint' : ''}` : s.status === 'complete' ? 'Final race' : 'Latest race'} <a href="race?id=${last.id}&season=${seasonKey}">Result →</a></h3>
+            <div class="ss-race">${last.flag || ''} ${last.circuit || last.name}</div><div class="ss-pod">${pod}</div></section>
+          <section class="ss-panel"><h3>${at ? 'Leaders so far' : 'Season leaders'}</h3>${top('wins', 'Wins')}${top('poles', 'Poles')}${top('podiums', 'Podiums')}${top('fastest_laps', 'Fastest laps')}</section>
+        </div>
+        <section class="ss-panel"><h3>Constructors ${tab('constructors')}</h3>${cs.slice(0, 5).map(r => `<div class="ss-row"><span class="ss-pos">${r.pos}</span>${logo(r.team)} ${team(r.team).short}<span class="ss-pts">${r.points}</span></div>`).join('')}</section>
+      </div>`;
+    } else {
+      const grid = {};
+      ds.forEach(d => (grid[d.team] ||= []).push(d.driver));
+      panels = `<h3 class="ss-h">The grid</h3><div class="ss-teams">${Object.entries(grid).map(([t, d]) =>
+        `<a class="ss-team" href="team?id=${t}" style="--c:${team(t).color}"><header>${logo(t)} ${team(t).short}</header>${d.map(x => `<div>${flag(x)} ${name(x)}</div>`).join('')}</a>`).join('')}</div>`;
+    }
+
+    el.innerHTML = head + `<div class="ss-strip">${strip}</div>` + panels;
   }
 
   // Butonları seriye göre oluşturur

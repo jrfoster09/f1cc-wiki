@@ -5,12 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#121418">
   <title>2027 Driver Line-Up — F1CC Wiki</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <script src="/js/head.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=Barlow+Semi+Condensed:ital,wght@0,700;0,800;0,900;1,700;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css">
-  <link rel="icon" type="image/png" href="../assets/icon.svg">
-  <script src="https://unpkg.com/twemoji@14.0.2/dist/twemoji.min.js" crossorigin="anonymous" async></script>
   <style>
     /* ── BROADCAST DRIVER LINE-UP POSTER STYLES ── */
     :root {
@@ -396,27 +392,8 @@
 <a href="#main-content" class="skip-link">Skip to content</a>
 
 <div class="sticky-header">
-  <div class="topbar">
-    <a href="../" class="brand-link"><img src="../assets/photos/wikilogo.png" alt="F1CC Wiki" class="brand-logo" onerror="this.onerror=null;this.src='assets/photos/wikilogo.png';"></a>
-    <div class="tagline">Community Career &middot; Official Database</div>
-    <button class="nav-hamburger" id="nav-hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-links">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
-  <nav class="nav-row" id="nav-links" aria-label="Site navigation">
-    <a class="nav-link" href="../" onclick="if(!window.location.pathname.includes('/pages/')){this.href='./';}">Home</a>
-    <a class="nav-link" href="seasons">Seasons</a>
-    <a class="nav-link" href="drivers">Drivers</a>
-    <a class="nav-link active" href="lineup">Lineup</a>
-    <a class="nav-link" href="timeline">Timeline</a>
-    <a class="nav-link" href="../f1_teams">F1 Teams</a>
-    <a class="nav-link" href="../f2_teams">F2 Teams</a>
-    <a class="nav-link" href="records">Records</a>
-    <a class="nav-link" href="elo">ELO</a>
-    <a class="nav-link" href="radio">Radio Card</a>
-    <a class="nav-link" href="absolute-data">Absolute Data</a>
-    <a class="nav-link news-link" href="https://thated.github.io/F1CC-News-Site/index.html" target="_blank" rel="noopener">News ↗</a>
-  </nav>
+  <div id="site-header" data-active="lineup"></div>
+  <script src="/js/layout.js"></script>
 </div>
 
 <main class="page-container" id="main-content" style="padding-top:1.2rem;">
@@ -453,7 +430,7 @@
 
 </main>
 
-<footer><p>F1CC Wiki · <a href="../">Home</a> · <a href="market">Driver Market</a></p></footer>
+<footer id="site-footer"><a href="/market">Driver Market</a></footer>
 
 <script src="../js/core.js"></script>
 <script>

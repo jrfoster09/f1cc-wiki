@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fantasy — F1CC Wiki</title>
+  <script src="/js/head.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+<div class="sticky-header">
+  <div id="site-header" data-active="fantasy"></div>
+  <script src="/js/layout.js"></script>
+</div>
+
+<div class="hero-strip">
+  <div class="hero-eyebrow">F1CC Fantasy</div>
+  <h1 class="hero-title" id="hero-title">Price List</h1>
+  <p class="hero-sub">Pick 5 drivers and 2 constructors under a $100M cost cap. Starting prices come from last season's fantasy points; during the season they move after every round on 3-race form.</p>
+</div>
+
+<main class="page-container" id="main-content">
+
+  <div class="fx-subnav series-toggle" role="group" aria-label="Fantasy pages">
+    <a class="series-toggle-btn" href="fantasy-home">Overview</a>
+    <a class="series-toggle-btn active-f1" href="fantasy" aria-current="page">Team Builder</a>
+    <a class="series-toggle-btn" href="fantasy-stats" id="stats-tab">Stats</a>
+  </div>
+
+  <!-- Team builder -->
+  <section class="fx-team" aria-label="My team">
+    <div class="fx-team-head">
+      <div class="fx-team-title">My Team</div>
+      <div class="fx-cap">
+        <div class="fx-cap-labels">
+          <span>Cost cap remaining</span>
+          <span class="fx-cap-val" id="cap-remaining">$100.0M</span>
+        </div>
+        <div class="fx-cap-bar" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" id="cap-bar">
+          <div class="fx-cap-fill" id="cap-fill"></div>
+        </div>
+      </div>
+      <div class="fx-team-proj">
+        <span class="fx-proj-lbl">Projected / race</span>
+        <span class="fx-proj-val" id="proj-pts">0</span>
+      </div>
+      <button class="info-toggle" onclick="resetTeam()">Reset</button>
+    </div>
+    <div class="fx-auth" id="fx-auth"></div>
+    <div class="fx-slots" id="driver-slots"></div>
+    <div class="fx-slots fx-slots-c" id="constructor-slots"></div>
+  </section>
+
+  <!-- Controls -->
+  <div class="elo-controls">
+    <div class="series-toggle" role="group" aria-label="Select asset type">
+      <button class="series-toggle-btn active-f1" id="btn-drivers" onclick="setTab('drivers')">Drivers</button>
+      <button class="series-toggle-btn" id="btn-constructors" onclick="setTab('constructors')">Constructors</button>
+    </div>
+    <input class="elo-search" type="search" id="fx-search" placeholder="Search…" aria-label="Filter by name" oninput="renderTable()">
+    <button class="info-toggle" id="info-btn" onclick="toggleInfo()" aria-expanded="false" aria-controls="elo-info-panel">
+      How it works <span class="info-caret" aria-hidden="true">▾</span>
+    </button>
+  </div>
+
+  <div class="elo-info-panel" id="elo-info-panel" role="region" aria-label="Fantasy rules">
+    <div class="elo-info-inner">
+      <div class="info-section-label">Scoring</div>
+      <div class="weights-grid">
+        <div class="weight-chip"><div class="weight-chip-label">Qualifying</div><div class="weight-chip-value">P1 10 → P10 1</div><div class="weight-chip-desc">Grand Prix weekends only</div></div>
+        <div class="weight-chip"><div class="weight-chip-label">Race / Sprint</div><div class="weight-chip-value">25–1 / 8–1</div><div class="weight-chip-desc">Normal points for the finish</div></div>
+        <div class="weight-chip"><div class="weight-chip-label">Positions</div><div class="weight-chip-value">±1 each</div><div class="weight-chip-desc">Gained or lost from grid (sprint loss capped at −10)</div></div>
+        <div class="weight-chip"><div class="weight-chip-label">Fastest Lap</div><div class="weight-chip-value">+10 / +5</div><div class="weight-chip-desc">Race / sprint</div></div>
+        <div class="weight-chip"><div class="weight-chip-label">DNF / DSQ</div><div class="weight-chip-value">−20 / −10</div><div class="weight-chip-desc">Race / sprint</div></div>
+        <div class="weight-chip"><div class="weight-chip-label">Constructors</div><div class="weight-chip-value">Both drivers + Q bonus</div><div class="weight-chip-desc">Q3 both +10, one +5 · Q2 both +3, one +1 · none −1</div></div>
+      </div>
+      <div class="info-section-label" style="margin-top:1rem">Price changes</div>
+      <p class="info-body">After each round the average points-per-million (PPM) over the last 3 rounds sets the rating:
+        <strong>Great</strong> &gt; 1.2, <strong>Good</strong> 0.9–1.2, <strong>Poor</strong> 0.6–0.9, <strong>Terrible</strong> &lt; 0.6.
+        Assets above $18.5M move ±$0.1M / ±$0.3M, cheaper ones twice as much. Minimum price $3M. Thresholds are scaled to our scoring (no overtakes or Driver of the Day), separately for drivers and constructors, so an average asset holds its price.
+        Drivers who changed team start from 50% own form + 50% new team; returning drivers from 50% their last full season + 50% new team; rookies from 50% new team + 50% grid minimum.</p>
+    </div>
+  </div>
+
+  <div class="elo-table-wrap" id="fx-table-wrap"><div class="elo-empty">Loading prices…</div></div>
+
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="../js/core.js"></script>
+<script>
+  const BUDGET = 100, MAX_D = 5, MAX_C = 2;
+  let PRICES = null, tab = 'drivers', sortKey = 'price', sortDir = -1;
+  let team = { drivers: [], constructors: [], boost: null };
+  let storeKey = 'f1cc_fantasy';
+
+  const byId = (kind, id) => PRICES[kind].find(x => x.id === id);
+  const money = v => '$' + v.toFixed(1) + 'M';
+  const slug = name => encodeURIComponent(name.trim().replace(/\s+/g, '_'));
+  const teamColor = id => DB?.teams?.[id]?.color || '#888888';
+  const rgba = (h, a) => `rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${a})`;
+
+  function teamPillHtml(teamId) {
+    const t = DB?.teams?.[teamId];
+    if (!t) return `<span class="col-muted">${teamId}</span>`;
+    const h = teamColor(teamId);
+    return `<span class="team-pill" style="background:${rgba(h,0.18)};color:${h};border-color:${rgba(h,0.4)};display:inline-flex;align-items:center;gap:6px"><img src="${getTeamLogo(teamId)}" style="height:12px;width:auto;object-fit:contain" alt="" onerror="this.style.display='none'">${t.short || teamId}</span>`;
+  }
+
+  // ── Team state ─────────────────────────────────────────────────────────────
+  // ── Supabase (Discord login + saved teams) ─────────────────────────────────
+  // publishable key: safe in the browser, fantasy_teams has RLS (read all, write own row)
+  const SB = window.supabase?.createClient('https://wqruqkvtzumlrpsevgrz.supabase.co', 'sb_publishable_4_3qcPHzSR0yfKae8_eeqw_QzLkMdJs');
+  let user = null, saveTimer = null, saveState = 'local';
+
+  function signIn() {
+    // core.js strips .html from the URL; the local python server needs it back to serve the page
+    const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    const back = location.origin + location.pathname + (local && !location.pathname.endsWith('.html') ? '.html' : '');
+    SB.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: back } });
+  }
+  async function signOut() { await SB.auth.signOut(); user = null; saveState = 'local'; renderAuth(); }
+
+  function renderAuth() {
+    const el = document.getElementById('fx-auth');
+    if (!SB) { el.innerHTML = '<span class="col-muted">Login unavailable — team is kept in this browser only.</span>'; return; }
+    if (!user) {
+      el.innerHTML = `<span class="col-muted">Your team is only saved in this browser.</span>
+        <button class="fx-discord" onclick="signIn()">Sign in with Discord</button>`;
+      return;
+    }
+    const m = user.user_metadata || {};
+    const status = { saving: 'Saving…', saved: '✓ Saved', error: 'Save failed — retrying on next change', local: '' }[saveState];
+    el.innerHTML = `${m.avatar_url ? `<img class="fx-avatar" src="${m.avatar_url}" alt="">` : ''}
+      <span>Signed in as <strong>${(m.full_name || m.name || 'Player').replace(/</g, '&lt;')}</strong></span>
+      <span class="fx-save fx-save-${saveState}">${status}</span>
+      <button class="info-toggle" onclick="signOut()">Sign out</button>`;
+  }
+
+  async function saveRemote() {
+    saveState = 'saving'; renderAuth();
+    // shortcut: budget/size are checked in the browser only (size also by DB constraint); add a server check before a real leaderboard
+    const { error } = await SB.from('fantasy_teams').upsert({
+      user_id: user.id, season: PRICES.season,
+      drivers: team.drivers, constructors: team.constructors, boost: team.boost,
+    });
+    saveState = error ? 'error' : 'saved';
+    renderAuth();
+  }
+
+  async function loadRemote() {
+    const { data, error } = await SB.from('fantasy_teams').select('drivers,constructors,boost')
+      .eq('user_id', user.id).eq('season', PRICES.season).maybeSingle();
+    if (error) return;
+    if (data) { applyTeam(data); localStorage.setItem(storeKey, JSON.stringify(team)); }
+    else if (team.drivers.length || team.constructors.length) await saveRemote();  // first login: keep the local team
+    saveState = data ? 'saved' : saveState;
+  }
+
+  function save() {
+    localStorage.setItem(storeKey, JSON.stringify(team));
+    if (!user) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveRemote, 600);
+  }
+
+  function applyTeam(t) {
+    // drop assets that no longer exist in the price list
+    team.drivers = (t.drivers || []).filter(id => byId('drivers', id)).slice(0, MAX_D);
+    team.constructors = (t.constructors || []).filter(id => byId('constructors', id)).slice(0, MAX_C);
+    team.boost = team.drivers.includes(t.boost) ? t.boost : null;
+  }
+  function load() {
+    try {
+      const t = JSON.parse(localStorage.getItem(storeKey));
+      if (t) applyTeam(t);
+    } catch { /* corrupt storage: start empty */ }
+  }
+
+  const spent = () =>
+    team.drivers.reduce((s, id) => s + byId('drivers', id).price, 0) +
+    team.constructors.reduce((s, id) => s + byId('constructors', id).price, 0);
+
+  function canAdd(kind, item) {
+    const list = team[kind], max = kind === 'drivers' ? MAX_D : MAX_C;
+    return !list.includes(item.id) && list.length < max && spent() + item.price <= BUDGET + 1e-9;
+  }
+
+  function toggleAsset(kind, id) {
+    const list = team[kind], i = list.indexOf(id);
+    if (i >= 0) {
+      list.splice(i, 1);
+      if (team.boost === id) team.boost = null;
+    } else if (canAdd(kind, byId(kind, id))) {
+      list.push(id);
+    } else return;
+    save(); renderAll();
+  }
+
+  function setBoost(id) { team.boost = team.boost === id ? null : id; save(); renderTeam(); }
+  function resetTeam() { team = { drivers: [], constructors: [], boost: null }; save(); renderAll(); }
+
+  // projected price move after one race at last season's average (fantasy.py → trend)
+  function trendHtml(t) {
+    const cls = t > 0 ? 'up' : t < 0 ? 'down' : 'flat';
+    const txt = t > 0 ? `▲ ${t.toFixed(1)}` : t < 0 ? `▼ ${Math.abs(t).toFixed(1)}` : '—';
+    return `<span class="fx-trend ${cls}" title="Projected price change after one race at last season's form">${txt}</span>`;
+  }
+
+  // ── Render: team builder ───────────────────────────────────────────────────
+  function slotHtml(kind, id) {
+    if (!id) {
+      const label = kind === 'drivers' ? 'Add driver' : 'Add constructor';
+      return `<button class="fx-slot fx-slot-empty" onclick="setTab('${kind}');document.getElementById('fx-table-wrap').scrollIntoView({behavior:'smooth'})">
+        <span class="fx-plus" aria-hidden="true">+</span><span>${label}</span></button>`;
+    }
+    const x = byId(kind, id);
+    const teamId = kind === 'drivers' ? x.team : x.id;
+    const h = teamColor(teamId);
+    const d = kind === 'drivers' ? DB?.drivers?.[id] : null;
+    const boosted = team.boost === id;
+    const logo = getTeamLogo(teamId);
+    return `<div class="fx-slot" style="border-top-color:${h};background:linear-gradient(180deg,${rgba(h,0.16)},transparent 70%)">
+      <button class="fx-remove" onclick="toggleAsset('${kind}','${id}')" aria-label="Remove ${x.name}">×</button>
+      ${logo ? `<img class="fx-slot-logo" src="${logo}" alt="" onerror="this.style.display='none'">` : ''}
+      <div class="fx-slot-name">${d?.flag_emoji ? `<span>${d.flag_emoji}</span> ` : ''}${x.name}</div>
+      ${kind === 'drivers' ? `<div class="fx-slot-team">${DB?.teams?.[x.team]?.short || x.team}</div>` : ''}
+      <div class="fx-slot-foot">
+        <span class="fx-price">${money(x.price)} ${trendHtml(x.trend)}</span>
+        ${kind === 'drivers'
+          ? `<button class="fx-boost${boosted ? ' on' : ''}" onclick="setBoost('${id}')" aria-pressed="${boosted}" title="Double this driver's points">2X</button>`
+          : ''}
+      </div>
+    </div>`;
+  }
+
+  function renderTeam() {
+    const ds = [...team.drivers, ...Array(MAX_D - team.drivers.length).fill(null)];
+    const cs = [...team.constructors, ...Array(MAX_C - team.constructors.length).fill(null)];
+    document.getElementById('driver-slots').innerHTML = ds.map(id => slotHtml('drivers', id)).join('');
+    document.getElementById('constructor-slots').innerHTML = cs.map(id => slotHtml('constructors', id)).join('');
+
+    const used = spent(), left = BUDGET - used;
+    document.getElementById('cap-remaining').textContent = money(left);
+    document.getElementById('cap-fill').style.width = Math.min(100, used / BUDGET * 100) + '%';
+    document.getElementById('cap-bar').setAttribute('aria-valuenow', Math.round(used));
+    document.getElementById('cap-bar').classList.toggle('low', left < 5);
+
+    const proj = team.drivers.reduce((s, id) => s + byId('drivers', id).score_per_race * (team.boost === id ? 2 : 1), 0)
+               + team.constructors.reduce((s, id) => s + byId('constructors', id).score_per_race, 0);
+    document.getElementById('proj-pts').textContent = proj.toFixed(1);
+    if (window.twemoji) twemoji.parse(document.querySelector('.fx-team'), { folder: 'svg', ext: '.svg' });
+  }
+
+  // ── Render: price table ────────────────────────────────────────────────────
+  function setTab(t) {
+    tab = t; sortKey = 'price'; sortDir = -1;
+    document.getElementById('btn-drivers').className = 'series-toggle-btn' + (t === 'drivers' ? ' active-f1' : '');
+    document.getElementById('btn-constructors').className = 'series-toggle-btn' + (t === 'constructors' ? ' active-f1' : '');
+    renderTable();
+  }
+
+  function setSort(key) {
+    if (sortKey === key) sortDir *= -1; else { sortKey = key; sortDir = -1; }
+    renderTable();
+  }
+
+  function toggleInfo() {
+    const open = document.getElementById('elo-info-panel').classList.toggle('open');
+    const btn = document.getElementById('info-btn');
+    btn.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+  }
+
+  const BASIS = { form: '2026 form', team_change: 'Team change', rookie: 'Rookie', returning: 'Returning' };
+
+  function renderTable() {
+    const q = document.getElementById('fx-search').value.trim().toLowerCase();
+    const rows = PRICES[tab]
+      .filter(x => !q || x.name.toLowerCase().includes(q))
+      .sort((a, b) => sortDir * (a[sortKey] - b[sortKey]));
+    const isD = tab === 'drivers';
+
+    const th = (key, label) => {
+      const active = sortKey === key;
+      const glyph = !active ? '↕' : sortDir === -1 ? '↓' : '↑';
+      return `<th class="sortable ${active ? 'sort-active' : ''}" onclick="setSort('${key}')">${label} <span class="sort-arrow${active ? ' live' : ''}" aria-hidden="true">${glyph}</span></th>`;
+    };
+
+    let html = `<table class="elo-table" aria-label="${isD ? 'Driver' : 'Constructor'} prices"><thead><tr>
+      <th style="width:44px">#</th>
+      <th>${isD ? 'Driver' : 'Constructor'}</th>
+      ${isD ? '<th>Team</th>' : ''}
+      ${th('price', 'Price')}
+      ${th('trend', 'Trend')}
+      ${th('score_per_race', 'Pts / Race')}
+      ${isD ? '<th>Basis</th>' : ''}
+      <th style="width:90px"></th>
+    </tr></thead><tbody>`;
+
+    if (!rows.length) html += `<tr><td colspan="9" class="elo-empty">No match for &ldquo;${q.replace(/</g, '&lt;')}&rdquo;</td></tr>`;
+
+    rows.forEach((x, i) => {
+      const picked = team[tab].includes(x.id);
+      const ok = picked || canAdd(tab, x);
+      const d = isD ? DB?.drivers?.[x.id] : null;
+      const nameCell = isD
+        ? `<div style="display:flex;align-items:center;gap:7px"><span>${d?.flag_emoji || ''}</span><a class="driver-name-link" href="${slug(x.name)}">${x.name}</a></div>`
+        : teamPillHtml(x.id);
+      html += `<tr class="${picked ? 'fx-picked' : ''}">
+        <td><div class="elo-rank ${i < 3 ? 'r' + (i + 1) : ''}">${i + 1}</div></td>
+        <td>${nameCell}</td>
+        ${isD ? `<td>${teamPillHtml(x.team)}</td>` : ''}
+        <td><span class="elo-val f1">${money(x.price)}</span></td>
+        <td>${trendHtml(x.trend)}</td>
+        <td><span class="mono">${x.score_per_race.toFixed(1)}</span></td>
+        ${isD ? `<td><span class="fx-basis fx-basis-${x.basis}">${BASIS[x.basis] || x.basis}</span></td>` : ''}
+        <td><button class="fx-add${picked ? ' on' : ''}" ${ok ? '' : 'disabled'} onclick="toggleAsset('${tab}','${x.id}')"
+              aria-label="${picked ? 'Remove' : 'Add'} ${x.name}">${picked ? '✓ In team' : '+ Add'}</button></td>
+      </tr>`;
+    });
+
+    html += '</tbody></table>';
+    const wrap = document.getElementById('fx-table-wrap');
+    wrap.innerHTML = html;
+    if (window.twemoji) twemoji.parse(wrap, { folder: 'svg', ext: '.svg' });
+  }
+
+  function renderAll() { renderTeam(); renderTable(); }
+
+  // ── Init ───────────────────────────────────────────────────────────────────
+  async function init() {
+    try {
+      [PRICES, DB] = await Promise.all([
+        fetch('../data/fantasy_prices.json', { cache: 'no-cache' }).then(r => r.json()),
+        fetch('../data/db.json', { cache: 'no-cache' }).then(r => r.json()),
+      ]);
+    } catch {
+      document.getElementById('fx-table-wrap').innerHTML = '<div class="elo-empty">Could not load prices. Run fantasy.py to generate fantasy_prices.json.</div>';
+      return;
+    }
+    // constructors have no `team` field; stats/table code reads it
+    PRICES.constructors.forEach(c => c.team = c.id);
+    storeKey = 'f1cc_fantasy_' + PRICES.season;
+    document.getElementById('hero-title').textContent = PRICES.season + ' Price List';
+    load();
+    renderAll();
+    renderAuth();
+    if (SB) {
+      const { data } = await SB.auth.getSession();
+      user = data.session?.user || null;
+      if (user) { await loadRemote(); renderAll(); }
+      renderAuth();
+      SB.auth.onAuthStateChange((_e, session) => {
+        const was = user?.id; user = session?.user || null;
+        if (user && user.id !== was) loadRemote().then(() => { renderAll(); renderAuth(); });
+      });
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>

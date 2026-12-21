@@ -3,14 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#35383d">
+  <meta name="description" content="The archive of the F1 Manager Community Career: every season, race, driver and record.">
   <title>F1CC Wiki &mdash; Community Career Database</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://unpkg.com">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="icon" type="image/png" href="assets/icon.svg">
-  <script src="https://unpkg.com/twemoji@14.0.2/dist/twemoji.min.js" crossorigin="anonymous" async></script>
+  <script src="/js/head.js"></script>
 <script>
 (function() {
   var p = window.location.pathname;
@@ -29,370 +24,112 @@
 <a href="#main-content" class="skip-link">Skip to content</a>
 
 <div class="sticky-header">
-  <div class="topbar">
-    <a href="./" class="brand-link"><img src="assets/photos/wikilogo.png" alt="F1CC Wiki" class="brand-logo"></a>
-    <div class="tagline">Community Career &middot; Official Database</div>
-    <button class="nav-hamburger" id="nav-hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-links">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
-  <nav class="nav-row" id="nav-links" aria-label="Site navigation">
-    <a class="nav-link active" href="./">Home</a>
-    <a class="nav-link" href="seasons">Seasons</a>
-    <a class="nav-link" href="drivers">Drivers</a>
-    <a class="nav-link" href="lineup">Lineup</a>
-    <a class="nav-link" href="timeline">Timeline</a>
-    <a class="nav-link" href="f1_teams">F1 Teams</a>
-    <a class="nav-link" href="f2_teams">F2 Teams</a>
-    <a class="nav-link" href="records">Records</a>
-    <a class="nav-link" href="elo">ELO</a>
-    <a class="nav-link" href="radio">Radio Card</a>
-    <a class="nav-link" href="absolute-data">Absolute Data</a>
-    <a class="nav-link news-link" href="https://thated.github.io/F1CC-News-Site/index.html" target="_blank" rel="noopener">News ↗</a>
-  </nav>
+  <div id="site-header" data-active="home"></div>
+  <script src="/js/layout.js"></script>
 </div>
 
-<div class="hero-strip">
-  <div class="hero-eyebrow">F1 Manager Community Career · Official Database</div>
-  <h1 class="hero-title">F1CC Wiki</h1>
-  <p class="hero-sub">The complete archive of the F1 Manager Community Career &mdash; every season, every race, every driver, every record.</p>
-  <div class="hero-datastrip">
-    <span class="stat-val" id="stat-seasons">&mdash;</span> seasons
-    <span class="stat-sep">·</span>
-    <span class="stat-val" id="stat-races">&mdash;</span> races
-    <span class="stat-sep">·</span>
-    <span class="stat-val" id="stat-drivers">&mdash;</span> drivers
+<section class="hm-hero" id="hero"><div class="hm-wrap hm-hero-in">
+  <div>
+    <div class="hm-eyebrow">F1 Manager Community Career</div>
+    <h1>F1CC Wiki</h1>
+    <p>Every season, race and driver of the Community Career &mdash; results, records and the road ahead.</p>
+    <div class="hm-stats" id="stats"></div>
+    <a class="hm-btn" href="/seasons">Explore seasons</a> <a class="hm-btn ghost" href="/fantasy-home">Play Fantasy</a>
   </div>
-</div>
+  <div class="hm-champ" id="champ"></div>
+</div></section>
 
-<main class="page-container" id="main-content">
-  <div class="home-grid">
-
-    <div class="main-col">
-      <h2 class="section-title mb-2">Explore the Wiki</h2>
-      <a class="explore-feature" id="current-season-tile" href="seasons">
-        <div class="explore-feature-eyebrow">🔴 Current Season</div>
-        <div class="explore-feature-title" id="current-season-name">Loading&hellip;</div>
-        <div class="explore-feature-sub">Live standings and results for the ongoing F1CC championship.</div>
-      </a>
-      <div class="explore-grid">
-        <a class="explore-tile" href="seasons" style="--tile-color:#eb2d2a">
-          <div class="explore-tile-label">Seasons</div>
-          <div class="explore-tile-desc">Full standings, calendars and race results for every season.</div>
-        </a>
-        <a class="explore-tile" href="drivers" style="--tile-color:#c8a840">
-          <div class="explore-tile-label">Drivers</div>
-          <div class="explore-tile-desc">Every driver who has raced in the F1CC, with live career stats.</div>
-        </a>
-        <a class="explore-tile" href="teams" style="--tile-color:#b41e1e">
-          <div class="explore-tile-label">Teams</div>
-          <div class="explore-tile-desc">Constructor histories, lineups and season-by-season points.</div>
-        </a>
-        <a class="explore-tile" href="records" style="--tile-color:#00a04a">
-          <div class="explore-tile-label">Records</div>
-          <div class="explore-tile-desc">All-time records — most wins, poles, fastest laps and more.</div>
-        </a>
-        <a class="explore-tile" href="absolute-data" style="--tile-color:#f9db55">
-          <div class="explore-tile-label">Absolute Data</div>
-          <div class="explore-tile-desc">Alternative point systems, qualifying championships and custom analytics.</div>
-        </a>
-      </div>
-      <div class="explore-vods">
-        <a href="https://youtube.com/@ccf1m25" target="_blank" rel="noopener">▶ Watch race VODs on YouTube →</a>
-      </div>
-
-      <div class="section-header">
-        <h2 class="section-title" id="standings-title">2026 Driver Standings</h2>
-        <a href="seasons" class="btn btn-ghost btn-sm">Full standings →</a>
-      </div>
-      <div class="card mb-3">
-        <div class="table-scroll">
-          <div id="standings-preview"><div style="color:var(--text-muted);font-size:13px;padding:1rem 0;">Loading standings…</div></div>
-        </div>
-      </div>
-
-      <div class="section-header"><h2 class="section-title">Latest News</h2></div>
-      <div class="card" style="overflow:hidden">
-        <a class="news-cta" href="https://thated.github.io/F1CC-News-Site/index.html" target="_blank" rel="noopener">
-          <div class="news-cta-label">F1CC News Site</div>
-          <div class="news-cta-title">Race reports, stories &amp; community updates</div>
-          <div class="news-cta-desc">The official F1CC News Site covers every race weekend — read race reports, driver interviews, and community news from the F1CC universe.</div>
-          <span class="news-cta-btn">Read the latest news ↗</span>
-        </a>
-      </div>
+<main class="hm-wrap" id="main-content">
+  <div class="hm-strip" id="strip"></div>
+  <div class="hm-main">
+    <div class="hm-col">
+      <section class="hm-panel"><h2 class="hm-h" id="st-h"></h2><div id="standings"></div></section>
+      <section class="hm-panel"><h2 class="hm-h" id="cons-h"></h2><div id="cons"></div></section>
     </div>
-
-    <div class="sidebar-col">
-      <div class="sidebar-card">
-        <div class="sidebar-title"><img src="assets/WDC.svg" class="trophy-icon no-margin" alt="WDC" style="height:16px;width:auto;vertical-align:-2px;margin-right:6px">Champions</div>
-        <div class="champ-toggle">
-          <button class="champ-toggle-btn active" id="champ-btn-f1">F1CC</button>
-          <button class="champ-toggle-btn" id="champ-btn-f2">F2CC</button>
-        </div>
-        <div id="champions-list" aria-live="polite"><div style="color:var(--text-muted);font-size:12px;">Loading…</div></div>
-      </div>
-
-      <div class="sidebar-card">
-        <div class="sidebar-title">Latest Race</div>
-        <div id="latest-race" aria-live="polite"><div style="color:var(--text-muted);font-size:12px;">Loading…</div></div>
-      </div>
-
-      <div class="sidebar-card f2-scope">
-        <div class="sidebar-title f2-title">🔵 2026 F2 Championship</div>
-        <div id="f2-leaders" aria-live="polite"><div style="color:var(--text-muted);font-size:12px;">Loading…</div></div>
-      </div>
-
-      <div class="sidebar-card">
-        <div class="sidebar-title">Constructor Leaders</div>
-        <div id="constructor-leaders" aria-live="polite"><div style="color:var(--text-muted);font-size:12px;">Loading…</div></div>
-      </div>
-    </div>
+    <aside class="hm-col">
+      <section class="hm-panel"><h2 class="hm-h">Champions</h2><div id="champs"></div></section>
+      <section class="hm-panel"><h2 class="hm-h" id="lr-h"></h2><div id="latest"></div></section>
+      <section class="hm-panel"><h2 class="hm-h" id="f2-h"></h2><div id="f2"></div></section>
+    </aside>
   </div>
 </main>
 
-<footer>
-  <p>F1CC Wiki · Built by the community · <a href="https://youtube.com/@ccf1m25" target="_blank">YouTube</a></p>
-</footer>
+<footer id="site-footer">Built by the community</footer>
 
-<script src="js/core.js"></script>
+<script src="/js/core.js"></script>
 <script>
-  async function init() {
-    const resp = await fetch('data/db.json');
-    const db = await resp.json();
+(async () => {
+  const get = u => fetch(u, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const db = await get('/data/db.json');
+  if (!db) { document.getElementById('standings').textContent = 'Could not load data.'; return; }
+  const $ = id => document.getElementById(id);
+  const name = id => db.drivers[id]?.name || id;
+  const flag = id => db.drivers[id]?.flag_emoji || '';
+  const href = id => '/' + getDriverSlug(id, db.drivers);
+  const team = t => db.teams[t] || { short: t, color: '#8e9aaa' };
+  const logo = t => { const l = getTeamLogo(t, '/'); return l ? `<img class="hm-logo" src="${l}" alt="" onerror="this.remove()">` : ''; };
+  const drv = id => `${flag(id)} <a href="${href(id)}">${name(id)}</a>`;
 
-    // F1 sezonlarını filtrele
-    const f1Seasons = Object.keys(db.seasons).filter(k => db.seasons[k].series !== 'f2');
+  // Season state comes from the data: the newest finished F1 season, and the one after it
+  const f1 = Object.entries(db.seasons).filter(([, s]) => (s.series || 'f1') === 'f1');
+  const done = f1.filter(([, s]) => s.status === 'complete').map(([k]) => k).sort();
+  const live = f1.find(([, s]) => s.status === 'live')?.[0];
+  const last = live || done[done.length - 1];                 // season shown in the panels
+  const S = db.seasons[last];
+  const nextKey = String(+last + 1), N = db.seasons[nextKey];
+  const [rLast, rNext, ...rDone] = await Promise.all([get(`/data/races_${last}.json`), N ? get(`/data/races_${nextKey}.json`) : null,
+    ...done.map(k => get(`/data/races_${k}.json`))]);
+  const gps = rDone.reduce((n, f) => n + (f?.races || []).filter(r => r.status === 'complete' && !r.sprint).length, 0);
 
-    // YENİ: Toplam yarış sayısını (races) doğru hesaplama
-    // Eğer `rounds` tanımlı değilse, o sezonun calendar dizisinin uzunluğuna bakar.
-    const totalRaces = f1Seasons.reduce((sum, yearKey) => {
-      const season = db.seasons[yearKey];
-      const rounds = season.rounds || (season.calendar ? season.calendar.length : 0);
-      return sum + rounds;
-    }, 0);
+  // Hero: stats + champion (or leader while a season is live)
+  $('stats').innerHTML = [[done.length, 'Seasons'], [gps, 'Grand Prix'], [Object.keys(db.drivers).length, 'Drivers']]
+    .map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+  const top = S.driver_standings[0], ct = team(top.team);
+  $('hero').style.setProperty('--tc', ct.color);
+  $('champ').innerHTML = `
+    <div class="num">${db.drivers[top.driver]?.number ?? ''}</div>
+    <div class="hm-eyebrow">🏆 ${last} ${S.status === 'complete' ? 'World Champion' : 'Championship leader'}</div>
+    <div class="who"><a href="${href(top.driver)}">${flag(top.driver)} ${name(top.driver)}</a></div>
+    <div class="team">${logo(top.team)} ${ct.short}</div>
+    <dl><div><dt>Points</dt><dd>${top.points}</dd></div><div><dt>Wins</dt><dd>${top.wins ?? 0}</dd></div>
+        <div><dt>Podiums</dt><dd>${top.podiums ?? 0}</dd></div><div><dt>Poles</dt><dd>${top.poles ?? 0}</dd></div></dl>`;
 
-    const totalDrivers = Object.keys(db.drivers).length;
-    const totalTeams = Object.keys(db.teams).length;
-
-    document.getElementById('stat-seasons').textContent = f1Seasons.length;
-    document.getElementById('stat-races').textContent = totalRaces; // Artık gerçek sayıyı yazacak
-    document.getElementById('stat-drivers').textContent = totalDrivers; // YENİ: "+" işareti kaldırıldı
-
-    const seasons = Object.keys(db.seasons).filter(k => db.seasons[k].series !== 'f2');
-    document.getElementById('stat-seasons').textContent = seasons.length;
-
-    const currentYear = db.meta.currentSeason;
-    document.getElementById('standings-title').textContent = `${currentYear} Driver Standings`;
-    document.getElementById('current-season-tile').href = `season?year=${currentYear}`;
-    document.getElementById('current-season-name').textContent = `${currentYear} Community Career`;
-
-    // Champions - F1/F2 toggle
-    const _f1champs = [];
-    const _f2champs = [];
-    Object.entries(db.seasons).sort((a,b) => b[0].localeCompare(a[0])).forEach(([key, s]) => {
-      const p1Team = (s.driver_standings || [])[0]?.team;
-      const entry = { key, year: s.year || key.split('_')[0], champion: s.champion_driver, team: p1Team || s.champion_constructor };
-      if (key.includes('_f2')) _f2champs.push(entry);
-      else _f1champs.push(entry);
-    });
-
-    function renderChampList(series) {
-      const entries = series === 'f2' ? _f2champs : _f1champs;
-      if (!entries.length) { document.getElementById('champions-list').innerHTML = '<p style="color:var(--text-muted);font-size:12px">No data yet.</p>'; return; }
-      let html = '';
-      entries.forEach(e => {
-        const d = db.drivers[e.champion];
-        const num = d?.seasons?.[e.key]?.number || d?.number;
-        const numBadge = d && num ? `<span class="season-driver-num sm" style="margin-right:4px">#${num}</span>` : '';
-        const tPill = d && e.team ? teamPill(e.team, db.teams, '') : '&mdash;';
-        const champIcon = '<img src="assets/WDC.svg" class="trophy-icon sm no-margin" alt="Champion" style="height:14px;width:auto;vertical-align:-2px;margin-right:4px">';
-        html += '<div class="champ-card"><div class="champ-num">' + e.year + '</div>';
-        html += '<div class="champ-flag">' + (d ? d.flag_emoji : '') + '</div>';
-        html += '<div class="champ-info"><div class="champ-name" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">' + champIcon + numBadge + (d ? d.name : '&mdash;') + '</div>';
-        html += '<div class="champ-meta" style="margin-top:3px">' + tPill + '</div></div></div>';
-      });
-      document.getElementById('champions-list').innerHTML = html;
-      if (window.twemoji) twemoji.parse(document.getElementById('champions-list'), {folder:'svg',ext:'.svg'});
-    }
-
-    document.getElementById('champ-btn-f1').addEventListener('click', function() {
-      document.querySelectorAll('.champ-toggle-btn').forEach(b => b.classList.remove('active'));
-      this.classList.add('active');
-      document.getElementById('champions-list').classList.remove('f2-scope'); renderChampList('f1');
-    });
-    document.getElementById('champ-btn-f2').addEventListener('click', function() {
-      document.querySelectorAll('.champ-toggle-btn').forEach(b => b.classList.remove('active'));
-      this.classList.add('active');
-      document.getElementById('champions-list').classList.add('f2-scope'); renderChampList('f2');
-    });
-
-    document.getElementById('champions-list').classList.remove('f2-scope'); renderChampList('f1');
-
-    // Fetch races data (for position deltas and latest race)
-    let latestRaceYear = currentYear;
-    let raceResp = await fetch(`data/races_${latestRaceYear}.json`).catch(()=>null);
-    let raceData = raceResp && raceResp.ok ? await raceResp.json() : null;
-    let completedRaces = raceData ? raceData.races.filter(r => r.status === 'complete').sort((a,b) => b.round - a.round) : [];
-
-    if (completedRaces.length === 0) {
-      latestRaceYear = currentYear - 1; // 2026 boşsa 2025'e düş
-      raceResp = await fetch(`data/races_${latestRaceYear}.json`).catch(()=>null);
-      raceData = raceResp && raceResp.ok ? await raceResp.json() : null;
-      completedRaces = raceData ? raceData.races.filter(r => r.status === 'complete').sort((a,b) => b.round - a.round) : [];
-    }
-
-    // Previous round standings calculation (for delta indicator)
-    const prevPosMap = {};
-    if (completedRaces.length > 1) {
-      const prevRaces = completedRaces.slice(1); // Exclude the latest completed race
-      const prevPts = {};
-      prevRaces.forEach(r => {
-        (r.results || []).forEach(res => {
-          if (res.driver) {
-            prevPts[res.driver] = (prevPts[res.driver] || 0) + (res.points || 0);
-          }
-        });
-      });
-
-      const sortedPrevDrivers = Object.keys(prevPts).sort((a, b) => {
-        if (prevPts[b] !== prevPts[a]) return prevPts[b] - prevPts[a];
-        // Countback tiebreaker
-        const aFinishes = [];
-        const bFinishes = [];
-        prevRaces.forEach(r => {
-          (r.results || []).forEach(res => {
-            if (res.driver === a && typeof res.pos === 'number') aFinishes.push(res.pos);
-            if (res.driver === b && typeof res.pos === 'number') bFinishes.push(res.pos);
-          });
-        });
-        aFinishes.sort((x, y) => x - y);
-        bFinishes.sort((x, y) => x - y);
-        const len = Math.max(aFinishes.length, bFinishes.length);
-        for (let k = 0; k < len; k++) {
-          const ap = aFinishes[k] !== undefined ? aFinishes[k] : 999;
-          const bp = bFinishes[k] !== undefined ? bFinishes[k] : 999;
-          if (ap !== bp) return ap - bp;
-        }
-        return 0;
-      });
-
-      sortedPrevDrivers.forEach((driverId, idx) => {
-        prevPosMap[driverId] = idx + 1;
-      });
-    }
-
-    // F1 Standings Preview (Top 10 with position change indicator)
-    const curSeason = db.seasons[currentYear];
-    const driverStandings = curSeason?.driver_standings || [];
-    if (driverStandings.length > 0) {
-      const top10 = driverStandings.slice(0, 10);
-      let html = `<table class="standings-table"><thead><tr><th style="width:68px">Pos</th><th>Driver</th><th>Team</th><th>Pts</th></tr></thead><tbody>`;
-      top10.forEach((s, i) => {
-        const d = db.drivers[s.driver];
-        const t = db.teams[s.team];
-        const tc = t ? t.color : '#eb2d2a';
-        const r = parseInt(tc.slice(1,3),16), g = parseInt(tc.slice(3,5),16), b2 = parseInt(tc.slice(5,7),16);
-
-        let deltaHtml = '<span style="color:var(--text-muted);font-size:11px;font-family:var(--font-mono);width:20px;display:inline-block;text-align:center;">—</span>';
-        if (completedRaces.length > 1 && prevPosMap[s.driver] !== undefined) {
-          const delta = prevPosMap[s.driver] - s.pos;
-          if (delta > 0) {
-            deltaHtml = `<span style="color:#22c55e;font-size:11px;font-weight:700;font-family:var(--font-mono);display:inline-flex;align-items:center;" title="Gained ${delta} position${delta>1?'s':''}">▲${delta}</span>`;
-          } else if (delta < 0) {
-            deltaHtml = `<span style="color:#ef4444;font-size:11px;font-weight:700;font-family:var(--font-mono);display:inline-flex;align-items:center;" title="Lost ${Math.abs(delta)} position${Math.abs(delta)>1?'s':''}">▼${Math.abs(delta)}</span>`;
-          }
-        }
-
-        html += `<tr>
-        <td style="white-space:nowrap">
-          <div style="display:inline-flex;align-items:center;gap:6px">
-            <div class="pos-badge ${i<3?'p'+(i+1):''}">${s.pos}</div>
-            ${deltaHtml}
-          </div>
-        </td>
-        <td><div style="display:flex;align-items:center;gap:6px"><span>${d?d.flag_emoji:''}</span><a class="driver-name-link" href="${d ? d.name.trim().replace(/\s+/g, '_') : 'driver?id=' + s.driver}">${d?d.name:s.driver}</a></div></td>
-        <td><span class="team-pill" style="background:rgba(${r},${g},${b2},0.18);color:${tc};border-color:rgba(${r},${g},${b2},0.4);display:inline-flex;align-items:center;gap:6px"><img src="${getTeamLogo(s.team, '')}" style="height:12px;width:auto;object-fit:contain" onerror="this.style.display='none'">${t?t.short:s.team}</span></td>
-        <td class="pts-cell">${s.points}</td>
-      </tr>`;
-      });
-      html += `</tbody></table>`;
-      document.getElementById('standings-preview').innerHTML = html;
-    }
-
-    // F2 Liderlik Tablosu
-    const f2Key = `${currentYear}_f2`;
-    const f2Season = db.seasons[f2Key];
-    const f2Standings = f2Season?.driver_standings || [];
-    let f2Html = '';
-    if (f2Standings.length > 0) {
-      const top3F2 = f2Standings.slice(0,3);
-      top3F2.forEach((s,i) => {
-        const d = db.drivers[s.driver];
-        const t = db.teams[s.team];
-        const tc = t ? t.color : '#0090D0';
-        f2Html += `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(59,141,224,0.08);">
-        <div style="display:flex;align-items:center;gap:8px">
-          <span style="font-family:var(--font-display);font-size:12px;color:var(--text-muted);width:16px">${s.pos}</span>
-          <span style="font-size:13px;color:var(--text-primary)">${d ? d.flag_emoji + ' ' + d.name : s.driver}</span>
-        </div>
-        <span style="font-family:var(--font-display);font-size:14px;font-weight:700;color:${tc}">${s.points}</span>
-      </div>`;
-      });
-    }
-    f2Html += `<div style="margin-top:10px"><a href="season?year=${f2Key}" class="btn btn-ghost btn-sm" style="display:block;text-align:center;">Full Standings →</a></div>`;
-    document.getElementById('f2-leaders').innerHTML = f2Html;
-
-    // YENİ: Constructor Leaders (Boşsa F1 takımlarından 0 puanlı liste oluştur)
-    let conStandings = curSeason?.constructor_standings || [];
-    if (conStandings.length === 0) {
-      const f1Teams = Object.keys(db.teams).filter(k => db.teams[k].series !== 'f2');
-      conStandings = f1Teams.map((teamId, i) => ({ pos: i+1, team: teamId, points: 0 }));
-    }
-
-    if (conStandings.length > 0) {
-      let html = '';
-      conStandings.slice(0,5).forEach(s => {
-        const t = db.teams[s.team];
-        html += `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(59,141,224,0.08);">
-        <div style="display:flex;align-items:center;gap:8px">
-          <span style="font-family:var(--font-display);font-size:12px;color:var(--text-muted);width:16px">${s.pos}</span>
-          <span style="font-size:13px;display:inline-flex;align-items:center;gap:6px"><img src="${getTeamLogo(s.team, '')}" style="height:14px;width:14px;object-fit:contain" onerror="this.style.display='none'">${t?t.short:s.team}</span>
-        </div>
-        <span style="font-family:var(--font-display);font-size:14px;font-weight:700;color:${t?t.color:'var(--text-primary)'}">${s.points}</span>
-      </div>`;
-      });
-      document.getElementById('constructor-leaders').innerHTML = html;
-    }
-
-    // Latest Race
-    if (completedRaces.length > 0) {
-      const race = completedRaces[0];
-      const top3 = race.results ? race.results.slice(0,3) : [];
-      let html = `<div class="latest-race-name">${race.flag || ''} ${race.name}</div>
-      <div class="latest-race-meta">Round ${race.round} (${latestRaceYear}) · ${race.date || 'TBC'}</div>
-      <div class="podium-mini">`;
-      top3.forEach((r, i) => {
-        const d = db.drivers[r.driver];
-        const cols = ['p1c','p2c','p3c'];
-        const labels = ['1st','2nd','3rd'];
-        html += `<div class="podium-mini-row">
-        <span class="podium-mini-pos ${cols[i]}">${labels[i]}</span>
-        <span style="color:var(--text-primary)">${d?d.flag_emoji+' '+d.name:r.driver}</span>
-      </div>`;
-      });
-      html += `</div><div style="margin-top:10px"><a href="race?id=${race.id}&season=${latestRaceYear}" class="btn btn-ghost btn-sm" style="display:block;text-align:center;">Full result →</a></div>`;
-      document.getElementById('latest-race').innerHTML = html;
-    } else {
-      document.getElementById('latest-race').innerHTML = '<div style="color:var(--text-muted);font-size:12px;">No completed races found.</div>';
-    }
+  // Strip: what's next
+  const today = new Date(new Date().toDateString());
+  const nDone = (rNext?.races || []).filter(r => r.status === 'complete').length;
+  const nextRace = (N?.calendar || []).map(c => ({ ...c, when: new Date(c.date) })).find(c => !isNaN(c.when) && c.when >= today && c.round > nDone);
+  if (N && nextRace) {
+    const days = Math.round((nextRace.when - today) / 864e5);
+    $('strip').innerHTML = `<span class="dot"></span><span><b>${nextKey} season</b> · ${nDone}/${N.rounds} rounds done · Next: <b>R${nextRace.round} ${nextRace.name}</b>,
+      ${nextRace.when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} (${days === 0 ? 'today' : days === 1 ? 'tomorrow' : 'in ' + days + ' days'})</span>
+      <a class="hm-btn ghost" href="/season?year=${nextKey}">${nextKey} season</a>`;
+  } else if (N) {
+    $('strip').innerHTML = `<span class="dot"></span><span><b>${last} season complete.</b> The ${nextKey} grid is set.</span><a class="hm-btn ghost" href="/lineup">See the ${nextKey} grid</a>`;
   }
 
-  init().then(() => {
-    if (window.twemoji) twemoji.parse(document.body, {folder:'svg', ext:'.svg'});
-    else document.addEventListener('twemoji-ready', () => twemoji.parse(document.body, {folder:'svg', ext:'.svg'}), {once:true});
-  });
+  // Panels
+  const final = S.status === 'complete' ? 'final' : 'current';
+  $('st-h').innerHTML = `${last} ${final} standings <a href="/season?year=${last}">Full table →</a>`;
+  $('standings').innerHTML = S.driver_standings.slice(0, 10).map(r => `<div class="hm-row"><span class="hm-pos">${r.pos}</span>
+    <span class="hm-bar" style="background:${team(r.team).color}"></span>${drv(r.driver)} <span>${logo(r.team)} ${team(r.team).short}</span><span class="hm-pts">${r.points}</span></div>`).join('');
+  $('cons-h').innerHTML = `Constructors <a href="/season?year=${last}">Full table →</a>`;
+  $('cons').innerHTML = S.constructor_standings.slice(0, 5).map(r => `<div class="hm-row"><span class="hm-pos">${r.pos}</span>${logo(r.team)} ${team(r.team).short}<span class="hm-pts">${r.points}</span></div>`).join('');
+  $('champs').innerHTML = done.slice().reverse().map(y => db.seasons[y]).filter(s => s.champion_driver).map(s =>
+    `<div class="hm-row"><b style="color:var(--gold);font:800 15px var(--font-display);width:44px">${s.year}</b>${drv(s.champion_driver)}<span class="hm-pts">${logo(s.champion_constructor)}</span></div>`).join('');
+  const L = (rLast?.races || []).filter(r => r.status === 'complete' && !r.sprint).pop();
+  if (L) {
+    $('lr-h').innerHTML = `${S.status === 'complete' ? 'Final race' : 'Last race'} <a href="/race?id=${L.id}&season=${last}">Result →</a>`;
+    $('latest').innerHTML = `<div style="font:800 17px var(--font-display);color:var(--text-primary);margin-bottom:6px">${L.flag || ''} ${L.circuit || L.name} <span class="hm-eyebrow">R${L.round}</span></div>` +
+      L.results.slice(0, 3).map((r, i) => `<div class="hm-row"><span class="hm-pos" style="color:${['var(--gold)', 'var(--silver)', 'var(--bronze)'][i]}">${i + 1}</span>${drv(r.driver)}</div>`).join('');
+  } else $('latest').closest('section').remove();
+  const F2 = db.seasons[`${last}_f2`];
+  if (F2?.driver_standings?.length) {
+    $('f2-h').innerHTML = `F2 ${last} <a href="/season?year=${last}_f2">Full →</a>`;
+    $('f2').innerHTML = F2.driver_standings.slice(0, 3).map(r => `<div class="hm-row"><span class="hm-pos">${r.pos}</span>${drv(r.driver)}<span class="hm-pts">${r.points}</span></div>`).join('');
+  } else $('f2').closest('section').remove();
+
+  if (window.twemoji) twemoji.parse(document.body, { folder: 'svg', ext: '.svg' });
+})();
 </script>
 </body>
 </html>
-
-
