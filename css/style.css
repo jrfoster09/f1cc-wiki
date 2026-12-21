@@ -3138,7 +3138,7 @@ body.f2-theme .lbl,
 .ss-round b { display: block; font: 800 11px var(--font-display); color: var(--text-secondary); }
 .ss-round b i { font-style: normal; color: var(--gold); margin-left: 2px; }
 .ss-round small { display: block; font-size: 10px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 3px; }
-.ss-round.sprint { width: 50px; opacity: .85; }
+.ss-round b img.emoji { width: 18px; height: 18px; vertical-align: -3px; }
 .ss-round.next { background: #e10600; border-color: #e10600; } .ss-round.next b, .ss-round.next small { color: #fff; }
 .ss-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 16px; align-items: start; }
 .ss-col { display: grid; gap: 16px; }
@@ -3146,6 +3146,7 @@ body.f2-theme .lbl,
 .ss-panel h3, .ss-h { font: 800 13px var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: var(--text-primary); margin: 0 0 10px;
   display: flex; justify-content: space-between; align-items: baseline; }
 .ss-panel h3 a { font-size: 11px; color: var(--blue-bright) !important; letter-spacing: .06em; }
+.ss-panel h3 span { font-size: 11px; color: var(--text-muted); letter-spacing: .06em; }
 .ss-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.05); font-size: 14px; color: var(--text-secondary); }
 .ss-row:last-child { border-bottom: 0; }
 .ss-pos { width: 20px; text-align: center; font: 800 14px var(--font-display); color: var(--text-muted); }
@@ -3192,6 +3193,9 @@ button.ss-round:focus-visible { outline: 2px solid var(--blue-bright); outline-o
 .hm-row a { color: var(--text-primary); text-decoration: none; font-weight: 600; }
 .hm-row a:hover { text-decoration: underline; }
 .hm-pos { width: 22px; font: 800 14px var(--font-display); color: var(--text-muted); text-align: center; }
+.hm-name { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-team { flex: 0 0 130px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-muted); font-size: 13px; }
+@media (max-width: 480px) { .hm-team { flex-basis: 26px; font-size: 0; } }
 .hm-pts { margin-left: auto; font: 700 14px var(--font-mono); color: var(--text-primary); }
 .hm-bar { width: 3px; align-self: stretch; border-radius: 2px; }
 .hm-btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 6px; font: 800 13px var(--font-display);

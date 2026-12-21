@@ -111,7 +111,7 @@
   const final = S.status === 'complete' ? 'final' : 'current';
   $('st-h').innerHTML = `${last} ${final} standings <a href="/season?year=${last}">Full table →</a>`;
   $('standings').innerHTML = S.driver_standings.slice(0, 10).map(r => `<div class="hm-row"><span class="hm-pos">${r.pos}</span>
-    <span class="hm-bar" style="background:${team(r.team).color}"></span>${drv(r.driver)} <span>${logo(r.team)} ${team(r.team).short}</span><span class="hm-pts">${r.points}</span></div>`).join('');
+    <span class="hm-bar" style="background:${team(r.team).color}"></span><span class="hm-name">${drv(r.driver)}</span><span class="hm-team">${logo(r.team)} ${team(r.team).short}</span><span class="hm-pts">${r.points}</span></div>`).join('');
   $('cons-h').innerHTML = `Constructors <a href="/season?year=${last}">Full table →</a>`;
   $('cons').innerHTML = S.constructor_standings.slice(0, 5).map(r => `<div class="hm-row"><span class="hm-pos">${r.pos}</span>${logo(r.team)} ${team(r.team).short}<span class="hm-pts">${r.points}</span></div>`).join('');
   $('champs').innerHTML = done.slice().reverse().map(y => db.seasons[y]).filter(s => s.champion_driver).map(s =>

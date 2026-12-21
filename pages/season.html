@@ -406,15 +406,31 @@
       head = `<div class="ss-next"><div><div class="ss-eye">Season ${s.status}</div><div class="ss-big">${(cal.length || races.length) ? `${done.length} of ${cal.length || races.length} rounds done` : 'Calendar TBA'}</div></div></div>`;
     }
 
-    // 2. Every round: winner's team colour underneath, or the date if not run yet
-    const strip = (cal.length ? cal : races).map(c => {
-      const r = races.find(x => x.round === c.round), w = r?.status === 'complete' && r.results?.[0];
-      const code = (c.code || r?.name || '').replace(/^(\w{3})S$/, c.sprint ? '$1' : '$&');  // CHNS -> CHN + sprint mark
-      const label = w ? name(w.driver).split(' ').pop() : (c.when && !isNaN(c.when) ? c.when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '—');
-      const cls = (w ? 'done' : '') + (next && c.round === next.round ? ' next' : '') + (c.sprint ? ' sprint' : '') + (at === c.round ? ' sel' : '');
-      const tag = w ? 'button' : 'div';
-      return `<${tag} class="ss-round ${cls}" ${w ? `onclick="summaryAt(${c.round})" aria-pressed="${at === c.round}"` : ''} style="--c:${w ? team(w.team).color : 'transparent'}"
-        title="R${c.round} ${c.name || r?.name || ''}${w ? ' · ' + name(w.driver) + ' — show standings after this round' : ''}"><b>${code}${c.sprint ? '<i>S</i>' : ''}</b><small>${label}</small></${tag}>`;
+    // 2. One slot per weekend: a sprint that is its own round joins the Grand Prix after it
+    const rows = (cal.length ? cal : races).map(c => ({ c, r: races.find(x => x.round === c.round) }));
+    const base = x => (x.c.code || '').replace(/S$/, '').slice(0, 2);
+    const real = x => x.r?.flag && x.r.flag !== '🏁';   // some sprint rounds carry a chequered flag, not the country's
+    const weekends = [];
+    rows.forEach((x, i) => {
+      const prev = rows[i - 1], w = weekends[weekends.length - 1];
+      const sameWeekend = prev?.c.sprint && !x.c.sprint && w?.length === 1 &&
+        (real(x) && real(prev) ? x.r.flag === prev.r.flag : base(x) === base(prev));
+      sameWeekend ? w.push(x) : weekends.push([x]);
+    });
+    const strip = weekends.map(wk => {
+      const main = wk[wk.length - 1], c = main.c, rounds = wk.map(x => x.c.round);
+      const ran = wk.filter(x => x.r?.status === 'complete' && x.r.results?.length);
+      const last = ran[ran.length - 1], win = last?.r.results[0];
+      const gp = main.r?.status === 'complete' && main.r.results?.[0];   // colour and name: the GP winner once it has run
+      const shown = gp || win, sprint = wk.some(x => x.c.sprint);
+      const flagIcon = main.r?.flag || wk[0].r?.flag || c.code || '';
+      const label = shown ? name(shown.driver).split(' ').pop() : (c.when && !isNaN(c.when) ? c.when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '—');
+      const cls = (shown ? 'done' : '') + (next && rounds.includes(next.round) ? ' next' : '') + (rounds.includes(at) ? ' sel' : '');
+      const tip = wk.map(x => { const r0 = x.r?.status === 'complete' && x.r.results?.[0];
+        return `R${x.c.round} ${x.c.sprint ? 'Sprint' : (x.c.name || x.r?.name || '')}${r0 ? ': ' + name(r0.driver) : ''}`; }).join(' · ');
+      const tag = last ? 'button' : 'div';
+      return `<${tag} class="ss-round ${cls}" ${last ? `onclick="summaryAt(${last.c.round})" aria-pressed="${rounds.includes(at)}"` : ''} style="--c:${shown ? team(shown.team).color : 'transparent'}"
+        title="${tip}${last ? ' — show standings after this weekend' : ''}"><b>${flagIcon}${sprint ? '<i>S</i>' : ''}</b><small>${label}</small></${tag}>`;
     }).join('');
 
     // 3. Panels — only once there are results; before that, the grid
@@ -426,13 +442,13 @@
       const pod = [1, 0, 2].map(i => { const r = last.results[i]; if (!r) return '';
         return `<div style="--c:${['var(--gold)', 'var(--silver)', 'var(--bronze)'][i]}" class="${i === 0 ? 'p1' : ''}" title="${name(r.driver)}"><b>${i + 1}</b>${flag(r.driver)}<a href="${getDriverSlug(r.driver, DB.drivers)}">${name(r.driver).split(' ').pop()}</a></div>`; }).join('');
       panels = `<div class="ss-grid">
-        <section class="ss-panel"><h3>Drivers ${tab('drivers')}</h3>${ds.slice(0, 5).map(r => `<div class="ss-row"><span class="ss-pos">${r.pos}</span><span class="ss-bar" style="background:${team(r.team).color}"></span>${flag(r.driver)} ${link(r.driver)}${delta(r)}<span class="ss-pts">${r.points}</span></div>`).join('')}</section>
+        <section class="ss-panel"><h3>Drivers ${at ? `<span>after R${at}</span>` : tab('drivers')}</h3>${ds.slice(0, at ? ds.length : 5).map(r => `<div class="ss-row"><span class="ss-pos">${r.pos}</span><span class="ss-bar" style="background:${team(r.team).color}"></span>${flag(r.driver)} ${link(r.driver)}${delta(r)}<span class="ss-pts">${r.points}</span></div>`).join('')}</section>
         <div class="ss-col">
           <section class="ss-panel"><h3>${at ? `Round ${at}${last.sprint ? ' · Sprint' : ''}` : s.status === 'complete' ? 'Final race' : 'Latest race'} <a href="race?id=${last.id}&season=${seasonKey}">Result →</a></h3>
             <div class="ss-race">${last.flag || ''} ${last.circuit || last.name}</div><div class="ss-pod">${pod}</div></section>
           <section class="ss-panel"><h3>${at ? 'Leaders so far' : 'Season leaders'}</h3>${top('wins', 'Wins')}${top('poles', 'Poles')}${top('podiums', 'Podiums')}${top('fastest_laps', 'Fastest laps')}</section>
         </div>
-        <section class="ss-panel"><h3>Constructors ${tab('constructors')}</h3>${cs.slice(0, 5).map(r => `<div class="ss-row"><span class="ss-pos">${r.pos}</span>${logo(r.team)} ${team(r.team).short}<span class="ss-pts">${r.points}</span></div>`).join('')}</section>
+        <section class="ss-panel"><h3>Constructors ${at ? `<span>after R${at}</span>` : tab('constructors')}</h3>${cs.slice(0, at ? cs.length : 5).map(r => `<div class="ss-row"><span class="ss-pos">${r.pos}</span>${logo(r.team)} ${team(r.team).short}<span class="ss-pts">${r.points}</span></div>`).join('')}</section>
       </div>`;
     } else {
       const grid = {};
