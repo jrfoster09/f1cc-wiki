@@ -354,7 +354,7 @@
     const wkIdx = round => weekends.findIndex(w => w.some(x => x.c.round === round)) + 1;
 
     let ds = s.driver_standings || [], cs = s.constructor_standings || [];
-    if (at === done[done.length - 1]?.round) at = null;   // the last round run is the official table
+    const atLast = at && at === done[done.length - 1]?.round;   // after the last round run: the official table, not a rebuild
 
     // Standings rebuilt from race results up to round n, counted like the official table:
     // points + podiums + poles + fastest laps from every race (sprints too), wins from Grand Prix only
@@ -378,8 +378,8 @@
       const t = tally(at), prevRound = done.filter(r => wkIdx(r.round) < wkIdx(at)).pop()?.round;
       if (prevRound) { const p = tally(prevRound); p.ds.forEach(r => moved[r.driver] = r.pos); p.cs.forEach(r => movedC[r.team] = r.pos); }
       const fin = tally(done[done.length - 1].round).ds;
-      exact = ds.every(d => (fin.find(x => x.driver === d.driver)?.points || 0) === d.points);
-      ds = t.ds; cs = t.cs;
+      exact = atLast || ds.every(d => (fin.find(x => x.driver === d.driver)?.points || 0) === d.points);
+      if (!atLast) { ds = t.ds; cs = t.cs; }
     }
     const delta = (r, p = moved[r.driver]) => { if (!p || p === r.pos) return '';
       return p > r.pos ? `<span class="ss-mv up">▲${p - r.pos}</span>` : `<span class="ss-mv down">▼${r.pos - p}</span>`; };
