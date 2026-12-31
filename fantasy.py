@@ -246,8 +246,8 @@ def main():
         for x in g:
             x['trend'] = round(price_change(x['price'], [x['score_per_race']] * 3, ppm_scale[k]) - x['price'], 1)
 
-    # every F1 season on file, newest first, for the stats page's season switch
-    stats = {str(y): season_stats(rs, db) for y in range(int(BASE), 2000, -1) if (rs := load_races(y))}
+    # every F1 season with results, newest first, for the stats page and the league's scores's season switch
+    stats = {str(y): season_stats(rs, db) for y in range(int(TARGET), 2000, -1) if (rs := load_races(y))}
 
     out = {'season': int(TARGET), 'based_on': int(BASE), 'budget': 100.0, 'ppm_scale': ppm_scale,
            'drivers': drivers, 'constructors': constructors, 'stats': stats}

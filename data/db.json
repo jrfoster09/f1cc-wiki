@@ -350,7 +350,7 @@
         "2025_f2": {
           "team": "hitech",
           "pos": 5,
-          "points": 106,
+          "points": 245,
           "teams": [
             "hitech"
           ]
@@ -537,7 +537,7 @@
         "2025_f2": {
           "team": "aix",
           "pos": 1,
-          "points": 189,
+          "points": 323,
           "teams": [
             "aix"
           ]
@@ -622,7 +622,7 @@
         "2025_f2": {
           "team": "mp_motorsport",
           "pos": 3,
-          "points": 153,
+          "points": 270,
           "teams": [
             "mp_motorsport"
           ]
@@ -768,7 +768,7 @@
         "2025_f2": {
           "team": "var",
           "pos": 6,
-          "points": 75,
+          "points": 121,
           "teams": [
             "var"
           ]
@@ -826,8 +826,8 @@
         },
         "2025_f2": {
           "team": "trident",
-          "pos": 7,
-          "points": 59,
+          "pos": 8,
+          "points": 78,
           "teams": [
             "trident"
           ]
@@ -893,8 +893,8 @@
         },
         "2025_f2": {
           "team": "campos",
-          "pos": 11,
-          "points": 0,
+          "pos": 10,
+          "points": 30,
           "teams": [
             "campos"
           ]
@@ -1107,8 +1107,8 @@
         },
         "2025_f2": {
           "team": "trident",
-          "pos": 8,
-          "points": 55,
+          "pos": 7,
+          "points": 80,
           "teams": [
             "trident"
           ]
@@ -1316,8 +1316,8 @@
           "teams": [
             "var"
           ],
-          "pos": 10,
-          "points": 31
+          "pos": 9,
+          "points": 71
         },
         "2026_f2": {
           "team": "var",
@@ -1384,8 +1384,8 @@
           "teams": [
             "trident"
           ],
-          "pos": 12,
-          "points": 0
+          "pos": 11,
+          "points": 26
         },
         "2026_f2": {
           "team": "trident",
@@ -1488,7 +1488,7 @@
             "hitech"
           ],
           "pos": 2,
-          "points": 175
+          "points": 291
         },
         "2026_f2": {
           "team": "hitech",
@@ -1565,7 +1565,7 @@
             "aix"
           ],
           "pos": 4,
-          "points": 130
+          "points": 269
         },
         "2026_f2": {
           "team": "aix",
@@ -4688,7 +4688,6 @@
           "round": 1,
           "code": "AUS",
           "name": "Australian Grand Prix",
-          "date": "Nov 28, 2026",
           "sprint": false,
           "double_points": false
         },
@@ -4696,7 +4695,6 @@
           "round": 2,
           "code": "CHN",
           "name": "Chinese Grand Prix",
-          "date": "Dec 05, 2026",
           "sprint": true,
           "double_points": false
         },
@@ -4704,7 +4702,6 @@
           "round": 3,
           "code": "JPN",
           "name": "Japanese Grand Prix",
-          "date": "Dec 12, 2026",
           "sprint": false,
           "double_points": false
         },
@@ -4712,7 +4709,6 @@
           "round": 4,
           "code": "BHR",
           "name": "Bahrain Grand Prix",
-          "date": "Dec 19, 2026",
           "sprint": false,
           "double_points": false
         },
@@ -4720,7 +4716,6 @@
           "round": 5,
           "code": "SAU",
           "name": "Saudi Arabian Grand Prix",
-          "date": "Dec 26, 2026",
           "sprint": true,
           "double_points": false
         },
@@ -4728,7 +4723,6 @@
           "round": 6,
           "code": "MIA",
           "name": "Miami Grand Prix",
-          "date": "Jan 02, 2027",
           "sprint": false,
           "double_points": false
         },
@@ -4736,7 +4730,6 @@
           "round": 7,
           "code": "CAN",
           "name": "Canadian Grand Prix",
-          "date": "Jan 09, 2027",
           "sprint": true,
           "double_points": false
         },
@@ -4744,7 +4737,6 @@
           "round": 8,
           "code": "ESP",
           "name": "Spanish Grand Prix",
-          "date": "Jan 16, 2027",
           "sprint": false,
           "double_points": false
         },
@@ -4752,7 +4744,6 @@
           "round": 9,
           "code": "EMI",
           "name": "Emilia Romagna Grand Prix",
-          "date": "Jan 23, 2027",
           "sprint": true,
           "double_points": false
         },
@@ -4760,7 +4751,6 @@
           "round": 10,
           "code": "MON",
           "name": "Monaco Grand Prix",
-          "date": "Jan 30, 2027",
           "sprint": false,
           "double_points": false
         },
@@ -4768,7 +4758,6 @@
           "round": 11,
           "code": "AUT",
           "name": "Austrian Grand Prix",
-          "date": "Feb 06, 2027",
           "sprint": false,
           "double_points": false
         },
@@ -4776,7 +4765,6 @@
           "round": 12,
           "code": "GBR",
           "name": "British Grand Prix",
-          "date": "Feb 13, 2027",
           "sprint": true,
           "double_points": false
         },
@@ -4784,7 +4772,6 @@
           "round": 13,
           "code": "BEL",
           "name": "Belgian Grand Prix",
-          "date": "Feb 20, 2027",
           "sprint": false,
           "double_points": false
         },
@@ -4792,7 +4779,6 @@
           "round": 14,
           "code": "HUN",
           "name": "Hungarian Grand Prix",
-          "date": "Feb 27, 2027",
           "sprint": false,
           "double_points": false
         },
@@ -4800,7 +4786,6 @@
           "round": 15,
           "code": "ITA",
           "name": "Italian Grand Prix",
-          "date": "Mar 06, 2027",
           "sprint": false,
           "double_points": false
         },
@@ -4808,7 +4793,6 @@
           "round": 16,
           "code": "AZE",
           "name": "Azerbaijan Grand Prix",
-          "date": "Mar 13, 2027",
           "sprint": true,
           "double_points": false
         },
@@ -4816,7 +4800,6 @@
           "round": 17,
           "code": "LVG",
           "name": "Las Vegas Grand Prix",
-          "date": "Mar 20, 2027",
           "sprint": false,
           "double_points": false
         },
@@ -4824,7 +4807,6 @@
           "round": 18,
           "code": "SGP",
           "name": "Singapore Grand Prix",
-          "date": "Mar 27, 2027",
           "sprint": false,
           "double_points": false
         },
@@ -4832,7 +4814,6 @@
           "round": 19,
           "code": "USA",
           "name": "United States Grand Prix",
-          "date": "Apr 03, 2027",
           "sprint": true,
           "double_points": false
         },
@@ -4840,7 +4821,6 @@
           "round": 20,
           "code": "MEX",
           "name": "Mexico City Grand Prix",
-          "date": "Apr 10, 2027",
           "sprint": false,
           "double_points": false
         },
@@ -4848,7 +4828,6 @@
           "round": 21,
           "code": "BRA",
           "name": "Sao Paulo Grand Prix",
-          "date": "Apr 17, 2027",
           "sprint": true,
           "double_points": false
         },
@@ -4856,7 +4835,6 @@
           "round": 22,
           "code": "ABU",
           "name": "Abu Babi ☺️ Grand Prix",
-          "date": "Apr 24, 2027",
           "sprint": false,
           "double_points": true
         }
@@ -4866,7 +4844,7 @@
       "year": 2025,
       "series": "f2",
       "status": "complete",
-      "rounds": 14,
+      "rounds": 28,
       "champion_driver": "jk_67",
       "champion_constructor": "aix",
       "driver_standings": [
@@ -4874,10 +4852,10 @@
           "pos": 1,
           "driver": "jk_67",
           "team": "aix",
-          "points": 189,
-          "wins": 3,
-          "podiums": 6,
-          "races": 14,
+          "points": 323,
+          "wins": 4,
+          "podiums": 15,
+          "races": 28,
           "academy": "aston_martin",
           "teams": [
             "aix"
@@ -4887,10 +4865,10 @@
           "pos": 2,
           "driver": "tm_23",
           "team": "hitech",
-          "points": 175,
-          "wins": 2,
-          "podiums": 4,
-          "races": 14,
+          "points": 291,
+          "wins": 3,
+          "podiums": 13,
+          "races": 28,
           "academy": "haas",
           "teams": [
             "hitech"
@@ -4900,10 +4878,10 @@
           "pos": 3,
           "driver": "lk_88",
           "team": "mp_motorsport",
-          "points": 153,
-          "wins": 4,
-          "podiums": 6,
-          "races": 14,
+          "points": 270,
+          "wins": 0,
+          "podiums": 15,
+          "races": 28,
           "academy": "williams",
           "teams": [
             "mp_motorsport"
@@ -4913,10 +4891,10 @@
           "pos": 4,
           "driver": "jg_43",
           "team": "aix",
-          "points": 130,
-          "wins": 1,
-          "podiums": 4,
-          "races": 14,
+          "points": 269,
+          "wins": 2,
+          "podiums": 14,
+          "races": 28,
           "academy": "red_bull",
           "teams": [
             "aix"
@@ -4926,10 +4904,10 @@
           "pos": 5,
           "driver": "gk_07",
           "team": "hitech",
-          "points": 106,
-          "wins": 2,
-          "podiums": 3,
-          "races": 14,
+          "points": 245,
+          "wins": 1,
+          "podiums": 10,
+          "races": 28,
           "academy": "mclaren",
           "teams": [
             "hitech"
@@ -4939,10 +4917,10 @@
           "pos": 6,
           "driver": "mm_15",
           "team": "var",
-          "points": 75,
-          "wins": 1,
-          "podiums": 2,
-          "races": 6,
+          "points": 121,
+          "wins": 2,
+          "podiums": 6,
+          "races": 12,
           "academy": "alpine",
           "teams": [
             "var"
@@ -4950,64 +4928,64 @@
         },
         {
           "pos": 7,
-          "driver": "pv_04",
-          "team": "trident",
-          "points": 59,
-          "wins": 1,
-          "podiums": 1,
-          "races": 5,
-          "academy": "red_bull",
-          "teams": [
-            "trident"
-          ]
-        },
-        {
-          "pos": 8,
           "driver": "wv_77",
           "team": "trident",
-          "points": 55,
+          "points": 80,
           "wins": 1,
-          "podiums": 1,
-          "races": 4,
+          "podiums": 4,
+          "races": 8,
           "academy": "williams",
           "teams": [
             "trident"
           ]
         },
         {
-          "pos": 10,
+          "pos": 8,
+          "driver": "pv_04",
+          "team": "trident",
+          "points": 78,
+          "wins": 1,
+          "podiums": 4,
+          "races": 10,
+          "academy": "red_bull",
+          "teams": [
+            "trident"
+          ]
+        },
+        {
+          "pos": 9,
           "driver": "ff_19",
           "team": "var",
-          "points": 31,
+          "points": 71,
           "wins": 0,
-          "podiums": 1,
-          "races": 4,
+          "podiums": 3,
+          "races": 8,
           "academy": "vcarb",
           "teams": [
             "var"
           ]
         },
         {
-          "pos": 11,
+          "pos": 10,
           "driver": "rh_24",
           "team": "campos",
-          "points": 0,
+          "points": 30,
           "wins": 0,
           "podiums": 0,
-          "races": 4,
+          "races": 8,
           "academy": "ferrari",
           "teams": [
             "campos"
           ]
         },
         {
-          "pos": 12,
+          "pos": 11,
           "driver": "at_76",
           "team": "trident",
-          "points": 0,
+          "points": 26,
           "wins": 0,
           "podiums": 0,
-          "races": 4,
+          "races": 8,
           "academy": "mercedes",
           "teams": [
             "trident"
@@ -5018,32 +4996,32 @@
         {
           "pos": 1,
           "team": "aix",
-          "points": 319
+          "points": 592
         },
         {
           "pos": 2,
           "team": "hitech",
-          "points": 281
+          "points": 536
         },
         {
           "pos": 3,
           "team": "mp_motorsport",
-          "points": 153
+          "points": 270
         },
         {
           "pos": 4,
-          "team": "trident",
-          "points": 114
+          "team": "var",
+          "points": 192
         },
         {
           "pos": 5,
-          "team": "var",
-          "points": 106
+          "team": "trident",
+          "points": 184
         },
         {
           "pos": 6,
           "team": "campos",
-          "points": 0
+          "points": 30
         }
       ],
       "calendar": [
@@ -5051,87 +5029,172 @@
           "round": 1,
           "code": "AUS",
           "sprint": true,
-          "name": "Australian Feature Race"
+          "name": "Australian Sprint Race"
         },
         {
           "round": 2,
-          "code": "BAH",
-          "sprint": true,
-          "name": "Bahrain Feature Race"
+          "code": "AUS",
+          "sprint": false,
+          "name": "Australian Feature Race"
         },
         {
           "round": 3,
-          "code": "SAU",
+          "code": "BAH",
           "sprint": true,
-          "name": "Saudi Arabian Feature Race"
+          "name": "Bahrain Sprint Race"
         },
         {
           "round": 4,
-          "code": "IMO",
-          "sprint": true,
-          "name": "Emilia Romagna Feature Race"
+          "code": "BAH",
+          "sprint": false,
+          "name": "Bahrain Feature Race"
         },
         {
           "round": 5,
-          "code": "MON",
+          "code": "SAU",
           "sprint": true,
-          "name": "Monaco Feature Race"
+          "name": "Saudi Arabian Sprint Race"
         },
         {
           "round": 6,
-          "code": "SPA",
-          "sprint": true,
-          "name": "Spanish Feature Race"
+          "code": "SAU",
+          "sprint": false,
+          "name": "Saudi Arabian Feature Race"
         },
         {
           "round": 7,
-          "code": "AUT",
+          "code": "IMO",
           "sprint": true,
-          "name": "Austrian Feature Race"
+          "name": "Emilia Romagna Sprint Race"
         },
         {
           "round": 8,
-          "code": "GBR",
-          "sprint": true,
-          "name": "British Feature Race"
+          "code": "IMO",
+          "sprint": false,
+          "name": "Emilia Romagna Feature Race"
         },
         {
           "round": 9,
-          "code": "BEL",
+          "code": "MON",
           "sprint": true,
-          "name": "Belgian Feature Race"
+          "name": "Monaco Sprint Race"
         },
         {
           "round": 10,
-          "code": "HUN",
-          "sprint": true,
-          "name": "Hungarian Feature Race"
+          "code": "MON",
+          "sprint": false,
+          "name": "Monaco Feature Race"
         },
         {
           "round": 11,
-          "code": "ITA",
+          "code": "SPA",
           "sprint": true,
-          "name": "Italian Feature Race"
+          "name": "Spanish Sprint Race"
         },
         {
           "round": 12,
-          "code": "AZE",
-          "sprint": true,
-          "name": "Azerbaijan Feature Race"
+          "code": "SPA",
+          "sprint": false,
+          "name": "Spanish Feature Race"
         },
         {
           "round": 13,
-          "code": "QAT",
+          "code": "AUT",
           "sprint": true,
-          "name": "Qatar Feature Race"
+          "name": "Austrian Sprint Race"
         },
         {
           "round": 14,
+          "code": "AUT",
+          "sprint": false,
+          "name": "Austrian Feature Race"
+        },
+        {
+          "round": 15,
+          "code": "GBR",
+          "sprint": true,
+          "name": "British Sprint Race"
+        },
+        {
+          "round": 16,
+          "code": "GBR",
+          "sprint": false,
+          "name": "British Feature Race"
+        },
+        {
+          "round": 17,
+          "code": "BEL",
+          "sprint": true,
+          "name": "Belgian Sprint Race"
+        },
+        {
+          "round": 18,
+          "code": "BEL",
+          "sprint": false,
+          "name": "Belgian Feature Race"
+        },
+        {
+          "round": 19,
+          "code": "HUN",
+          "sprint": true,
+          "name": "Hungarian Sprint Race"
+        },
+        {
+          "round": 20,
+          "code": "HUN",
+          "sprint": false,
+          "name": "Hungarian Feature Race"
+        },
+        {
+          "round": 21,
+          "code": "ITA",
+          "sprint": true,
+          "name": "Italian Sprint Race"
+        },
+        {
+          "round": 22,
+          "code": "ITA",
+          "sprint": false,
+          "name": "Italian Feature Race"
+        },
+        {
+          "round": 23,
+          "code": "AZE",
+          "sprint": true,
+          "name": "Azerbaijan Sprint Race"
+        },
+        {
+          "round": 24,
+          "code": "AZE",
+          "sprint": false,
+          "name": "Azerbaijan Feature Race"
+        },
+        {
+          "round": 25,
+          "code": "QAT",
+          "sprint": true,
+          "name": "Qatar Sprint Race"
+        },
+        {
+          "round": 26,
+          "code": "QAT",
+          "sprint": false,
+          "name": "Qatar Feature Race"
+        },
+        {
+          "round": 27,
           "code": "UAE",
           "sprint": true,
+          "name": "Abu Babi ☺️ Sprint Race"
+        },
+        {
+          "round": 28,
+          "code": "UAE",
+          "sprint": false,
           "name": "Abu Babi ☺️ Feature Race"
         }
-      ]
+      ],
+      "note": "Community cup: places and points count community members only. Each race page also shows where they finished in the full field."
     },
     "2026_f2": {
       "year": 2026,

@@ -107,6 +107,8 @@ RACE_META = {
 def country_flag_emoji(code):
     """Convert a 2-letter ISO country code to a flag emoji (e.g. 'FI' → '🇫🇮')."""
     code = str(code).strip().upper()
+    if code in ('SCO', 'SCT', 'GB-SCT'):   # Scotland has no 2-letter code
+        return '🏴󠁧󠁢󠁳󠁣󠁴󠁿'
     if len(code) != 2 or not code.isalpha():
         return ''
     return ''.join(chr(0x1F1E6 + ord(c) - ord('A')) for c in code)
