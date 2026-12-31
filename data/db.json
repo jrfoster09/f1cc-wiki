@@ -15,7 +15,7 @@
       "name": "Ferrari",
       "color": "#E8002D",
       "short": "Ferrari",
-      "team_principal": "TBC",
+      "team_principal": "Gunner Tai",
       "secondary_color": "#FFE500"
     },
     "mclaren": {
@@ -29,14 +29,14 @@
       "name": "Mercedes",
       "color": "#27F4D2",
       "short": "Mercedes",
-      "team_principal": "CM Designs",
+      "team_principal": "John Christensen",
       "secondary_color": "#C8CCCE"
     },
     "aston_martin": {
       "name": "Aston Martin",
       "color": "#229971",
       "short": "Aston Martin",
-      "team_principal": "Kevin Willis",
+      "team_principal": "Kevin Moore",
       "secondary_color": "#CEDC00"
     },
     "alpine": {
@@ -1551,7 +1551,7 @@
           ]
         }
       },
-      "flag": "sl"
+      "flag": "gb-sct"
     },
     "jg_43": {
       "name": "Jaromir Grunt",
