@@ -92,6 +92,9 @@ function getTeamSvg(teamId, prefix = '../') {
   return rel ? `${prefix}${rel}` : '';
 }
 
+// Team colour light enough to read as text on our greys (Ferrari, Audi, Rodin are too dark as they are)
+function teamTextColor(hex) { return `color-mix(in srgb, ${hex} 60%, #fff)`; }
+
 function getTeamStyle(teamId, teams) {
   const t = teams[teamId];
   if (!t) return '';
@@ -99,15 +102,67 @@ function getTeamStyle(teamId, teams) {
   const r = parseInt(hex.slice(1,3),16);
   const g = parseInt(hex.slice(3,5),16);
   const b = parseInt(hex.slice(5,7),16);
-  return `background:rgba(${r},${g},${b},0.18);color:${hex};border-color:rgba(${r},${g},${b},0.4)`;
+  // text is the team colour mixed with white: dark liveries (Ferrari, Audi, Rodin) are unreadable otherwise
+  return `background:rgba(${r},${g},${b},0.22);color:color-mix(in srgb, ${hex} 45%, #fff);border-color:rgba(${r},${g},${b},0.55)`;
 }
 
-function teamPill(teamId, teams, prefix = '../') {
+function teamPill(teamId, teams, prefix = '../', label, href) {
   const t = teams[teamId];
   if (!t) return '';
   const logo = getTeamLogo(teamId, prefix);
-  const imgHtml = logo ? `<img src="${logo}" alt="${t.short}" style="height:12px;width:auto;object-fit:contain" onerror="this.style.display='none'">` : '';
-  return `<span class="team-pill" style="${getTeamStyle(teamId, teams)};display:inline-flex;align-items:center;gap:6px">${imgHtml}${t.short}</span>`;
+  const imgHtml = logo ? `<img src="${logo}" alt="" style="height:12px;width:auto;object-fit:contain" onerror="this.style.display='none'">` : '';
+  const [open, close] = href ? [`a href="${href}" title="${t.name}"`, 'a'] : ['span', 'span'];
+  return `<${open} class="team-pill" style="${getTeamStyle(teamId, teams)};display:inline-flex;align-items:center;gap:6px">${imgHtml}${label || t.short}</${close}>`;
+}
+
+// Pill that opens the team page. Use teamPill inside cards that are links themselves.
+function teamLink(teamId, teams, label) {
+  return teamPill(teamId, teams, '../', label, `team?id=${teamId}`) || teamId || '—';
+}
+
+// Small tag for a driver's F1 academy
+function academyTag(teamId, teams, suffix = '') {
+  const t = teams[teamId];
+  return t ? `<a class="academy-tag" href="team?id=${teamId}" title="${t.name} Academy" style="${getTeamStyle(teamId, teams)};display:inline-flex;align-items:center;gap:5px"><img src="${getTeamLogo(teamId)}" alt="" style="height:10px;width:auto;object-fit:contain" onerror="this.style.display='none'">${t.short}${suffix}</a>` : '';
+}
+
+// Top three as a podium. items: { icon, name, sub, val, color }, in finishing order
+function podiumHtml(items) {
+  return `<div class="pod">${items.slice(0, 3).map((x, i) => `<div class="pod-i p${i + 1}" style="--c:${x.color || 'var(--navy-border)'}">
+    <div class="pod-icon">${x.icon}</div><div class="pod-box"><b>${i + 1}</b><div class="pod-name">${x.name}</div>${x.sub || ''}<div class="pod-val">${x.val}</div></div></div>`).join('')}</div>`;
+}
+
+// Circuit name (spelled differently in every season file) -> drawing in assets/tracks
+const TRACKS = [[/albert/i, 'albert_park'], [/bahrain/i, 'bahrain'], [/jeddah/i, 'jeddah'], [/suzuka/i, 'suzuka'], [/shanghai/i, 'shanghai'],
+  [/miami/i, 'miami'], [/imola/i, 'imola'], [/monaco|monte carlo/i, 'monaco'], [/barcelona/i, 'catalunya'], [/villeneuve/i, 'villeneuve'],
+  [/red bull ring/i, 'red_bull_ring'], [/silverstone/i, 'silverstone'], [/\bspa\b/i, 'spa'], [/hungaroring/i, 'hungaroring'], [/zandvoort/i, 'zandvoort'],
+  [/monza/i, 'monza'], [/baku/i, 'baku'], [/marina bay/i, 'marina_bay'], [/americas|cota/i, 'americas'], [/rodriguez/i, 'rodriguez'],
+  [/interlagos/i, 'interlagos'], [/las vegas/i, 'vegas'], [/losail|lusail/i, 'losail'], [/yas marina/i, 'yas_marina']];
+function trackMap(circuit) {
+  const t = TRACKS.find(([re]) => re.test(circuit || ''))?.[1];
+  return t ? `<img class="trackphoto" src="../assets/tracks/${t}.webp" alt="" loading="lazy"><span class="trackmap" style="-webkit-mask-image:url(../assets/tracks/${t}.svg);mask-image:url(../assets/tracks/${t}.svg)"></span>` : '';
+}
+const TRACK_CREDIT = '<p class="track-credit"><a href="../assets/tracks/credits.html" target="_blank" rel="noopener">Track drawing and photo credits</a></p>';
+
+// A sprint that is its own round joins the Grand Prix after it: [[{ c: calendar entry, r: race }], …]
+function seasonWeekends(season, races) {
+  const cal = season.calendar || [];
+  const rows = (cal.length ? cal : races).map(c => ({ c, r: races.find(x => x.round === c.round) }));
+  const base = x => (x.c.code || '').replace(/S$/, '').slice(0, 2);
+  const real = x => x.r?.flag && x.r.flag !== '🏁';   // some sprint rounds carry a chequered flag, not the country's
+  const weekends = [];
+  rows.forEach((x, i) => {
+    const prev = rows[i - 1], w = weekends[weekends.length - 1];
+    const same = prev?.c.sprint && !x.c.sprint && w?.length === 1 &&
+      (real(x) && real(prev) ? x.r.flag === prev.r.flag : base(x) === base(prev));
+    same ? w.push(x) : weekends.push([x]);
+  });
+  return weekends;
+}
+
+// Some race files only carry a code ("AUS", "SPR"); the calendar has the full name
+function raceName(race, season) {
+  return /^[A-Z0-9]{2,5}$/.test(race.name) ? season?.calendar?.find(c => c.round === race.round)?.name || race.name : race.name;
 }
 
 function posBadge(pos) {
@@ -267,7 +322,7 @@ function buildStandingsTable(standings, db, showGap = true) {
         return `<tr class="${i === 0 ? 'leader' : ''}">
           <td>${posBadge(s.pos)}</td>
           ${driverCell(s.driver, db.drivers)}
-          <td>${teamPill(s.team, db.teams)}</td>
+          <td>${teamLink(s.team, db.teams)}</td>
           <td>${s.wins ?? 0}</td>
           <td>${s.podiums ?? 0}</td>
           <td class="pts-cell">${s.points}</td>
@@ -297,7 +352,7 @@ function buildConstructorTable(standings, db) {
         const gap = s.points === leader ? '—' : '+' + (leader - s.points);
         return `<tr class="${i === 0 ? 'leader' : ''}">
           <td>${posBadge(s.pos)}</td>
-          <td>${teamPill(s.team, db.teams)}&nbsp;&nbsp;<span style="color:var(--text-primary)">${t?.name || s.team}</span></td>
+          <td>${teamPill(s.team, db.teams)}&nbsp;&nbsp;<a class="driver-name-link" href="team?id=${s.team}">${t?.name || s.team}</a></td>
           <td class="pts-cell">${s.points}</td>
           <td class="gap-cell">${gap}</td>
         </tr>`;

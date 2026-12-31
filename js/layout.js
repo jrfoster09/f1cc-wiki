@@ -13,8 +13,7 @@
     ['drivers', '/drivers', 'Drivers'],
     ['lineup', '/lineup', 'Lineup'],
     ['timeline', '/timeline', 'Timeline'],
-    ['f1_teams', '/f1_teams', 'F1 Teams'],
-    ['f2_teams', '/f2_teams', 'F2 Teams'],
+    ['teams', '/teams', 'Teams'],
     ['records', '/records', 'Records'],
     ['elo', '/elo', 'ELO'],
     ['fantasy', '/fantasy-home', 'Fantasy'],
@@ -37,7 +36,7 @@
   </div>
   <nav class="nav-row" id="nav-links" aria-label="Site navigation">${LINKS.map(([key, href, label]) =>
       `<a class="nav-link${key === active ? ' active' : ''}" href="${href}"${key === active ? ' aria-current="page"' : ''}>${label}</a>`
-    ).join('')}<a class="nav-link news-link" href="${NEWS}" target="_blank" rel="noopener">News ↗</a></nav>`;
+    ).join('')}<a class="nav-link news-link" href="${NEWS}" target="_blank" rel="noopener">News ↗\uFE0E</a></nav>`;
   }
 
   function fillFooter() {

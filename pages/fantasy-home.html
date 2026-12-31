@@ -17,7 +17,7 @@
 </div>
 
 <section class="fl-hero"><div class="hm-wrap">
-  <div class="hm-eyebrow" id="eyebrow">F1CC Fantasy</div>
+  <div class="fx-logo"><img src="/assets/fantasy.svg" alt="" width="104" height="104">F1CC <span>Fantasy</span></div><div class="hm-eyebrow" id="eyebrow"></div>
   <h1 id="title">Fantasy</h1>
   <p id="sub">Pick 5 drivers and 2 constructors under a $100M cost cap and score points with F1 Fantasy rules every round.</p>
   <div class="fl-cta"><a class="hm-btn" href="/fantasy">Build your team</a><a class="hm-btn ghost" href="/fantasy-stats" id="stats-cta">Last season's stats</a></div>
@@ -28,6 +28,7 @@
   <div class="fx-subnav series-toggle" role="group" aria-label="Fantasy pages">
     <a class="series-toggle-btn active-f1" href="fantasy-home" aria-current="page">Overview</a>
     <a class="series-toggle-btn" href="fantasy">Team Builder</a>
+    <a class="series-toggle-btn" href="fantasy-teams">League</a>
     <a class="series-toggle-btn" href="fantasy-stats">Stats</a>
   </div>
 
@@ -62,9 +63,8 @@
   const S = db.seasons[String(P.season)];
 
   // Hero: next race of the fantasy season, from its calendar
-  const today = new Date(new Date().toDateString());
-  const next = (S?.calendar || []).map(c => ({ ...c, when: new Date(c.date) })).find(c => !isNaN(c.when) && !(R?.races || []).some(r => r.round === c.round && r.status === 'complete'));
-  $('eyebrow').textContent = next ? `F1CC Fantasy · Next: R${next.round} ${next.name} · ${next.when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}${next.when < today ? ' (awaiting results)' : ''}` : `F1CC Fantasy · ${P.season}`;
+  const next = (S?.calendar || []).find(c => !(R?.races || []).some(r => r.round === c.round && r.status === 'complete'));
+  $('eyebrow').textContent = next ? `Next: R${next.round} ${next.name}` : P.season;
   $('title').innerHTML = `The <em>${P.season}</em> grid`;
   $('sub').textContent = `${P.drivers.length} drivers, ${P.constructors.length} constructors, ${S?.rounds ?? ''} rounds. Pick 5 drivers and 2 constructors under a ${cap} cost cap.`;
   $('stats-cta').textContent = `${P.based_on} stats`;
@@ -92,7 +92,7 @@
   $('tops-h').textContent = `${P.based_on} top scorers`;
   const rows = (list, isTeam) => [...(list || [])].sort((a, b) => b.total - a.total).slice(0, 5).map((r, i) =>
     `<div class="hm-row"><span class="hm-pos">${i + 1}</span>${isTeam ? logo(r.id) : `<span class="hm-bar" style="background:${team(r.team).color}"></span>${flag(r.id)}`}
-      <a href="/fantasy-stats">${isTeam ? team(r.id).short : r.name}</a><span class="hm-pts">${r.total}</span></div>`).join('');
+      <a href="/${isTeam ? 'team?id=' + r.id : getDriverSlug(r.id, db.drivers)}">${isTeam ? team(r.id).short : r.name}</a><span class="hm-pts">${r.total}</span></div>`).join('');
   $('top-d').innerHTML = rows(st?.drivers, false);
   $('top-c').innerHTML = rows(st?.constructors, true);
 

@@ -17,7 +17,7 @@
 </div>
 
 <div class="hero-strip">
-  <div class="hero-eyebrow">F1CC Fantasy</div>
+  <div class="fx-logo"><img src="/assets/fantasy.svg" alt="" width="104" height="104">F1CC <span>Fantasy</span></div>
   <h1 class="hero-title" id="hero-title">Price List</h1>
   <p class="hero-sub">Pick 5 drivers and 2 constructors under a $100M cost cap. Starting prices come from last season's fantasy points; during the season they move after every round on 3-race form.</p>
 </div>
@@ -27,6 +27,7 @@
   <div class="fx-subnav series-toggle" role="group" aria-label="Fantasy pages">
     <a class="series-toggle-btn" href="fantasy-home">Overview</a>
     <a class="series-toggle-btn active-f1" href="fantasy" aria-current="page">Team Builder</a>
+    <a class="series-toggle-btn" href="fantasy-teams">League</a>
     <a class="series-toggle-btn" href="fantasy-stats" id="stats-tab">Stats</a>
   </div>
 
@@ -77,6 +78,9 @@
         <div class="weight-chip"><div class="weight-chip-label">DNF / DSQ</div><div class="weight-chip-value">−20 / −10</div><div class="weight-chip-desc">Race / sprint</div></div>
         <div class="weight-chip"><div class="weight-chip-label">Constructors</div><div class="weight-chip-value">Both drivers + Q bonus</div><div class="weight-chip-desc">Q3 both +10, one +5 · Q2 both +3, one +1 · none −1</div></div>
       </div>
+      <div class="info-section-label" style="margin-top:1rem">League</div>
+      <p class="info-body">You score for yourself and for your own team, in F1 or F2. A team gets the average of its players who took part that weekend, so nobody has to play.
+        Teams lock when qualifying starts; changes after that count from the next round. You can make 2 transfers per race weekend. Your first team is free, and you can join at any time.</p>
       <div class="info-section-label" style="margin-top:1rem">Price changes</div>
       <p class="info-body">After each round the average points-per-million (PPM) over the last 3 rounds sets the rating:
         <strong>Great</strong> &gt; 1.2, <strong>Good</strong> 0.9–1.2, <strong>Poor</strong> 0.6–0.9, <strong>Terrible</strong> &lt; 0.6.
@@ -105,17 +109,14 @@
   const rgba = (h, a) => `rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${a})`;
 
   function teamPillHtml(teamId) {
-    const t = DB?.teams?.[teamId];
-    if (!t) return `<span class="col-muted">${teamId}</span>`;
-    const h = teamColor(teamId);
-    return `<span class="team-pill" style="background:${rgba(h,0.18)};color:${h};border-color:${rgba(h,0.4)};display:inline-flex;align-items:center;gap:6px"><img src="${getTeamLogo(teamId)}" style="height:12px;width:auto;object-fit:contain" alt="" onerror="this.style.display='none'">${t.short || teamId}</span>`;
+    return DB?.teams?.[teamId] ? teamPill(teamId, DB.teams) : `<span class="col-muted">${teamId}</span>`;
   }
 
   // ── Team state ─────────────────────────────────────────────────────────────
   // ── Supabase (Discord login + saved teams) ─────────────────────────────────
   // publishable key: safe in the browser, fantasy_teams has RLS (read all, write own row)
   const SB = window.supabase?.createClient('https://wqruqkvtzumlrpsevgrz.supabase.co', 'sb_publishable_4_3qcPHzSR0yfKae8_eeqw_QzLkMdJs');
-  let user = null, saveTimer = null, saveState = 'local';
+  let user = null, saveTimer = null, saveState = 'local', locked = null, nextLock = null;   // locked: ids of my last locked team
 
   function signIn() {
     // core.js strips .html from the URL; the local python server needs it back to serve the page
@@ -135,15 +136,18 @@
     }
     const m = user.user_metadata || {};
     const status = { saving: 'Saving…', saved: '✓ Saved', error: 'Save failed — retrying on next change', local: '' }[saveState];
+    const rules = [locked && `Transfers left: ${Math.max(0, transfersLeft())}`,
+      nextLock && `Round ${nextLock.round} locks ${new Date(nextLock.locks_at).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`].filter(Boolean).join(' · ');
     el.innerHTML = `${m.avatar_url ? `<img class="fx-avatar" src="${m.avatar_url}" alt="">` : ''}
       <span>Signed in as <strong>${(m.full_name || m.name || 'Player').replace(/</g, '&lt;')}</strong></span>
-      <span class="fx-save fx-save-${saveState}">${status}</span>
+      <span class="fx-save fx-save-${saveState}">${status}</span>${rules ? `
+      <span class="col-muted">${rules}</span>` : ''}
       <button class="info-toggle" onclick="signOut()">Sign out</button>`;
   }
 
   async function saveRemote() {
     saveState = 'saving'; renderAuth();
-    // shortcut: budget/size are checked in the browser only (size also by DB constraint); add a server check before a real leaderboard
+    // shortcut: the cost cap is checked in the browser only (size and transfers also in the database); add a server check before a real leaderboard
     const { error } = await SB.from('fantasy_teams').upsert({
       user_id: user.id, season: PRICES.season,
       drivers: team.drivers, constructors: team.constructors, boost: team.boost,
@@ -152,7 +156,16 @@
     renderAuth();
   }
 
+  async function loadLocks() {
+    const [l, r] = await Promise.all([
+      SB.from('fantasy_lineups').select('drivers,constructors').eq('user_id', user.id).eq('season', PRICES.season).order('round', { ascending: false }).limit(1),
+      SB.from('fantasy_rounds').select('round,locks_at').eq('season', PRICES.season).gt('locks_at', new Date().toISOString()).order('locks_at').limit(1)]);
+    locked = l.data?.[0] ? [...l.data[0].drivers, ...l.data[0].constructors] : null;
+    nextLock = r.data?.[0] || null;
+  }
+
   async function loadRemote() {
+    await loadLocks();
     const { data, error } = await SB.from('fantasy_teams').select('drivers,constructors,boost')
       .eq('user_id', user.id).eq('season', PRICES.season).maybeSingle();
     if (error) return;
@@ -185,9 +198,13 @@
     team.drivers.reduce((s, id) => s + byId('drivers', id).price, 0) +
     team.constructors.reduce((s, id) => s + byId('constructors', id).price, 0);
 
+  // same rule as the fantasy_teams_transfers trigger: 2 new picks since the last lock, filling an empty slot is free
+  const transfersLeft = () => !locked ? Infinity
+    : 2 + MAX_D + MAX_C - locked.length - [...team.drivers, ...team.constructors].filter(id => !locked.includes(id)).length;
+
   function canAdd(kind, item) {
     const list = team[kind], max = kind === 'drivers' ? MAX_D : MAX_C;
-    return !list.includes(item.id) && list.length < max && spent() + item.price <= BUDGET + 1e-9;
+    return (transfersLeft() > 0 || locked.includes(item.id)) && !list.includes(item.id) && list.length < max && spent() + item.price <= BUDGET + 1e-9;
   }
 
   function toggleAsset(kind, id) {
@@ -287,7 +304,7 @@
 
     const th = (key, label) => {
       const active = sortKey === key;
-      const glyph = !active ? '↕' : sortDir === -1 ? '↓' : '↑';
+      const glyph = !active ? '↕\uFE0E' : sortDir === -1 ? '↓' : '↑';
       return `<th class="sortable ${active ? 'sort-active' : ''}" onclick="setSort('${key}')">${label} <span class="sort-arrow${active ? ' live' : ''}" aria-hidden="true">${glyph}</span></th>`;
     };
 

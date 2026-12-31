@@ -5,261 +5,132 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Team — F1CC Wiki</title>
   <script src="/js/head.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/profile.css">
 </head>
 <body>
 
 <a href="#main-content" class="skip-link">Skip to content</a>
 
 <div class="sticky-header">
-  <div id="site-header" data-active=""></div>
+  <div id="site-header" data-active="teams"></div>
   <script src="/js/layout.js"></script>
 </div>
 
-<div class="hero-strip" id="team-hero">
-  <div class="hero-eyebrow">Constructor Profile</div>
-  <h1 class="hero-title" id="hero-title">Loading…</h1>
-  <p class="hero-sub" id="hero-sub"></p>
-</div>
-
 <main class="page-container" id="main-content">
-  <a class="back-link" href="teams">← All Teams</a>
+  <a class="back-link" href="/teams">← All Teams</a>
   <div id="content"><div style="color:var(--text-muted)">Loading…</div></div>
 </main>
 
 <footer id="site-footer"></footer>
 
 <script src="../js/core.js"></script>
+<script src="/js/profile.js"></script>
 <script>
 async function init() {
-  DB = await fetch('../data/db.json').then(r=>r.json());
-  const params = new URLSearchParams(window.location.search);
-  let teamId = params.get('id');
-
-  if (!teamId && window.location.pathname) {
-    const slug = decodeURIComponent(window.location.pathname.split('/').pop().replace(/\.html$/, ''));
-    if (slug && slug !== 'team') {
-      if (DB.teams[slug]) {
-        teamId = slug;
-      } else {
-        const match = Object.entries(DB.teams).find(([id, t]) => {
-          return id.toLowerCase() === slug.toLowerCase() || (t.name && t.name.toLowerCase().replace(/\s+/g, '_') === slug.toLowerCase());
-        });
-        if (match) teamId = match[0];
-      }
-    }
+  const data = await loadAll(), { db } = data;
+  let id = new URLSearchParams(location.search).get('id');
+  if (!id) {
+    const slug = decodeURIComponent(location.pathname.split('/').pop().replace(/\.html$/, '')).toLowerCase();
+    id = Object.keys(db.teams).find(k => k.toLowerCase() === slug || db.teams[k].name?.toLowerCase().replace(/\s+/g, '_') === slug);
   }
-
-  const team = DB.teams[teamId];
-  if (!team) { document.getElementById('content').innerHTML='<p style="color:var(--text-muted)">Team not found.</p>'; return; }
+  if (!db.teams[id]) { document.getElementById('content').textContent = 'Team not found.'; return; }
   try {
-    const isCustomDomain = window.location.hostname === 'f1cc.wiki' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    const basePath = isCustomDomain ? '/' : (window.location.pathname.startsWith('/f1cc-wiki') ? '/f1cc-wiki/' : '/');
-    window.history.replaceState(null, '', basePath + teamId + window.location.hash);
-  } catch(e) {}
-  if (team.series === 'f2') document.body.classList.add('f2-theme');
+    const own = ['f1cc.wiki', 'localhost', '127.0.0.1'].includes(location.hostname);
+    history.replaceState(null, '', (!own && location.pathname.startsWith('/f1cc-wiki') ? '/f1cc-wiki/' : '/') + id + location.hash);
+  } catch (e) {}
 
+  const m = teamModel(data, id), team = m.team, cur = m.seasons[m.seasons.length - 1];
   document.title = `${team.name} — F1CC Wiki`;
-  const logoUrl = getTeamLogo(teamId);
-  document.documentElement.style.setProperty('--team-color', team.color);
-  document.documentElement.style.setProperty('--team-color-sec', team.secondary_color || '#ffffff');
+  if (team.series === 'f2') document.body.classList.add('f2-theme');
+  const boss = team.team_principal && team.team_principal !== 'TBC' ? team.team_principal : '';
+  const surname = p => esc(p.name.trim().split(/\s+/).slice(1).join(' ') || p.name);
 
-  // Compute team stats
-  let totalPoints=0, totalTitles=0, totalWins=0, totalSprintWins=0, totalPodiums=0;
-  const seasonRows = [];
-  Object.entries(DB.seasons).sort((a,b)=>parseInt(b[0])-parseInt(a[0])).forEach(([year,s]) => {
-    const row = (s.constructor_standings||[]).find(r => r.team === teamId);
-    if (row) {
-      totalPoints += row.points;
-      seasonRows.push({year, pos: row.pos, points: row.points});
-    }
-    if (s.champion_constructor === teamId) totalTitles++;
-  });
+  const carOf = y => carSrc(id, y);
+  const carImg = src => src ? `<img class="car" src="${src}" alt="" onerror="this.remove()">` : '';
+  const real = m.seasons.some(x => x.key === '2024' || x.key === '2025');
 
-  let wccTrophies = '';
-  for (let i = 0; i < totalTitles; i++) {
-    wccTrophies += '<img src="../assets/WCC.svg" class="trophy-icon lg" alt="WCC" title="Constructors Champion">';
-  }
-  document.getElementById('hero-title').innerHTML = logoUrl ? `<span style="display:inline-flex;align-items:center;gap:12px"><img src="${logoUrl}" alt="${team.name}" style="height:36px;width:auto;object-fit:contain" onerror="this.style.display='none'">${team.name}${wccTrophies}</span>` : `${team.name}${wccTrophies}`;
+  const hero = `<header class="hero"><div><h1>${esc(team.name)}</h1>
+    <div class="sub">${id === 'williams' ? '<span>Powered by Atlassian · Driving The Future</span>' : ''}${boss ? `<span>Team principal: <b>${esc(boss)}</b></span>` : ''}${m.titles.length ? `<b class="won">Champions ${m.titles.map(label).join(', ')}</b>` : ''}</div>
+    ${stats([['Wins', m.t.wins], ['Sprint wins', m.t.sprints], ['Podiums', m.t.podiums], ['Poles', m.t.poles], ['Points', m.points]])}</div><div class="big mark"><img src="${logo(id)}" alt=""></div>${carImg(id === 'kick_sauber' ? carOf('2025') : `/assets/cars/${id}.webp`)}</header>`;
 
-  // Wins from race files
-  for (const year of Object.keys(DB.seasons)) {
-    try {
-      const rd = await fetch(`../data/races_${year}.json`).then(r=>r.json());
-      for (const race of rd.races) {
-        if (race.status!=='complete') continue;
-        race.results?.slice(0,1).forEach(r => {
-          if(r.team===teamId) {
-            if (race.sprint) totalSprintWins++;
-            else totalWins++;
-          }
-        });
-        race.results?.slice(0,3).forEach(r => { if(r.team===teamId) totalPodiums++; });
-      }
-    } catch(e) {}
-  }
+  const places = `<div class="se" style="margin-top:18px">${m.seasons.map(x => `<a class="${x.row?.pos === 1 && !x.upcoming ? 'ch' : ''}" style="--k:${team.color}" href="/season?year=${x.key}"><span>${label(x.key)}</span><b>${x.upcoming ? 'Next' : x.row ? ord(x.row.pos) : '—'}</b><span>${x.upcoming ? 'Not started' : x.row ? `${x.row.points} pts` : ''}</span>${carImg(carOf(x.key))}</a>`).join('')}</div>`;
 
-  // Drivers who drove for this team
-  const teamDrivers = Object.entries(DB.drivers).filter(([,d]) =>
-    Object.values(d.seasons||{}).some(s => s.team === teamId)
-  );
+  // Overview
+  const card = p => { const l = m.all.filter(e => e.r.driver === p.id); return `<a class="dc" href="${drvHref(p)}"><div class="no">${p.seasons?.[cur.key]?.number || p.number || ''}</div><span>${p.flag_emoji || ''} ${esc(p.name.trim().split(/\s+/)[0])}</span><b>${surname(p)}</b>${l.length ? stats([['Races', l.length], ['Wins', l.filter(e => e.r.pos === 1).length], ['Points', l.reduce((n, e) => n + (e.r.points || 0), 0)]]) : '<span>New to the team</span>'}</a>`; };
+  const runs = m.raced.flatMap(x => x.run), first = (t, f) => { const e = runs.find(f); return e && [t, e]; };
+  const ms = milestones(runs, [first('First points', e => e.r.points > 0), first('First podium', e => e.r.pos <= 3), first('First pole', e => e.r.quali_pos === 1), first('First win', e => e.r.pos === 1), first('First one-two', e => e.r.pos === 1 && e.cars.some(r => r.pos === 2))], db, m.titles.map(k => ({ key: k, points: m.seasons.find(x => x.key === k)?.row?.points || 0 })));
+  const line = m.seasons.filter(x => x.row && !x.upcoming).map(x => ({ k: label(x.key), v: x.row.pos })), max = Math.max(1, ...m.roster.map(p => p.points));
+  const at = p => m.seasons.findIndex(x => p.by[x.key]), span = [...m.roster].sort((a, b) => at(a) - at(b) || b.races - a.races);
+  const overview = `${sec(`${label(cur.key)} drivers`, `<div class="two">${cur.drivers.map(card).join('')}</div>`, '<small>races and points for this team</small>')}
+    ${ms ? sec('Milestones', ms) : ''}
+    ${runs.length ? `<div class="two">${line.length > 1 ? sec('Championship place', `<div class="cut pad">${posLine(line)}</div>`) : ''}${sec('Points by driver', `<div class="cut pad">${m.roster.filter(p => p.points).slice(0, 5).map(p => `<div class="rs"><div><a href="${drvHref(p)}">${p.flag_emoji || ''} ${esc(p.name)}</a><small>${p.races} races, ${p.wins} wins</small></div><i style="width:${p.points / max * 100}%"></i><b>${p.points}</b></div>`).join('')}</div>`)}</div>` : ''}
+    ${sec('Who drove when', `<div class="cut pad scroll"><div class="ga" style="grid-template-columns:auto repeat(${m.seasons.length}, minmax(76px, 1fr))"><div></div>${m.seasons.map(x => `<div class="y">${label(x.key)}</div>`).join('')}${span.map(p => `<div><a href="${drvHref(p)}">${p.flag_emoji || ''} ${esc(p.name)}</a></div>${m.seasons.map(x => { const y = p.by[x.key]; return `<div class="${y ? 'on' : 'of'}">${y ? x.upcoming ? 'Signed' : y.points + ' pts' : ''}</div>`; }).join('')}`).join('')}</div></div>`)}
+    ${best(m.all)}`;
 
-  const tc = team.color;
-  const r=parseInt(tc.slice(1,3),16),g=parseInt(tc.slice(3,5),16),b=parseInt(tc.slice(5,7),16);
-  const pillStyle = `background:rgba(${r},${g},${b},0.18);color:${tc};border-color:rgba(${r},${g},${b},0.4)`;
+  // Results map
+  const map = `${[...m.raced].reverse().map(x => `<section class="yr" style="--k:${team.color}"><header><b><a href="/season?year=${x.key}">${label(x.key)}</a></b><em>${x.row ? `${ord(x.row.pos)} · ${x.row.points} pts` : ''}</em></header>
+    <div class="scroll"><div class="cg" style="grid-template-columns:auto repeat(${x.ev.length}, minmax(24px, 1fr))"><span class="h"></span>${flags(x.ev)}${x.drivers.map(p => `<a href="${drvHref(p)}">${p.flag_emoji || ''}&nbsp;${esc(p.name)}</a>${x.ev.map(e => tile(e, e.cars.find(r => r.driver === p.id))).join('')}`).join('')}</div></div></section>`).join('')}${KEY}`;
 
-  document.getElementById('hero-sub').textContent = `${seasonRows.length} season${seasonRows.length!==1?'s':''} · ${teamDrivers.length} drivers`;
+  // One season, race by race
+  const change = (e, prev) => {   // who came in and who made way since the race before
+    if (!prev) return '';
+    const ids = y => y.cars.map(r => r.driver), who = l => l.map(k => `<a href="${drvHref(db.drivers[k])}">${db.drivers[k].flag_emoji || ''} ${esc(db.drivers[k].name)}</a>`).join(', ');
+    const came = ids(e).filter(k => !ids(prev).includes(k)), left = ids(prev).filter(k => !ids(e).includes(k));
+    return came.length || left.length ? `<tr class="mvr" style="--k:${team.color}"><td colspan="3">${came.length ? `${who(came)} in` : ''}${came.length && left.length ? ', ' : ''}${left.length ? `${who(left)} out` : ''}</td></tr>` : '';
+  };
+  const detail = x => { const no = r => x.drivers.findIndex(p => p.id === r.driver); return sec('Race by race', `<div class="scroll"><table class="rt"><thead><tr><th>Race</th><th>Cars</th><th class="r">Points</th></tr></thead><tbody>${x.ev.filter(e => e.cars.length).map((e, i, l) => `${change(e, l[i - 1])}<tr><td>${e.flag} <a href="${raceHref(e)}">${esc(e.name)}</a></td><td>${[...e.cars].sort((a, b) => no(a) - no(b)).map(r => `<span class="car2">${tile(e, r)}<a href="${drvHref(db.drivers[r.driver])}">${surname(db.drivers[r.driver])}</a></span>`).join('')}</td><td class="r">${e.cars.reduce((n, r) => n + (r.points || 0), 0)}</td></tr>`).join('')}</tbody></table></div>`, seasonBtns(m.raced, x.key)); };
 
-  let html = `<div class="stat-grid mb-3">
-    <div class="stat-card"><div class="s-label">Total Points</div><div class="s-val" style="color:${tc}">${totalPoints}</div></div>
-    <div class="stat-card"><div class="s-label">GP Wins</div><div class="s-val" style="color:var(--gold)">${totalWins}</div></div>
-    <div class="stat-card"><div class="s-label">Sprint Wins</div><div class="s-val" style="color:#38bdf8">${totalSprintWins}</div></div>
-    <div class="stat-card"><div class="s-label">Podiums</div><div class="s-val">${totalPodiums}</div></div>
-    <div class="stat-card"><div class="s-label">Titles</div><div class="s-val">${totalTitles}</div></div>
-  </div>`;
+  const tabs = [['overview', 'Overview', overview]];
+  if (m.raced.length) tabs.push(['results', 'Results map', map], ['races', 'Race by race', '<div id="season-detail"></div>']);
+  if (id === 'williams') tabs.push(['partners', 'Partners', partners()]);
+  mountProfile(hero + places + pageTabs(tabs) + (real ? '<p class="credit">Car photos of 2024 and 2025 © Formula One and the teams. This project is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE and related marks are trade marks of Formula One Licensing B.V.</p>' : ''), team.color, m.raced, detail);
+}
 
-  // Team Principal
-  if (team.team_principal) {
-    html += `<div style="background:var(--navy-deep);border:1px solid var(--blue-border);border-radius:var(--radius-md);padding:1rem 1.25rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem;">
-      <div style="font-size:1.6rem">🎯</div>
-      <div>
-        <div style="font-size:10px;font-family:var(--font-display);letter-spacing:1px;color:var(--text-muted);text-transform:uppercase;margin-bottom:2px">Team Principal</div>
-        <div style="font-size:1.1rem;font-weight:600;color:var(--text-primary)">${team.team_principal}</div>
-      </div>
-    </div>`;
-  }
-
-  // Season history
-  html += `<div class="section-header mb-1"><span class="section-title">Season History</span></div>
-  <table class="standings-table mb-3">
-    <thead><tr><th>Season</th><th>Position</th><th>Points</th></tr></thead>
-    <tbody>
-    ${seasonRows.map(s => `<tr>
-      <td><a class="driver-name-link" href="season?year=${s.year}">${s.year.replace("_f2", " F2")}</a></td>
-      <td><div class="pos-badge ${s.pos===1?'p1':s.pos===2?'p2':s.pos===3?'p3':''}">${s.pos}</div></td>
-      <td class="pts-cell">${s.points}</td>
-    </tr>`).join('')}
-    </tbody>
-  </table>`;
-
-  // Driver history
-  html += `<div class="section-header mb-1"><span class="section-title">Drivers</span></div>
-  <div class="driver-grid">
-  ${teamDrivers.map(([id, d]) => {
-    const driverSeasons = Object.entries(d.seasons||{}).filter(([,s])=>s.team===teamId).map(([y])=>y.split('_')[0]).sort().join(', ');
-    const dSlug = d && d.name ? d.name.trim().replace(/\s+/g, '_') : 'driver?id=' + id;
-    return `<a class="driver-card" href="${dSlug}">
-      <div class="driver-avatar" style="border-color:${tc}">
-      ${d.photo
-        ? `<img src="${d.photo}" alt="${d.name}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`
-        : d.flag_emoji}
+function partners() {
+  const wData = {"tagline": "POWERED BY ATLASSIAN", "title": "DRIVING THE FUTURE", "desc": "A modern motorsport community built around competition, creativity, and the future of racing culture.", "major_partners": [{"url": "https://www.atlassian.com/", "img": "../assets/partners/williams/atlassian.png", "name": "ATLASSIAN", "desc": "Official title partner driving innovation, collaboration, and the future of community motorsport."}, {"url": "https://www.randstad.com/", "img": "../assets/partners/williams/randstad.png", "name": "RANDSTAD", "desc": "Supporting talent development and the next generation of competitive racing communities worldwide."}, {"url": "#", "img": "../assets/partners/williams/tef.png", "name": "TEF", "desc": "Official combat performance partner focused on discipline, mentality, and competitive excellence."}], "official_partners": [{"url": "https://www.blitzsport.com/", "img": "../assets/partners/williams/blitz.png", "name": "BLITZ"}, {"url": "https://www.xbox.com/", "img": "../assets/partners/williams/xbox.png", "name": "XBOX"}, {"url": "https://fanatec.com/", "img": "../assets/partners/williams/fanatec.png", "name": "FANATEC"}, {"url": "https://www.youngla.com/", "img": "../assets/partners/williams/youngla.png", "name": "YOUNGLA"}, {"url": "https://monzo.com/", "img": "../assets/partners/williams/monzo.png", "name": "MONZO"}, {"url": "https://www.boots.com/", "img": "../assets/partners/williams/boots.png", "name": "BOOTS"}, {"url": "https://www.koopmanlogistics.com/", "img": "../assets/partners/williams/koopman.png", "name": "KOOPMAN"}, {"url": "https://ernygen.github.io/cardemir/", "img": "../assets/partners/williams/cardemir.png", "name": "CARDEMIR"}, {"url": "https://claude.ai/", "img": "../assets/partners/williams/claude.png", "name": "CLAUDE"}, {"url": "https://www.duracell.com/", "img": "../assets/partners/williams/duracell.png", "name": "DURACELL"}, {"url": "https://gulfoilltd.com/", "img": "../assets/partners/williams/gulf.png", "name": "GULF"}, {"url": "https://keepersecurity.com/", "img": "../assets/partners/williams/keeper.png", "name": "KEEPER"}, {"url": "https://www.komatsu.com/", "img": "../assets/partners/williams/komatsu.png", "name": "KOMATSU"}, {"url": "https://www.kraken.com/", "img": "../assets/partners/williams/kraken.png", "name": "KRAKEN"}, {"url": "https://www.pirelli.com/", "img": "../assets/partners/williams/pirelli.png", "name": "PIRELLI"}, {"url": "https://www.stephens.com/", "img": "../assets/partners/williams/stephens.png", "name": "STEPHENS"}, {"url": "https://www.wilkinsonsword.com/", "img": "../assets/partners/williams/wilkinson.png", "name": "WILKINSON"}, {"url": "https://zoozpower.com/", "img": "../assets/partners/williams/zoox.png", "name": "ZOOX"}], "categories": [{"title": "Gaming & Technology", "items": ["XBOX", "Fanatec", "Claude", "Cardemir Software & Design"]}, {"title": "Performance & Lifestyle", "items": ["BLITZ", "YoungLA", "TEF Martial Arts", "Duracell"]}, {"title": "Logistics & Finance", "items": ["Koopman Logistics", "Monzo Bank", "Boots", "Randstad", "Kraken"]}]};
+  const majorCards = wData.major_partners.map(p => `
+    <a href="${p.url}" class="featured-partner-card" target="_blank" rel="noopener">
+      <img src="${p.img}" alt="${p.name}" onerror="this.style.display='none'">
+      <p class="partner-desc">${p.desc}</p>
+    </a>
+  `).join('');
+  const officialBoxes = wData.official_partners.map(p => `
+    <a href="${p.url}" class="partner-box" target="_blank" rel="noopener">
+      <img src="${p.img}" alt="${p.name}" onerror="this.style.display='none'">
+    </a>
+  `).join('');
+  const categoryCols = wData.categories.map(c => `
+    <div class="partner-category-card">
+      <h4>${c.title}</h4>
+      <ul>
+        ${c.items.map(it => `<li>${it}</li>`).join('')}
+      </ul>
     </div>
-      <div class="driver-card-name">${d.name}</div>
-      <div class="driver-card-meta">${driverSeasons}</div>
-    </a>`;
-  }).join('')}
-  </div>`;
-
-
-  // Check if team has custom partners (e.g. Williams)
-  let partnersHtml = '';
-  if (teamId === 'williams') {
-    document.querySelector('.hero-eyebrow').textContent = 'Constructor Profile · Powered by Atlassian';
-    document.getElementById('hero-sub').textContent = `${seasonRows.length} season${seasonRows.length!==1?'s':''} · ${teamDrivers.length} drivers · Driving The Future`;
-
-    const wData = {"tagline": "POWERED BY ATLASSIAN", "title": "DRIVING THE FUTURE", "desc": "A modern motorsport community built around competition, creativity, and the future of racing culture.", "major_partners": [{"url": "https://www.atlassian.com/", "img": "../assets/partners/williams/atlassian.png", "name": "ATLASSIAN", "desc": "Official title partner driving innovation, collaboration, and the future of community motorsport."}, {"url": "https://www.randstad.com/", "img": "../assets/partners/williams/randstad.png", "name": "RANDSTAD", "desc": "Supporting talent development and the next generation of competitive racing communities worldwide."}, {"url": "#", "img": "../assets/partners/williams/tef.png", "name": "TEF", "desc": "Official combat performance partner focused on discipline, mentality, and competitive excellence."}], "official_partners": [{"url": "https://www.blitzsport.com/", "img": "../assets/partners/williams/blitz.png", "name": "BLITZ"}, {"url": "https://www.xbox.com/", "img": "../assets/partners/williams/xbox.png", "name": "XBOX"}, {"url": "https://fanatec.com/", "img": "../assets/partners/williams/fanatec.png", "name": "FANATEC"}, {"url": "https://www.youngla.com/", "img": "../assets/partners/williams/youngla.png", "name": "YOUNGLA"}, {"url": "https://monzo.com/", "img": "../assets/partners/williams/monzo.png", "name": "MONZO"}, {"url": "https://www.boots.com/", "img": "../assets/partners/williams/boots.png", "name": "BOOTS"}, {"url": "https://www.koopmanlogistics.com/", "img": "../assets/partners/williams/koopman.png", "name": "KOOPMAN"}, {"url": "https://ernygen.github.io/cardemir/", "img": "../assets/partners/williams/cardemir.png", "name": "CARDEMIR"}, {"url": "https://claude.ai/", "img": "../assets/partners/williams/claude.png", "name": "CLAUDE"}, {"url": "https://www.duracell.com/", "img": "../assets/partners/williams/duracell.png", "name": "DURACELL"}, {"url": "https://gulfoilltd.com/", "img": "../assets/partners/williams/gulf.png", "name": "GULF"}, {"url": "https://keepersecurity.com/", "img": "../assets/partners/williams/keeper.png", "name": "KEEPER"}, {"url": "https://www.komatsu.com/", "img": "../assets/partners/williams/komatsu.png", "name": "KOMATSU"}, {"url": "https://www.kraken.com/", "img": "../assets/partners/williams/kraken.png", "name": "KRAKEN"}, {"url": "https://www.pirelli.com/", "img": "../assets/partners/williams/pirelli.png", "name": "PIRELLI"}, {"url": "https://www.stephens.com/", "img": "../assets/partners/williams/stephens.png", "name": "STEPHENS"}, {"url": "https://www.wilkinsonsword.com/", "img": "../assets/partners/williams/wilkinson.png", "name": "WILKINSON"}, {"url": "https://zoozpower.com/", "img": "../assets/partners/williams/zoox.png", "name": "ZOOX"}], "categories": [{"title": "Gaming & Technology", "items": ["XBOX", "Fanatec", "Claude", "Cardemir Software & Design"]}, {"title": "Performance & Lifestyle", "items": ["BLITZ", "YoungLA", "TEF Martial Arts", "Duracell"]}, {"title": "Logistics & Finance", "items": ["Koopman Logistics", "Monzo Bank", "Boots", "Randstad", "Kraken"]}]};
-
-    const majorCards = wData.major_partners.map(p => `
-      <a href="${p.url}" class="featured-partner-card" target="_blank" rel="noopener">
-        <img src="${p.img}" alt="${p.name}" onerror="this.style.display='none'">
-        <p class="partner-desc">${p.desc}</p>
-      </a>
-    `).join('');
-
-    const officialBoxes = wData.official_partners.map(p => `
-      <a href="${p.url}" class="partner-box" target="_blank" rel="noopener">
-        <img src="${p.img}" alt="${p.name}" onerror="this.style.display='none'">
-      </a>
-    `).join('');
-
-    const categoryCols = wData.categories.map(c => `
-      <div class="partner-category-card">
-        <h4>${c.title}</h4>
-        <ul>
-          ${c.items.map(it => `<li>${it}</li>`).join('')}
-        </ul>
+  `).join('');
+  return `
+    <div class="partners-section" id="team-section-partners">
+      <div class="partners-hero-banner">
+        <div class="partners-hero-eyebrow">${wData.tagline}</div>
+        <h2 class="partners-hero-title">${wData.title}</h2>
+        <p class="partners-hero-desc">${wData.desc}</p>
       </div>
-    `).join('');
-
-    partnersHtml = `
-      <div class="partners-section" id="team-section-partners">
-        <div class="partners-hero-banner">
-          <div class="partners-hero-eyebrow">${wData.tagline}</div>
-          <h2 class="partners-hero-title">${wData.title}</h2>
-          <p class="partners-hero-desc">${wData.desc}</p>
-        </div>
-
-        <h3 class="partners-subheading">Major Partners</h3>
-        <div class="featured-partners-grid">
-          ${majorCards}
-        </div>
-
-        <h3 class="partners-subheading">Official Partners</h3>
-        <div class="official-partners-grid">
-          ${officialBoxes}
-        </div>
-
-        <h3 class="partners-subheading">Partner Categories</h3>
-        <div class="partner-categories-grid">
-          ${categoryCols}
-        </div>
+      <h3 class="partners-subheading">Major Partners</h3>
+      <div class="featured-partners-grid">
+        ${majorCards}
       </div>
-    `;
-  }
-
-  let fullHtml = '';
-  if (partnersHtml) {
-    fullHtml += `
-      <div class="team-tab-bar">
-        <button class="team-tab-btn active" data-tab="all" onclick="setTeamTab('all')">Full Profile</button>
-        <button class="team-tab-btn" data-tab="racing" onclick="setTeamTab('racing')">🏎️ Racing Career</button>
-        <button class="team-tab-btn" data-tab="partners" onclick="setTeamTab('partners')">🤝 Official Partners (21)</button>
+      <h3 class="partners-subheading">Official Partners</h3>
+      <div class="official-partners-grid">
+        ${officialBoxes}
       </div>
-    `;
-  }
-
-  fullHtml += `<div id="team-section-racing">${html}</div>`;
-  if (partnersHtml) {
-    fullHtml += partnersHtml;
-  }
-
-  document.getElementById('content').innerHTML = fullHtml;
+      <h3 class="partners-subheading">Partner Categories</h3>
+      <div class="partner-categories-grid">
+        ${categoryCols}
+      </div>
+    </div>
+`;
 }
-
-function setTeamTab(tab) {
-  document.querySelectorAll('.team-tab-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.tab === tab);
-  });
-  const racingSec = document.getElementById('team-section-racing');
-  const partnersSec = document.getElementById('team-section-partners');
-
-  if (tab === 'all') {
-    if (racingSec) racingSec.style.display = 'block';
-    if (partnersSec) partnersSec.style.display = 'block';
-  } else if (tab === 'racing') {
-    if (racingSec) racingSec.style.display = 'block';
-    if (partnersSec) partnersSec.style.display = 'none';
-  } else if (tab === 'partners') {
-    if (racingSec) racingSec.style.display = 'none';
-    if (partnersSec) partnersSec.style.display = 'block';
-  }
-}
-
-init().then(() => {
-  if (window.twemoji) twemoji.parse(document.body, {folder:'svg', ext:'.svg'});
-});
+init();
 </script>
 </body>
 </html>
-
-

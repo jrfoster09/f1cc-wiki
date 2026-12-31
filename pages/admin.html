@@ -24,7 +24,6 @@
 <!-- LOCK SCREEN -->
 <div id="lock-screen">
   <div class="lock-box">
-    <div class="lock-icon">🔐</div>
     <div class="lock-title">F1CC Admin Panel</div>
     <div class="lock-sub">Enter the admin password to continue</div>
     <input class="lock-input" type="password" id="pw-input" placeholder="••••••••" maxlength="30">
@@ -48,7 +47,7 @@
     <li><a href="drivers">Drivers</a></li>
     <li><a href="teams">Teams</a></li>
     <li><a href="records">Records</a></li>
-    <li><a href="admin" class="active" style="color:#f0a040">⚙ Admin</a></li>
+    <li><a href="admin" class="active" style="color:#f0a040">Admin</a></li>
   </ul>
 </nav>
 
@@ -62,11 +61,11 @@
 
   <!-- Tab switcher -->
   <div class="admin-tabs">
-    <button class="admin-tab active" onclick="switchTab('race')">🏁 Add F1 Result</button>
-    <button class="admin-tab" onclick="switchTab('f2')">🏆 Add F2 Result</button>
-    <button class="admin-tab" onclick="switchTab('sync')">🔄 Sync from Sheets</button>
-    <button class="admin-tab" onclick="switchTab('standings')">📊 Update Standings</button>
-    <button class="admin-tab" onclick="switchTab('guide')">📖 How To Update</button>
+    <button class="admin-tab active" onclick="switchTab('race')">Add F1 Result</button>
+    <button class="admin-tab" onclick="switchTab('f2')">Add F2 Result</button>
+    <button class="admin-tab" onclick="switchTab('sync')">Sync from Sheets</button>
+    <button class="admin-tab" onclick="switchTab('standings')">Update Standings</button>
+    <button class="admin-tab" onclick="switchTab('guide')">How To Update</button>
   </div>
 
   <!-- ═══ TAB 1: RACE RESULT ═══ -->
@@ -150,7 +149,7 @@
             <code>data/races_YYYY.json</code> on GitHub.
           </p>
           <div class="output-box" id="json-output">Fill in the form to generate JSON...</div>
-          <button class="copy-btn" id="copy-btn" onclick="copyJSON()">📋 Copy JSON</button>
+          <button class="copy-btn" id="copy-btn" onclick="copyJSON()">Copy JSON</button>
         </div>
 
         <div class="card mt-2">
@@ -249,7 +248,7 @@
             <code>data/races_YYYY_f2.json</code> on GitHub.
           </p>
           <div class="output-box" id="f2-json-output">Fill in the form to generate JSON...</div>
-          <button class="copy-btn" id="f2-copy-btn" onclick="copyF2JSON()">📋 Copy JSON</button>
+          <button class="copy-btn" id="f2-copy-btn" onclick="copyF2JSON()">Copy JSON</button>
         </div>
 
         <div class="card mt-2">
@@ -275,7 +274,7 @@
       <!-- LEFT: Auto-sync info -->
       <div>
         <div class="card mb-2">
-          <div class="section-title mb-1">🔄 Auto-Sync Active</div>
+          <div class="section-title mb-1">Auto-Sync Active</div>
           <p style="font-size:13px;color:var(--text-secondary);margin-bottom:1.25rem;line-height:1.6">
             The wiki syncs <strong>automatically every hour</strong> from Google Sheets — no action needed after a race. Each run:
           </p>
@@ -289,7 +288,7 @@
             style="display:block;width:100%;background:#30a860;color:#fff;font-family:var(--font-display);
                    font-size:15px;font-weight:700;padding:14px;border-radius:var(--radius);
                    text-align:center;text-decoration:none;letter-spacing:0.5px;box-sizing:border-box">
-            ▶ Trigger Manual Sync on GitHub
+            Trigger Manual Sync on GitHub
           </a>
           <div style="margin-top:10px;font-size:12px;color:var(--text-muted);text-align:center">
             Opens GitHub Actions — click <strong>Run workflow → Run workflow</strong>
@@ -298,7 +297,7 @@
 
         <!-- Sheet info (read-only reference) -->
         <div class="card">
-          <div class="section-title mb-1">📋 Sheet Reference</div>
+          <div class="section-title mb-1">Sheet Reference</div>
           <div style="font-size:12px;color:var(--text-secondary);line-height:1.7">
             <div style="margin-bottom:6px"><strong style="color:var(--text-primary)">Spreadsheet ID:</strong>
               <code>1XJWNG1R74CADbob6mHo4D3G7DV8gxaQQKTDpHqu2Bqo</code></div>
@@ -317,7 +316,7 @@
       <!-- RIGHT: One-time setup card -->
       <div>
         <div class="card" style="position:sticky;top:72px">
-          <div class="section-title mb-1">🔑 One-Time Setup</div>
+          <div class="section-title mb-1">One-Time Setup</div>
           <p style="font-size:12px;color:var(--text-muted);margin-bottom:1rem;line-height:1.5">
             You only need to do this once. It lets the workflow commit the updated JSON files back to your repo automatically.
           </p>
@@ -370,7 +369,7 @@
   <div class="admin-panel" id="tab-guide">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
       <div class="card">
-        <div class="section-title mb-1">🏁 Adding an F1 Race Result (Weekly)</div>
+        <div class="section-title mb-1">Adding an F1 Race Result (Weekly)</div>
         <div class="instruction-steps">
           <div class="step"><div class="step-num">1</div><div class="step-text">Fill in the <strong>Race Information</strong> section — name, circuit, date, VOD link and a short summary.</div></div>
           <div class="step"><div class="step-num">2</div><div class="step-text">Add each finisher using <strong>+ Add Driver</strong>. Select driver, team, qualifying position. Check <strong>FL</strong> for the fastest lap setter.</div></div>
@@ -379,7 +378,7 @@
           <div class="step"><div class="step-num">5</div><div class="step-text"><strong>Commit the change</strong> on GitHub. The site updates within 30 seconds.</div></div>
           <div class="step"><div class="step-num">6</div><div class="step-text">Then go to the <strong>Update Standings</strong> tab and update the season standings in <code>db.json</code> too.</div></div>
         </div>
-        <div class="section-title mt-2 mb-1">🏆 Adding an F2 Race Result</div>
+        <div class="section-title mt-2 mb-1">Adding an F2 Race Result</div>
         <div class="instruction-steps">
           <div class="step"><div class="step-num">1</div><div class="step-text">Switch to the <strong>Add F2 Result</strong> tab. Only F2 drivers and F2 teams appear in the dropdowns.</div></div>
           <div class="step"><div class="step-num">2</div><div class="step-text">Fill in race info and add all finishers. Points are 25-18-15-12-10-8-6-4-2-1 (no FL bonus).</div></div>
@@ -388,14 +387,14 @@
         </div>
       </div>
       <div class="card">
-        <div class="section-title mb-1">➕ Starting a New Season</div>
+        <div class="section-title mb-1">Starting a New Season</div>
         <div class="instruction-steps">
           <div class="step"><div class="step-num">1</div><div class="step-text">In <code>db.json</code>, add a new entry inside <code>"seasons"</code> with <code>status: "live"</code> and empty standings arrays.</div></div>
           <div class="step"><div class="step-num">2</div><div class="step-text">Update <code>"currentSeason"</code> in <code>db.json → meta</code> to the new year.</div></div>
           <div class="step"><div class="step-num">3</div><div class="step-text">Create <code>data/races_YYYY.json</code> (copy the template from README) with all planned rounds set to <code>status: "upcoming"</code>.</div></div>
           <div class="step"><div class="step-num">4</div><div class="step-text">For new drivers, add them to <code>db.json → drivers</code> with their season entry. The site picks them up everywhere automatically.</div></div>
         </div>
-        <div class="section-title mt-2 mb-1">🔑 Changing the Password</div>
+        <div class="section-title mt-2 mb-1">Changing the Password</div>
         <p style="font-size:13px;color:var(--text-secondary)">Open <code>pages/admin.html</code> and search for <code>f1cc2025</code>. Replace it with your chosen password. Do this before sharing the site publicly.</p>
       </div>
     </div>
@@ -578,19 +577,19 @@ function generateJSON() {
     const pts = pos <= 10 ? POINTS[pos-1] : 0;
 
     if (!driverId) return; // skip empty rows
-    if (usedDrivers.has(driverId)) errors.push(`⚠ ${DB.drivers[driverId]?.name || driverId} appears more than once`);
+    if (usedDrivers.has(driverId)) errors.push(`${DB.drivers[driverId]?.name || driverId} appears more than once`);
     usedDrivers.add(driverId);
-    if (!teamId) errors.push(`⚠ P${pos} ${DB.drivers[driverId]?.name || driverId} has no team`);
+    if (!teamId) errors.push(`P${pos} ${DB.drivers[driverId]?.name || driverId} has no team`);
 
     results.push({ pos, driver: driverId, team: teamId || '', points: pts, fastest_lap: fl, quali_pos: qualiPos ? parseInt(qualiPos) : null });
   });
 
   // Validation
   const flCount = results.filter(r => r.fastest_lap).length;
-  if (flCount > 1) errors.push('⚠ More than one fastest lap set — only one driver can have FL');
-  if (results.length === 0) errors.push('⚠ No drivers added yet');
-  if (!name) errors.push('⚠ Race name is required');
-  if (!round) errors.push('⚠ Round number is required');
+  if (flCount > 1) errors.push('More than one fastest lap set — only one driver can have FL');
+  if (results.length === 0) errors.push('No drivers added yet');
+  if (!name) errors.push('Race name is required');
+  if (!round) errors.push('Round number is required');
 
   const validEl = document.getElementById('validation-output');
   if (errors.length > 0) {
@@ -638,7 +637,7 @@ function copyJSON() {
     const btn = document.getElementById('copy-btn');
     btn.textContent = '✓ Copied!';
     btn.classList.add('copied');
-    setTimeout(() => { btn.textContent = '📋 Copy JSON'; btn.classList.remove('copied'); }, 2000);
+    setTimeout(() => { btn.textContent = 'Copy JSON'; btn.classList.remove('copied'); }, 2000);
   });
 }
 
@@ -679,7 +678,7 @@ function buildStandingsForm() {
 
   html += `<div class="mt-2" style="display:flex;gap:8px;align-items:center">
     <button class="btn btn-primary" onclick="generateStandingsJSON()">Generate JSON →</button>
-    <span class="warn-badge">⚠ Also update constructor_standings manually in db.json</span>
+    <span class="warn-badge">Also update constructor_standings manually in db.json</span>
   </div>`;
 
   document.getElementById('standings-form-area').innerHTML = html;
@@ -798,19 +797,19 @@ function generateF2JSON() {
     const pts      = pos <= 10 ? F2_POINTS[pos-1] : 0;
 
     if (!driverId) return; // skip empty rows
-    if (usedDrivers.has(driverId)) errors.push(`⚠ ${DB.drivers[driverId]?.name || driverId} appears more than once`);
+    if (usedDrivers.has(driverId)) errors.push(`${DB.drivers[driverId]?.name || driverId} appears more than once`);
     usedDrivers.add(driverId);
-    if (!teamId) errors.push(`⚠ P${pos} ${DB.drivers[driverId]?.name || driverId} has no team`);
+    if (!teamId) errors.push(`P${pos} ${DB.drivers[driverId]?.name || driverId} has no team`);
 
     results.push({ pos, driver: driverId, team: teamId || '', points: pts, fastest_lap: fl, quali_pos: qualiPos ? parseInt(qualiPos) : null });
   });
 
   // Validation
   const flCount = results.filter(r => r.fastest_lap).length;
-  if (flCount > 1) errors.push('⚠ More than one fastest lap — only one driver can have FL');
-  if (results.length === 0) errors.push('⚠ No drivers added yet');
-  if (!name)  errors.push('⚠ Race name is required');
-  if (!round) errors.push('⚠ Round number is required');
+  if (flCount > 1) errors.push('More than one fastest lap — only one driver can have FL');
+  if (results.length === 0) errors.push('No drivers added yet');
+  if (!name)  errors.push('Race name is required');
+  if (!round) errors.push('Round number is required');
 
   const validEl = document.getElementById('f2-validation-output');
   validEl.innerHTML = errors.length > 0
@@ -856,7 +855,7 @@ function copyF2JSON() {
     const btn = document.getElementById('f2-copy-btn');
     btn.textContent = '✓ Copied!';
     btn.classList.add('copied');
-    setTimeout(() => { btn.textContent = '📋 Copy JSON'; btn.classList.remove('copied'); }, 2000);
+    setTimeout(() => { btn.textContent = 'Copy JSON'; btn.classList.remove('copied'); }, 2000);
   });
 }
 
@@ -887,7 +886,7 @@ function generateStandingsJSON() {
       <div class="section-title mb-1">Generated <code>driver_standings</code> array</div>
       <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px">Copy and paste this as the <code>driver_standings</code> value inside the <code>${year}</code> season in <code>db.json</code>.</p>
       <div class="output-box" id="standings-json">${jsonStr}</div>
-      <button class="copy-btn mt-1" onclick="navigator.clipboard.writeText(document.getElementById('standings-json').textContent).then(()=>{this.textContent='✓ Copied!';setTimeout(()=>this.textContent='📋 Copy JSON',2000)})">📋 Copy JSON</button>
+      <button class="copy-btn mt-1" onclick="navigator.clipboard.writeText(document.getElementById('standings-json').textContent).then(()=>{this.textContent='✓ Copied!';setTimeout(()=>this.textContent='Copy JSON',2000)})">Copy JSON</button>
     </div>`;
 }
 
@@ -908,7 +907,7 @@ async function syncTriggerAction() {
     return;
   }
 
-  btn.textContent = '⏳ Triggering…';
+  btn.textContent = 'Triggering…';
   btn.style.background = '#2a7a50';
   btn.disabled = true;
   status.innerHTML = '<span style="color:var(--text-muted)">Sending dispatch request to GitHub…</span>';
@@ -942,7 +941,7 @@ async function syncTriggerAction() {
     }
   } catch (err) {
     status.innerHTML = `<span style="color:#f09060">✗ Failed: ${err.message}</span>`;
-    btn.textContent = '🔄 Sync from Google Sheets';
+    btn.textContent = 'Sync from Google Sheets';
     btn.style.background = '#30a860';
   } finally {
     btn.disabled = false;
@@ -1178,7 +1177,7 @@ async function _syncFetchPreview_UNUSED(series) {
   const headerLbl  = headerEl.value.trim() || 'F1CC';
   const isF2       = series === 'f2';
 
-  statusEl.innerHTML = '<span style="color:var(--text-muted)">⏳ Fetching sheet…</span>';
+  statusEl.innerHTML = '<span style="color:var(--text-muted)">Fetching sheet…</span>';
   previewEl.style.display = 'none';
 
   try {
@@ -1262,7 +1261,7 @@ async function _syncCommitAll_UNUSED() {
     statusEl.innerHTML = '<span style="color:#f09060">✗ Preview at least one sheet first.</span>'; return;
   }
 
-  statusEl.innerHTML = '<span style="color:var(--text-muted)">⏳ Fetching current db.json…</span>';
+  statusEl.innerHTML = '<span style="color:var(--text-muted)">Fetching current db.json…</span>';
 
   try {
     // Load current db.json from GitHub
@@ -1282,7 +1281,7 @@ async function _syncCommitAll_UNUSED() {
       db.seasons[seasonKey].constructor_standings = constructorStandings;
 
       // Queue races file
-      statusEl.innerHTML = `<span style="color:var(--text-muted)">⏳ Getting SHA for ${racesFile}…</span>`;
+      statusEl.innerHTML = `<span style="color:var(--text-muted)">Getting SHA for ${racesFile}…</span>`;
       const racesFile_ = await ghGet(token, repo, racesFile);
       filesToCommit.push({ path: racesFile, content: racesContent, sha: racesFile_.sha });
     }
@@ -1295,7 +1294,7 @@ async function _syncCommitAll_UNUSED() {
     const msg = `Admin sync: update ${Object.keys(syncPreviewed).join('+').toUpperCase()} from Google Sheets`;
     let committed = 0;
     for (const { path, content, sha } of filesToCommit) {
-      statusEl.innerHTML = `<span style="color:var(--text-muted)">⏳ Committing ${path}… (${committed + 1}/${filesToCommit.length})</span>`;
+      statusEl.innerHTML = `<span style="color:var(--text-muted)">Committing ${path}… (${committed + 1}/${filesToCommit.length})</span>`;
       await ghPut(token, repo, path, content, sha, msg);
       committed++;
     }

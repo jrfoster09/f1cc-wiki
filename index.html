@@ -68,6 +68,7 @@
   const href = id => '/' + getDriverSlug(id, db.drivers);
   const team = t => db.teams[t] || { short: t, color: '#8e9aaa' };
   const logo = t => { const l = getTeamLogo(t, '/'); return l ? `<img class="hm-logo" src="${l}" alt="" onerror="this.remove()">` : ''; };
+  const tlink = t => `<a href="/team?id=${t}">${logo(t)} ${team(t).short}</a>`;
   const drv = id => `${flag(id)} <a href="${href(id)}">${name(id)}</a>`;
 
   // Season state comes from the data: the newest finished F1 season, and the one after it
@@ -88,20 +89,17 @@
   $('hero').style.setProperty('--tc', ct.color);
   $('champ').innerHTML = `
     <div class="num">${db.drivers[top.driver]?.number ?? ''}</div>
-    <div class="hm-eyebrow">🏆 ${last} ${S.status === 'complete' ? 'World Champion' : 'Championship leader'}</div>
+    <div class="hm-eyebrow">${last} ${S.status === 'complete' ? 'World Champion' : 'Championship leader'}</div>
     <div class="who"><a href="${href(top.driver)}">${flag(top.driver)} ${name(top.driver)}</a></div>
-    <div class="team">${logo(top.team)} ${ct.short}</div>
+    <div class="team">${tlink(top.team)}</div>
     <dl><div><dt>Points</dt><dd>${top.points}</dd></div><div><dt>Wins</dt><dd>${top.wins ?? 0}</dd></div>
         <div><dt>Podiums</dt><dd>${top.podiums ?? 0}</dd></div><div><dt>Poles</dt><dd>${top.poles ?? 0}</dd></div></dl>`;
 
   // Strip: what's next
-  const today = new Date(new Date().toDateString());
   const nDone = (rNext?.races || []).filter(r => r.status === 'complete').length;
-  const nextRace = (N?.calendar || []).map(c => ({ ...c, when: new Date(c.date) })).find(c => !isNaN(c.when) && !(rNext?.races || []).some(r => r.round === c.round && r.status === 'complete'));
+  const nextRace = (N?.calendar || []).find(c => !(rNext?.races || []).some(r => r.round === c.round && r.status === 'complete'));
   if (N && nextRace) {
-    const days = Math.round((nextRace.when - today) / 864e5);
-    $('strip').innerHTML = `<span class="dot"></span><span><b>${nextKey} season</b> · ${nDone}/${N.rounds} rounds done · Next: <b>R${nextRace.round} ${nextRace.name}</b>,
-      ${nextRace.when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} (${days < 0 ? 'awaiting results' : days === 0 ? 'today' : days === 1 ? 'tomorrow' : 'in ' + days + ' days'})</span>
+    $('strip').innerHTML = `<span class="dot"></span><span><b>${nextKey} season</b> · ${nDone}/${N.rounds} rounds done · Next: <b>R${nextRace.round} ${nextRace.name}</b></span>
       <a class="hm-btn ghost" href="/season?year=${nextKey}">${nextKey} season</a>`;
   } else if (N) {
     $('strip').innerHTML = `<span class="dot"></span><span><b>${last} season complete.</b> The ${nextKey} grid is set.</span><a class="hm-btn ghost" href="/lineup">See the ${nextKey} grid</a>`;
@@ -111,11 +109,11 @@
   const final = S.status === 'complete' ? 'final' : 'current';
   $('st-h').innerHTML = `${last} ${final} standings <a href="/season?year=${last}">Full table →</a>`;
   $('standings').innerHTML = S.driver_standings.slice(0, 10).map(r => `<div class="hm-row"><span class="hm-pos">${r.pos}</span>
-    <span class="hm-bar" style="background:${team(r.team).color}"></span><span class="hm-name">${drv(r.driver)}</span><span class="hm-team">${logo(r.team)} ${team(r.team).short}</span><span class="hm-pts">${r.points}</span></div>`).join('');
+    <span class="hm-bar" style="background:${team(r.team).color}"></span><span class="hm-name">${drv(r.driver)}</span><span class="hm-team">${tlink(r.team)}</span><span class="hm-pts">${r.points}</span></div>`).join('');
   $('cons-h').innerHTML = `Constructors <a href="/season?year=${last}">Full table →</a>`;
-  $('cons').innerHTML = S.constructor_standings.slice(0, 5).map(r => `<div class="hm-row"><span class="hm-pos">${r.pos}</span>${logo(r.team)} ${team(r.team).short}<span class="hm-pts">${r.points}</span></div>`).join('');
+  $('cons').innerHTML = S.constructor_standings.slice(0, 5).map(r => `<div class="hm-row"><span class="hm-pos">${r.pos}</span>${tlink(r.team)}<span class="hm-pts">${r.points}</span></div>`).join('');
   $('champs').innerHTML = done.slice().reverse().map(y => db.seasons[y]).filter(s => s.champion_driver).map(s =>
-    `<div class="hm-row"><b style="color:var(--gold);font:800 15px var(--font-display);width:44px">${s.year}</b>${drv(s.champion_driver)}<span class="hm-pts">${logo(s.champion_constructor)}</span></div>`).join('');
+    `<div class="hm-row"><a style="color:var(--gold);font:800 15px var(--font-display);width:44px" href="/season?year=${s.year}">${s.year}</a>${drv(s.champion_driver)}<a class="hm-pts" href="/team?id=${s.champion_constructor}" title="${team(s.champion_constructor).name || ''}">${logo(s.champion_constructor)}</a></div>`).join('');
   const L = (rLast?.races || []).filter(r => r.status === 'complete' && !r.sprint).pop();
   if (L) {
     $('lr-h').innerHTML = `${S.status === 'complete' ? 'Final race' : 'Last race'} <a href="/race?id=${L.id}&season=${last}">Result →</a>`;

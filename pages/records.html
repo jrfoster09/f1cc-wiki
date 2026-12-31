@@ -22,7 +22,7 @@
 </div>
 
 <main class="page-container" id="main-content">
-  <p class="update-note">🔄 All records are computed live from the database — they update automatically when new race results are added.</p>
+
 
   <div class="records-grid mt-2" id="records-grid">
     <div style="color:var(--text-muted);padding:1rem">Computing records…</div>
@@ -33,7 +33,7 @@
 
 <script src="../js/core.js"></script>
 <script>
-function makeCard(icon, title, rows) {
+function makeCard(title, rows) {
   const isChronological = title.includes('Roll of Honour');
   let effectiveRank = 1;
 
@@ -70,7 +70,7 @@ function makeCard(icon, title, rows) {
     </div>`;
   }).join('');
   return `<div class="record-card">
-    <div class="record-card-header"><span class="record-card-icon">${icon}</span><span class="record-card-title">${title}</span></div>
+    <div class="record-card-header"><span class="record-card-title">${title}</span></div>
     <div class="record-list">${rowHtml || '<div style="padding:10px 14px;color:var(--text-muted);font-size:13px">No data yet</div>'}</div>
   </div>`;
 }
@@ -122,9 +122,9 @@ async function init() {
     }
   });
 
-  const driverName = (id) => DB.drivers[id]?.name || id;
+
   const flag = (id) => DB.drivers[id]?.flag_emoji || '';
-  const label = (id) => `${flag(id)} ${driverName(id)}`;
+  const label = (id) => `${flag(id)} ${driverLink(id, DB.drivers)}`;
 
   const sorted = (key, desc=true) => {
     return Object.entries(driverStats)
@@ -153,7 +153,7 @@ async function init() {
       race.results.slice(0,3).forEach(r => { if(r.team){ initTeam(r.team); teamStats[r.team].podiums++; } });
     }
   });
-  const teamLabel = (id) => DB.teams[id]?.short || id;
+  const teamLabel = (id) => teamLink(id, DB.teams);
   const f1TeamIds = new Set(Object.keys(DB.teams).filter(id => !DB.teams[id].series));
   const teamSorted = (key) => Object.entries(teamStats).filter(([id]) => f1TeamIds.has(id))
     .sort((a,b) => b[1][key]-a[1][key])
@@ -167,22 +167,22 @@ async function init() {
   })).filter(s => s.champ);
 
   const champHtml = seasonRecords.sort((a,b)=>b.year-a.year)
-    .map((s,i) => ({ label: `${s.year} — ${label(s.champ)}`, value: s.points + ' pts' }));
+    .map((s,i) => ({ label: `<a class="driver-name-link" href="season?year=${s.year}">${s.year}</a> — ${label(s.champ)}`, value: s.points + ' pts' }));
 
   const grid = document.getElementById('records-grid');
   grid.innerHTML = [
-    makeCard('🏆', 'Most Grand Prix Wins', sorted('wins')),
-    makeCard('⚡', 'Most Sprint Wins', sorted('sprint_wins')),
-    makeCard('🥇', 'Most Championship Points', sorted('points')),
-    makeCard('🏅', 'Most Podiums', sorted('podiums')),
-    makeCard('⚡', 'Most Fastest Laps', sorted('fl')),
-    makeCard('⏱️', 'Most Pole Positions', sorted('poles')),
-    makeCard('🎖️', 'Most Races Entered', sorted('races')),
-    makeCard('<img src="../assets/WDC.svg" class="trophy-icon lg no-margin" alt="WDC">', 'Championship Titles', sorted('titles')),
-    makeCard('🏎️', 'Constructor Grand Prix Wins', teamSorted('wins')),
-    makeCard('⚡', 'Constructor Sprint Wins', teamSorted('sprint_wins')),
-    makeCard('🏗️', 'Constructor Points', teamSorted('points')),
-    makeCard('<img src="../assets/WDC.svg" class="trophy-icon lg no-margin" alt="WDC">', 'Champions Roll of Honour', champHtml),
+    makeCard('Most Grand Prix Wins', sorted('wins')),
+    makeCard('Most Sprint Wins', sorted('sprint_wins')),
+    makeCard('Most Championship Points', sorted('points')),
+    makeCard('Most Podiums', sorted('podiums')),
+    makeCard('Most Fastest Laps', sorted('fl')),
+    makeCard('Most Pole Positions', sorted('poles')),
+    makeCard('Most Races Entered', sorted('races')),
+    makeCard('Championship Titles', sorted('titles')),
+    makeCard('Constructor Grand Prix Wins', teamSorted('wins')),
+    makeCard('Constructor Sprint Wins', teamSorted('sprint_wins')),
+    makeCard('Constructor Points', teamSorted('points')),
+    makeCard('Champions Roll of Honour', champHtml),
   ].join('');
 }
 init().then(() => {

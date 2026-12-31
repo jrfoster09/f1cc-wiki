@@ -111,7 +111,7 @@
       </div>
     </div>
     <div>
-      <button class="hub-lock-btn" onclick="lockHub()">🔒 Lock Hub</button>
+      <button class="hub-lock-btn" onclick="lockHub()">Lock Hub</button>
     </div>
   </div>
 </div>
@@ -411,6 +411,7 @@ document.getElementById('nav-hamburger').addEventListener('click', function() {
 const CC_FIX = { SP: 'ES' };
 function flagEmoji(code) {
   if (!code || code.length < 2) return '';
+  if (/^(gb-)?sc[ot]$/i.test(code)) return '🏴󠁧󠁢󠁳󠁣󠁴󠁿';
   const c = (CC_FIX[code.toUpperCase()] || code.toUpperCase()).slice(0, 2);
   try { return c.split('').map(ch => String.fromCodePoint(0x1F1E6 + ch.charCodeAt(0) - 65)).join(''); }
   catch(e) { return ''; }

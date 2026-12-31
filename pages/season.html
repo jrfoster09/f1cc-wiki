@@ -51,15 +51,15 @@
   </div>
 
   <div class="tab-panel" data-tab="drivers" data-tab-group="main">
-    <div class="table-scroll" id="driver-standings-table"></div>
+    <div id="driver-standings-table"></div>
   </div>
 
   <div class="tab-panel" data-tab="constructors" data-tab-group="main">
-    <div class="table-scroll" id="constructor-standings-table"></div>
+    <div id="constructor-standings-table"></div>
   </div>
 
   <div class="tab-panel" data-tab="races" data-tab-group="main">
-    <div class="race-list" id="race-calendar"></div>
+    <div id="race-calendar"></div>
   </div>
 </main>
 
@@ -68,19 +68,6 @@
 <script src="../js/core.js"></script>
 <script>
   let RACES, YEAR, ACTIVE_SERIES = 'f1';
-
-  function teamStyle(teamId) {
-    const t = DB.teams[teamId]; if (!t) return '';
-    const h = t.color; const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);
-    return `background:rgba(${r},${g},${b},0.18);color:${h};border-color:rgba(${r},${g},${b},0.4)`;
-  }
-
-  function academyTag(teamId) {
-    const t = DB.teams[teamId]; if (!t) return '';
-    const h = t.color;
-    const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);
-    return `<span class="academy-tag" style="background:rgba(${r},${g},${b},0.15);color:${h};border-color:rgba(${r},${g},${b},0.35);display:inline-flex;align-items:center;gap:5px"><img src="${getTeamLogo(teamId)}" style="height:10px;width:auto;object-fit:contain" onerror="this.style.display='none'">${t.short}</span>`;
-  }
 
   function switchWCC(view, btn) {
     const container = document.getElementById('constructor-standings-table');
@@ -123,7 +110,7 @@
 
     // Hero Bölümünü Güncelle
     const isLive = s.status === 'live';
-    document.getElementById('hero-eye').textContent = `F1CC ${displayYear} Season ${isLive ? '· 🔴 LIVE' : '· ' + s.status.charAt(0).toUpperCase() + s.status.slice(1)}`;
+    document.getElementById('hero-eye').textContent = `F1CC ${displayYear} Season ${isLive ? '· LIVE' : '· ' + s.status.charAt(0).toUpperCase() + s.status.slice(1)}`;
     document.getElementById('hero-title').textContent = `${displayYear} Community Career`;
 
     // Hero içindeki arka plan rengini F2 ise mavi tonuna çevirme opsiyonu
@@ -132,7 +119,7 @@
     if (s.status === 'complete') {
       const champ = DB.drivers[s.champion_driver];
       const cCon = DB.teams[s.champion_constructor];
-      document.getElementById('hero-sub').innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px"><img src="../assets/WDC.svg" class="trophy-icon sm no-margin" alt="WDC"> Champion: ${champ ? champ.name : '—'}</span> · <span style="display:inline-flex;align-items:center;gap:6px"><img src="../assets/WCC.svg" class="trophy-icon sm no-margin" alt="WCC"> Constructor: ${cCon ? cCon.name : '—'}</span>`;
+      document.getElementById('hero-sub').innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px"><img src="../assets/WDC.svg" class="trophy-icon sm no-margin" alt="WDC"> Champion: ${champ ? driverLink(s.champion_driver, DB.drivers) : '—'}</span> · <span style="display:inline-flex;align-items:center;gap:6px"><img src="../assets/WCC.svg" class="trophy-icon sm no-margin" alt="WCC"> Constructor: ${cCon ? `<a class="driver-name-link" href="team?id=${s.champion_constructor}">${cCon.name}</a>` : '—'}</span>`;
     } else {
       if (s.status === 'upcoming') {
       document.getElementById('hero-sub').textContent = 'Upcoming Season — Confirmed Grid & Lineups';
@@ -142,7 +129,7 @@
     }
 
     document.getElementById('hero-stats').innerHTML = `
-    <div class="hero-stat"><div class="val">${s.rounds || (RACES?.races?.length || 0)}</div><div class="lbl">Races</div></div>
+    <div class="hero-stat"><div class="val">${seasonWeekends(s, RACES?.races || []).length || s.rounds || '—'}</div><div class="lbl">Rounds</div></div>
     <div class="hero-stat"><div class="val">${(s.driver_standings||[]).length}</div><div class="lbl">Drivers</div></div>
     <div class="hero-stat"><div class="val">${(s.constructor_standings||[]).length}</div><div class="lbl">Teams</div></div>
   `;
@@ -166,17 +153,11 @@
         const rowTeams = (row.teams && row.teams.length)
           ? row.teams
           : (d?.seasons?.[seasonKey]?.teams?.length ? d.seasons[seasonKey].teams : (row.team ? [row.team] : []));
-        const teamPillsHtml = rowTeams.map(tid => {
-          const t = DB.teams[tid];
-          return `<span class="team-pill" style="${teamStyle(tid)}; display: inline-flex; align-items: center; gap: 6px;">
-            <img src="${getTeamLogo(tid)}" style="height: 12px; width: auto;" onerror="this.style.display='none'">
-            ${t?t.short:tid}
-          </span>`;
-        }).join('<span style="color:var(--text-muted);font-size:10px;margin:0 3px">→</span>');
+        const teamPillsHtml = rowTeams.map(tid => teamLink(tid, DB.teams)).join('<span style="color:var(--text-muted);font-size:10px;margin:0 3px">→</span>');
         const teamCell = `<td style="text-align:center"><div style="display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px">${teamPillsHtml}</div></td>`;
         const driverAcademy = row.academy || DB.drivers[row.driver]?.academy;
         const acCell = isF2
-          ? `<td style="text-align:center">${driverAcademy ? academyTag(driverAcademy) : '<span style="color:var(--text-muted);font-size:11px">—</span>'}</td>`
+          ? `<td style="text-align:center">${driverAcademy ? academyTag(driverAcademy, DB.teams) : '<span style="color:var(--text-muted);font-size:11px">—</span>'}</td>`
           : '';
         const winsCells = hasSprints
           ? `<td>${row.wins??0}</td><td>${row.sprint_wins??0}</td>`
@@ -194,24 +175,18 @@
       </tr>`;
       });
       html += '</tbody></table>';
-      document.getElementById('driver-standings-table').innerHTML = html;
+      const pod = leader ? podiumHtml(s.driver_standings.map(r => ({
+        icon: DB.drivers[r.driver]?.flag_emoji || '', name: driverLink(r.driver, DB.drivers), sub: teamLink(r.team, DB.teams), val: `${r.points} pts`, color: DB.teams[r.team]?.color }))) : '';
+      document.getElementById('driver-standings-table').innerHTML = pod + `<div class="table-scroll">${html}</div>`;
     } else {
       document.getElementById('driver-standings-table').innerHTML = '<p style="color:var(--text-muted);padding:1rem 0">No data yet — check back after the first race.</p>';
     }
 
     // Constructor standings
     if (s.constructor_standings && s.constructor_standings.length) {
-      const pillCell = (teamId, linkHref, linkLabel) => {
-        const tm = DB.teams[teamId];
-        const tc = tm ? tm.color : '#eb2d2a';
-        const r2=parseInt(tc.slice(1,3),16),g2=parseInt(tc.slice(3,5),16),b2=parseInt(tc.slice(5,7),16);
-        const pill = `<span class="team-pill" style="background:rgba(${r2},${g2},${b2},0.18);color:${tc};border-color:rgba(${r2},${g2},${b2},0.4);display:inline-flex;align-items:center;gap:6px;">
-          <img src="${getTeamLogo(teamId)}" style="height:12px;width:auto;" onerror="this.style.display='none'">
-          ${tm?tm.short:teamId}
-        </span>`;
-        const label = linkHref
-          ? `<a class="driver-name-link" href="${linkHref}">${linkLabel}</a>`
-          : `<span style="color:var(--text-primary)">${linkLabel}</span>`;
+      const pillCell = (teamId, linkLabel) => {
+        const pill = teamPill(teamId, DB.teams);
+        const label = `<a class="driver-name-link" href="team?id=${teamId}">${linkLabel}</a>`;
         return `<td><div style="display:flex;align-items:center;gap:10px">
           <div style="width:82px;display:flex;justify-content:center;flex-shrink:0">${pill}</div>
           ${label}
@@ -229,12 +204,14 @@
           const cls = i===0?'p1':i===1?'p2':i===2?'p3':'';
           t += `<tr class="${i===0?'leader':''}">
           <td><div class="pos-badge ${cls}">${row.pos}</div></td>
-          ${pillCell(row.team, `team?id=${row.team}`, tm?tm.name:row.team)}
+          ${pillCell(row.team, tm?tm.name:row.team)}
           <td class="pts-cell">${row.points}</td>
           <td class="gap-cell">${gap}</td>
         </tr>`;
         });
-        return t + '</tbody></table>';
+        const pod = leader ? podiumHtml(s.constructor_standings.map(r => ({
+          icon: `<img src="${getTeamLogo(r.team)}" alt="" onerror="this.remove()">`, name: `<a href="team?id=${r.team}">${DB.teams[r.team]?.name || r.team}</a>`, val: `${r.points} pts`, color: DB.teams[r.team]?.color }))) : '';
+        return pod + `<div class="table-scroll">${t}</tbody></table></div>`;
       };
 
       if (!isF2) {
@@ -261,10 +238,10 @@
             const tm = DB.teams[teamId];
             const gap = data.pts === acLeader ? '—' : '+' + (acLeader - data.pts);
             const cls = i===0?'p1':i===1?'p2':i===2?'p3':'';
-            const driverNames = data.drivers.map(d => DB.drivers[d]?.name || d).join(', ');
+            const driverNames = data.drivers.map(d => driverLink(d, DB.drivers)).join(', ');
             t += `<tr class="${i===0?'leader':''}">
             <td><div class="pos-badge ${cls}">${i+1}</div></td>
-            ${pillCell(teamId, null, (tm?tm.name:teamId)+' Academy')}
+            ${pillCell(teamId, (tm?tm.name:teamId)+' Academy')}
             <td style="color:var(--text-secondary);font-size:12px">${driverNames}</td>
             <td class="pts-cell">${data.pts}</td>
             <td class="gap-cell">${gap}</td>
@@ -288,32 +265,23 @@
 
     // Race calendar from races file
     if (RACES && RACES.races && RACES.races.length > 0) {
-      const sorted = [...RACES.races].sort((a,b) => a.round - b.round);
-      let html = '';
-      sorted.forEach(race => {
-        const isComplete = race.status === 'complete';
-        const winner = isComplete && race.results && race.results.length > 0
-                ? DB.drivers[race.results[0].driver] : null;
-        const dpBadge = race.double_points
-          ? '<span style="background:rgba(249,219,85,0.18);color:var(--gold);border:1px solid rgba(249,219,85,0.4);font-size:10px;padding:2px 7px;border-radius:4px;margin-left:8px;font-weight:700;letter-spacing:0.5px;display:inline-flex;align-items:center;gap:3px">⚡ 2X POINTS</span>'
-          : '';
-        const sprintBadge = race.sprint
-          ? '<span style="background:rgba(235,45,42,0.18);color:#eb2d2a;border:1px solid rgba(235,45,42,0.4);font-size:10px;padding:2px 7px;border-radius:4px;margin-left:8px;font-weight:700;letter-spacing:0.5px;display:inline-flex;align-items:center;gap:3px">⚡ SPRINT</span>'
-          : '';
-        html += `<a class="race-row" href="race?id=${race.id}&season=${seasonKey}">
-        <div class="race-row-round">R${race.round}</div>
-        <div class="race-row-flag">${race.flag||'🏁'}</div>
-        <div class="race-row-info">
-          <div class="race-row-name" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">${race.name}${dpBadge}${sprintBadge}</div>
-          <div class="race-row-circuit">${race.circuit} · ${race.date}</div>
-        </div>
-        <div class="race-row-winner">
-          ${isComplete
-                ? `<div style="font-size:10px;color:var(--text-muted)">WINNER</div><div class="win-name">${winner?winner.name:'—'}</div>`
-                : `<span class="race-status-badge status-${race.status}">${race.status}</span>`}
-        </div>
-      </a>`;
-      });
+      const raceHref = r => `race?id=${r.id}&season=${seasonKey}`;
+      const html = `<div class="wk-grid">${seasonWeekends(s, RACES.races).map((wk, i) => {
+        const runs = RACES.races.filter(r => wk.some(x => x.c.round === r.round)).sort((a, b) => !!b.sprint - !!a.sprint);
+        const main = runs[runs.length - 1];
+        if (!main) return '';
+        const ran = r => r.status === 'complete' && r.results?.length;
+        const c = wk[wk.length - 1].c, isSprint = runs.some(r => r.sprint) || c.sprint;
+        const rows = runs.filter(ran).map(r => { const w = r.results[0];
+          return `<div class="wk-win"><a class="wk-res" href="${raceHref(r)}">${runs.length > 1 && r.sprint ? 'Sprint' : 'Winner'}</a>
+            <span class="wk-drv">${DB.drivers[w.driver]?.flag_emoji || ''} ${driverLink(w.driver, DB.drivers)}</span>${teamLink(w.team, DB.teams)}</div>`; }).join('');
+        return `<article class="wk-card" style="--c:${ran(main) ? DB.teams[main.results[0].team]?.color : 'var(--navy-border)'}">
+          <a class="wk-map" href="${raceHref(main)}" tabindex="-1" aria-hidden="true">${trackMap(main.circuit)}<b>R${i + 1}</b></a>
+          <div class="wk-body"><a class="wk-name" href="${raceHref(main)}">${main.flag || ''} ${raceName(main, s)}</a>
+            <div class="wk-meta">${main.circuit}</div>
+            ${isSprint || main.double_points ? `<div class="wk-tags">${isSprint ? '<span class="ss-tag">SPRINT</span>' : ''}${main.double_points ? '<span class="ss-tag dp">2× POINTS</span>' : ''}</div>` : ''}
+            ${rows || `<span class="race-status-badge status-${main.status}">${main.status}</span>`}</div></article>`;
+      }).join('')}</div>${TRACK_CREDIT}`;
       document.getElementById('race-calendar').innerHTML = html;
     } else {
       document.getElementById('race-calendar').innerHTML = '<p style="color:var(--text-muted)">No races scheduled yet.</p>';
@@ -335,22 +303,13 @@
     const name = id => DB.drivers[id]?.name || id;
     const flag = id => DB.drivers[id]?.flag_emoji || '';
     const link = id => `<a href="${getDriverSlug(id, DB.drivers)}">${name(id)}</a>`;
+    const tlink = id => `<a href="team?id=${id}">${team(id).short}</a>`;
     const team = id => DB.teams[id] || { short: id, color: '#8e9aaa' };
     const logo = id => { const l = getTeamLogo(id); return l ? `<img class="ss-logo" src="${l}" alt="" onerror="this.remove()">` : ''; };
     const races = [...(RACES?.races || [])].sort((a, b) => a.round - b.round);
     const done = races.filter(r => r.status === 'complete' && r.results?.length);
-    const cal = (s.calendar || []).map(c => ({ ...c, when: c.date ? new Date(c.date) : null }));
-    // Weekends: a sprint that is its own round joins the Grand Prix after it (one strip slot, one 'round')
-    const rows = (cal.length ? cal : races).map(c => ({ c, r: races.find(x => x.round === c.round) }));
-    const base = x => (x.c.code || '').replace(/S$/, '').slice(0, 2);
-    const real = x => x.r?.flag && x.r.flag !== '🏁';   // some sprint rounds carry a chequered flag, not the country's
-    const weekends = [];
-    rows.forEach((x, i) => {
-      const prev = rows[i - 1], w = weekends[weekends.length - 1];
-      const sameWeekend = prev?.c.sprint && !x.c.sprint && w?.length === 1 &&
-        (real(x) && real(prev) ? x.r.flag === prev.r.flag : base(x) === base(prev));
-      sameWeekend ? w.push(x) : weekends.push([x]);
-    });
+    const cal = s.calendar || [];
+    const weekends = seasonWeekends({ calendar: cal }, races);   // one strip slot, one 'round' per weekend
     const wkIdx = round => weekends.findIndex(w => w.some(x => x.c.round === round)) + 1;
 
     let ds = s.driver_standings || [], cs = s.constructor_standings || [];
@@ -383,11 +342,10 @@
     }
     const delta = (r, p = moved[r.driver]) => { if (!p || p === r.pos) return '';
       return p > r.pos ? `<span class="ss-mv up">▲${p - r.pos}</span>` : `<span class="ss-mv down">▼${r.pos - p}</span>`; };
-    const today = new Date(new Date().toDateString());
-    const next = s.status !== 'complete' ? cal.find(c => c.when && !isNaN(c.when) && !done.some(r => r.round === c.round)) : null;
+    const next = s.status !== 'complete' ? cal.find(c => !done.some(r => r.round === c.round)) : null;
     const tab = t => `<a href="#" onclick="document.querySelector('.tab-btn[data-tab=${t}]').click();return false">Full →</a>`;
 
-    // 1. Status card: champions when complete, next race countdown otherwise
+    // 1. Status card: champions when complete, next race otherwise
     let head;
     if (at) {
       const wk = weekends[wkIdx(at) - 1], race = wk?.[wk.length - 1].r || done.find(r => r.round === at), gap = ds[0].points - (ds[1]?.points || 0);
@@ -395,7 +353,7 @@
         <div><div class="ss-eye">After round ${wkIdx(at)} of ${weekends.length} · ${race.flag || ''} ${race.circuit || race.name}</div>
           <div class="ss-big">${flag(ds[0].driver)} ${link(ds[0].driver)}</div>
           <div class="ss-meta">Leads with ${ds[0].points} pts${gap ? ` · +${gap} over ${name(ds[1].driver).split(' ').pop()}` : ' · tied'}</div></div>
-        <div><div class="ss-eye">Constructors' leader</div><div class="ss-big">${logo(cs[0].team)} ${team(cs[0].team).short}</div>
+        <div><div class="ss-eye">Constructors' leader</div><div class="ss-big">${logo(cs[0].team)} ${tlink(cs[0].team)}</div>
           <div class="ss-meta">${cs[0].points} pts</div></div>
         <button class="ss-back" onclick="summaryAt(null)">↺ ${s.status === 'complete' ? 'Final standings' : 'Latest'}</button>
         ${exact ? '' : '<div class="ss-note">Rebuilt from race results — may differ slightly from the official table (penalties, missing results).</div>'}
@@ -404,17 +362,15 @@
       const winners = new Set(done.filter(r => !r.sprint).map(r => r.results[0].driver)).size;
       head = `<div class="ss-champs">
         <div><div class="ss-eye">Drivers' champion</div><div class="ss-big">${flag(s.champion_driver)} ${link(s.champion_driver)}</div>
-          <div class="ss-meta">${ds[0]?.points ?? ''} pts · ${team(ds[0]?.team).short}</div></div>
-        <div><div class="ss-eye">Constructors' champion</div><div class="ss-big">${logo(s.champion_constructor)} ${team(s.champion_constructor).short}</div>
+          <div class="ss-meta">${ds[0]?.points ?? ''} pts · ${tlink(ds[0]?.team)}</div></div>
+        <div><div class="ss-eye">Constructors' champion</div><div class="ss-big">${logo(s.champion_constructor)} ${tlink(s.champion_constructor)}</div>
           <div class="ss-meta">${cs[0]?.points ?? ''} pts</div></div>
-        <div class="ss-nums"><div><b>${done.length}</b><span>Rounds</span></div><div><b>${winners}</b><span>Winners</span></div></div>
+        <div class="ss-nums"><div><b>${done.length}</b><span>Races</span></div><div><b>${winners}</b><span>Winners</span></div></div>
       </div>`;
     } else if (next) {
-      const days = Math.round((next.when - today) / 864e5);
-      head = `<div class="ss-next"><div class="ss-count">${days < 0 ? '<b>⏳</b><span>awaiting results</span>' : `<b>${days}</b><span>${days === 1 ? 'day' : 'days'} to go</span>`}</div>
+      head = `<div class="ss-next">
         <div><div class="ss-eye">Next race · Round ${wkIdx(next.round)} of ${weekends.length}</div>
-          <div class="ss-big">${next.name}${next.sprint ? ' <span class="ss-tag">SPRINT</span>' : ''}${next.double_points ? ' <span class="ss-tag dp">2× POINTS</span>' : ''}</div>
-          <div class="ss-meta">${next.when.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div></div></div>`;
+          <div class="ss-big">${next.name}${next.sprint ? ' <span class="ss-tag">SPRINT</span>' : ''}${next.double_points ? ' <span class="ss-tag dp">2× POINTS</span>' : ''}</div></div></div>`;
     } else {
       head = `<div class="ss-next"><div><div class="ss-eye">Season ${s.status}</div><div class="ss-big">${(cal.length || races.length) ? `${done.length} of ${cal.length || races.length} rounds done` : 'Calendar TBA'}</div></div></div>`;
     }
@@ -431,7 +387,7 @@
       const gp = main.r?.status === 'complete' && main.r.results?.[0];   // colour and name: the GP winner once it has run
       const shown = gp || win, sprint = wk.some(x => x.c.sprint);
       const flagIcon = main.r?.flag || wk[0].r?.flag || c.code || '';
-      const label = shown ? country(flagIcon) || c.code || '' : (c.when && !isNaN(c.when) ? c.when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '—');
+      const label = country(flagIcon) || c.code || '—';
       const cls = (shown ? 'done' : '') + (next && rounds.includes(next.round) ? ' next' : '') + (rounds.includes(at) ? ' sel' : '');
       const tip = wk.map(x => { const r0 = x.r?.status === 'complete' && x.r.results?.[0];
         return `R${x.c.round} ${x.c.sprint ? 'Sprint' : (x.c.name || x.r?.name || '')}${r0 ? ': ' + name(r0.driver) : ''}`; }).join(' · ');
@@ -453,20 +409,20 @@
         <section class="ss-panel"><h3>Drivers ${at ? `<span>after R${wkIdx(at)}</span>` : tab('drivers')}</h3>${ds.slice(0, at ? ds.length : 5).map(r => `<div class="ss-row"><span class="ss-pos">${r.pos}</span><span class="ss-bar" style="background:${team(r.team).color}"></span>${flag(r.driver)} ${link(r.driver)}${delta(r)}<span class="ss-pts">${r.points}</span></div>`).join('')}</section>
         <div class="ss-col">
           <section class="ss-panel"><h3>${at ? `Round ${wkN}` : s.status === 'complete' ? 'Final race' : 'Latest race'} <a href="race?id=${last.id}&season=${seasonKey}">Result →</a></h3>
-            <div class="ss-race">${last.flag || ''} ${last.circuit || last.name} <span class="ss-rnd">R${wkN}${last.sprint ? ' · Sprint' : ''}</span></div><div class="ss-pod">${pod}</div>
+            <div class="ss-race">${last.flag || ''} <a href="race?id=${last.id}&season=${seasonKey}">${last.circuit || last.name}</a> <span class="ss-rnd">R${wkN}${last.sprint ? ' · Sprint' : ''}</span></div><div class="ss-pod">${pod}</div>
             ${spr ? `<div class="ss-row ss-spr"><span class="ss-lbl">Sprint</span>${flag(spr.driver)} ${link(spr.driver)}</div>` : ''}</section>
           <section class="ss-panel"><h3>${at ? 'Leaders so far' : 'Season leaders'}</h3>${top('wins', 'Wins')}${top('poles', 'Poles')}${top('podiums', 'Podiums')}${top('fastest_laps', 'Fastest laps')}</section>
         </div>
-        <section class="ss-panel"><h3>Constructors ${at ? `<span>after R${wkIdx(at)}</span>` : tab('constructors')}</h3>${cs.slice(0, at ? cs.length : 5).map(r => `<div class="ss-row"><span class="ss-pos">${r.pos}</span>${logo(r.team)} ${team(r.team).short}${delta(r, movedC[r.team])}<span class="ss-pts">${r.points}</span></div>`).join('')}</section>
+        <section class="ss-panel"><h3>Constructors ${at ? `<span>after R${wkIdx(at)}</span>` : tab('constructors')}</h3>${cs.slice(0, at ? cs.length : 5).map(r => `<div class="ss-row"><span class="ss-pos">${r.pos}</span>${logo(r.team)} ${tlink(r.team)}${delta(r, movedC[r.team])}<span class="ss-pts">${r.points}</span></div>`).join('')}</section>
       </div>`;
     } else {
       const grid = {};
       ds.forEach(d => (grid[d.team] ||= []).push(d.driver));
       panels = `<h3 class="ss-h">The grid</h3><div class="ss-teams">${Object.entries(grid).map(([t, d]) =>
-        `<a class="ss-team" href="team?id=${t}" style="--c:${team(t).color}"><header>${logo(t)} ${team(t).short}</header>${d.map(x => `<div>${flag(x)} ${name(x)}</div>`).join('')}</a>`).join('')}</div>`;
+        `<div class="ss-team" style="--c:${team(t).color}"><header>${logo(t)} ${tlink(t)}</header>${d.map(x => `<div>${flag(x)} ${link(x)}</div>`).join('')}</div>`).join('')}</div>`;
     }
 
-    el.innerHTML = head + `<div class="ss-strip">${strip}</div>` + panels;
+    el.innerHTML = (s.note ? `<p style="margin:0 0 14px;font-size:14px;color:var(--text-secondary)">${s.note}</p>` : '') + head + `<div class="ss-strip">${strip}</div>` + panels;
   }
 
   // Butonları seriye göre oluşturur

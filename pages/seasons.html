@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Seasons — F1CC Wiki</title>
   <script src="/js/head.js"></script>
+  <link rel="stylesheet" href="/css/profile.css">
 </head>
 <body>
 
@@ -16,131 +17,42 @@
 </div>
 
 <div class="hero-strip">
-  <div class="hero-eyebrow">F1CC Database</div>
-  <h1 class="hero-title">All Seasons</h1>
-  <p class="hero-sub">The complete history of every F1 Community Career season — click any season for full standings and race results.</p>
+  <div class="hero-eyebrow">Community Career</div>
+  <h1 class="hero-title">Seasons</h1>
+  <p class="hero-sub">Who won each season, and which team won each Grand Prix on the way.</p>
 </div>
 
 <main class="page-container" id="main-content">
-  <div class="section-header mb-2" style="margin-bottom: 10px;">
-    <h2 class="section-title" id="season-count">Seasons</h2>
-  </div>
-
-  <h2 class="series-heading heading-f1">🔴 Formula 1</h2>
-  <div style="display:flex;flex-direction:column;gap:10px; margin-bottom: 32px;" id="f1-seasons-list">
-    <div style="color:var(--text-muted)">Loading…</div>
-  </div>
-
-  <h2 class="series-heading heading-f2">🔵 Formula 2</h2>
-  <div style="display:flex;flex-direction:column;gap:10px" id="f2-seasons-list">
-    <div style="color:var(--text-muted)">Loading…</div>
-  </div>
+  <div id="content"><div style="color:var(--text-muted)">Loading…</div></div>
+  <p class="credit">2024 and 2025 car photos &copy;&#xFE0E; Formula One and the teams. This project is unofficial and is not associated with Formula 1.</p>
 </main>
 
 <footer id="site-footer"></footer>
 
 <script src="../js/core.js"></script>
+<script src="/js/profile.js"></script>
 <script>
-  async function init() {
-    DB = await fetch('../data/db.json').then(r=>r.json());
-
-    const allSeasons = Object.entries(DB.seasons);
-    document.getElementById('season-count').textContent = `${allSeasons.length} Season${allSeasons.length !== 1 ? 's' : ''}`;
-
-    // F1 ve F2 olarak ayırıp en yeniden eskiye sıralıyoruz
-    const f1Seasons = allSeasons
-            .filter(([key, s]) => (s.series || 'f1') === 'f1')
-            .sort((a, b) => parseInt(b[0]) - parseInt(a[0]));
-
-    const f2Seasons = allSeasons
-            .filter(([key, s]) => s.series === 'f2')
-            .sort((a, b) => parseInt(b[0].split('_')[0]) - parseInt(a[0].split('_')[0]));
-
-    // Ortak render fonksiyonu
-    const renderList = (seasonsArray, badgeColor) => {
-      if (seasonsArray.length === 0) return '<div style="color:var(--text-muted)">No seasons found.</div>';
-
-      return seasonsArray.map(([yearKey, s]) => {
-        const p1Row = (s.driver_standings || [])[0];
-        const p2Row = (s.driver_standings || [])[1];
-        const wccRow = (s.constructor_standings || [])[0];
-
-        const champId = s.champion_driver || (s.status === 'complete' ? p1Row?.driver : null);
-        const champ = champId ? DB.drivers[champId] : null;
-        const champDriverTeamId = p1Row?.team || champ?.seasons?.[yearKey]?.team;
-        const champNum = champ?.seasons?.[yearKey]?.number || champ?.number;
-
-        const viceId = s.status === 'complete' ? p2Row?.driver : null;
-        const vice = viceId ? DB.drivers[viceId] : null;
-        const viceTeamId = p2Row?.team || vice?.seasons?.[yearKey]?.team;
-        const viceNum = vice?.seasons?.[yearKey]?.number || vice?.number;
-
-        const wccTeamId = s.champion_constructor || (s.status === 'complete' ? wccRow?.team : null);
-        const champTeam = wccTeamId ? DB.teams[wccTeamId] : null;
-
-        const displayYear = yearKey.split('_')[0]; // "2026_f2" -> "2026"
-
-        const statusBadge = s.status === 'live'
-                ? '<span class="race-status-badge status-live">LIVE</span>'
-                : s.status === 'complete'
-                        ? '<span class="race-status-badge status-complete">Complete</span>'
-                        : '<span class="race-status-badge status-upcoming">Upcoming</span>';
-
-        const champHtml = champ
-          ? `<img src="../assets/WDC.svg" class="trophy-icon" alt="WDC" title="Champion" style="height:17px;width:auto;vertical-align:-3px;margin-right:4px;">
-             <span>${champ.flag_emoji || ''}</span>
-             ${champNum ? `<span class="season-driver-num">#${champNum}</span>` : ''}
-             <span>${champ.name}</span>
-             ${champDriverTeamId ? teamPill(champDriverTeamId, DB.teams) : ''}
-             ${p1Row?.points != null ? `<span class="season-pts-badge">${p1Row.points} pts</span>` : ''}`
-          : (s.status === 'upcoming' ? '— Upcoming Season (Confirmed Lineups)' : '— Season in progress');
-
-        const viceHtml = vice
-          ? `<span class="season-meta-item">
-               <span class="season-meta-label">🥈 Vice-Champion:</span>
-               <span>${vice.flag_emoji || ''}</span>
-               ${viceNum ? `<span class="season-driver-num sm">#${viceNum}</span>` : ''}
-               <strong style="color:var(--text-primary);font-weight:600">${vice.name}</strong>
-               ${viceTeamId ? teamPill(viceTeamId, DB.teams) : ''}
-               ${p2Row?.points != null ? `<span style="color:var(--text-muted)">(${p2Row.points} pts)</span>` : ''}
-             </span>`
-          : '';
-
-        const wccHtml = champTeam
-          ? `<span class="season-meta-item">
-               <span class="season-meta-label"><img src="../assets/WCC.svg" class="trophy-icon" alt="WCC" title="Constructors Champion" style="height:17px;width:auto;vertical-align:-3px;margin-right:4px;"> Winning Constructor:</span>
-               ${teamPill(wccTeamId, DB.teams)}
-               <strong style="color:var(--text-primary);font-weight:600">${champTeam.name}</strong>
-               ${wccRow?.points != null ? `<span style="color:var(--text-muted)">(${wccRow.points} pts)</span>` : ''}
-             </span>`
-          : '';
-
-        return `<a class="season-card" href="season?year=${yearKey}">
-        <div class="season-year-badge" style="color: ${badgeColor}">${displayYear}</div>
-        <div class="season-card-info">
-          <div class="season-card-champ">${champHtml}</div>
-          <div class="season-card-meta">
-            ${viceHtml}
-            ${viceHtml && wccHtml ? '<span class="season-meta-sep">·</span>' : ''}
-            ${wccHtml}
-            ${(viceHtml || wccHtml) ? '<span class="season-meta-sep">·</span>' : ''}
-            <span>${s.rounds} rounds</span>
-          </div>
-        </div>
-        <div class="season-card-status">${statusBadge}</div>
-      </a>`;
-      }).join('');
-    };
-
-    document.getElementById('f1-seasons-list').innerHTML = renderList(f1Seasons, 'var(--blue-accent)');
-    document.getElementById('f2-seasons-list').innerHTML = renderList(f2Seasons, 'var(--f2-accent)');
-  }
-
-  init().then(() => {
-    if (window.twemoji) twemoji.parse(document.body, {folder:'svg', ext:'.svg'});
-  });
+async function init() {
+  const { db, S } = await loadAll(), box = document.getElementById('content');
+  const mark = t => `<img class="wl" src="${getTeamSvg(t)}" alt="">`, short = t => esc(db.teams[t].short);
+  const year = (x, note) => `<div class="y"><a class="go" href="/season?year=${x.key}">${x.year}</a><small>${note}</small></div>`;
+  const next = x => { const c = x.s.calendar?.[0], n = seasonWeekends(x.s, []).length;
+    return `<article class="sn up">${year(x, n ? `${n} rounds` : 'Calendar to come')}<div class="grid10"><small>${c ? `Starts with the ${esc(c.name)}` : 'The grid is set'}</small><div>${x.s.constructor_standings.map(r => `<a href="/team?id=${r.team}" title="${esc(db.teams[r.team].name)}">${mark(r.team)}</a>`).join('')}</div></div></article>`; };
+  const card = x => {
+    if (x.upcoming) return next(x);
+    const [a, b] = x.s.driver_standings, [c, d] = x.s.constructor_standings, champ = db.drivers[a.driver], over = db.drivers[b.driver], live = x.s.status === 'live';
+    const gps = x.ev.some(e => !e.sprint) ? x.ev.filter(e => !e.sprint) : x.ev, won = gps.map(e => ({ e, w: e.res.find(r => r.pos === 1) })).filter(o => o.w);
+    const car = x.f2 && x.year !== '2026' ? '' : carSrc(a.team, x.year);
+    return `<article class="sn" style="--c:${db.teams[a.team].color}">${year(x, `${gps.length} rounds, ${new Set(won.map(o => o.w.driver)).size} winners`)}
+      <div class="ch"><img class="cup" src="/assets/WDC.svg" alt="${live ? 'Drivers leader' : 'Drivers champion'}"><div><b>${champ.flag_emoji || ''} <a href="${drvHref(champ)}">${esc(champ.name)}</a></b><small>${a.points} points, ${a.points - b.points} ahead of ${esc(over.name)}</small></div></div>
+      <div class="ch"><img class="cup" src="/assets/WCC.svg" alt="${live ? 'Constructors leader' : 'Constructors champion'}"><div><b>${mark(c.team)}<a href="/team?id=${c.team}">${short(c.team)}</a></b><small>${c.points} points, ${c.points - d.points} ahead of ${short(d.team)}</small></div></div>
+      ${car ? `<img class="car" src="${car}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+      <div class="rib">${won.map(({ e, w }) => `<a href="${raceHref(e)}" style="--c:${db.teams[w.team].color}" title="${esc(e.name)}: ${esc(db.drivers[w.driver].name)}, ${short(w.team)}">${mark(w.team)}</a>`).join('')}</div>${x.s.note ? `<small class="nt">${esc(x.s.note)}</small>` : ''}</article>`;
+  };
+  box.innerHTML = [['Formula 1', false], ['Formula 2', true]].map(([t, f2]) => { const l = S.filter(x => x.f2 === f2).reverse(); return `<section class="sec"><h2>${t}<small>${l.length} seasons</small></h2><div class="sns">${l.map(card).join('')}</div></section>`; }).join('');
+  window.twemoji?.parse(box);
+}
+init().catch(err => { console.error(err); document.getElementById('content').textContent = 'Failed to load the seasons.'; });
 </script>
 </body>
 </html>
-
-

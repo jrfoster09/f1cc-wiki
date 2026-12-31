@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="The F1CC Fantasy league: player and team standings, and everyone's picks.">
+  <title>Fantasy League — F1CC Wiki</title>
+  <script src="/js/head.js"></script>
+  <link rel="stylesheet" href="/css/profile.css">
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+<div class="sticky-header">
+  <div id="site-header" data-active="fantasy"></div>
+  <script src="/js/layout.js"></script>
+</div>
+
+<div class="hero-strip">
+  <div class="fx-logo"><img src="/assets/fantasy.svg" alt="" width="104" height="104">F1CC <span>Fantasy</span></div>
+  <h1 class="hero-title">League</h1>
+  <p class="hero-sub" id="sub">Everyone's saved picks.</p>
+</div>
+
+<main class="page-container" id="main-content">
+
+  <div class="fx-subnav series-toggle" role="group" aria-label="Fantasy pages">
+    <a class="series-toggle-btn" href="fantasy-home">Overview</a>
+    <a class="series-toggle-btn" href="fantasy">Team Builder</a>
+    <a class="series-toggle-btn active-f1" href="fantasy-teams" aria-current="page">League</a>
+    <a class="series-toggle-btn" href="fantasy-stats">Stats</a>
+  </div>
+
+  <div id="teams"><div class="elo-empty">Loading teams…</div></div>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="/js/core.js"></script>
+<script src="/js/profile.js"></script>
+<script>
+// Discord name → the driver they race as, or the team they are principal of. Their fantasy points count for that team.
+const MEMBERS = { ernygen: 'ea_18', george_mcl: 'gk_07', jacktef2009: 'jt_94', mtndeweyjr: 'lw_81', codecoffe: 'mercedes', '.eggy_.': 'aston_martin', gangsta_playz_2: 'vcarb' };
+
+// Scores of the season so far. `lineups`: one row per player and locked weekend. Weekend n is column n of the stats.
+// A player's weekend = their 7 picks, the boosted driver twice. A team's weekend = the average of its players who had a
+// team that weekend, so joining late or sitting out never pulls a team down. Totals add up the weekends.
+function scoreLeague(P, lineups, teamOf) {
+  const S = P.stats[P.season], cols = S?.rounds || [], pts = {}, price = {};
+  [...(S?.drivers || []), ...(S?.constructors || [])].forEach(x => { pts[x.id] = x.rounds; });
+  [...P.drivers, ...P.constructors].forEach(x => { price[x.id] = x.price; });
+  const players = {}, teams = {};
+  lineups.forEach(l => {
+    const col = cols[l.round - 1], ids = [...new Set([...l.drivers, ...l.constructors])].filter(id => id in price);
+    if (!col || !ids.length || ids.reduce((s, id) => s + price[id], 0) > P.budget + 1e-9) return;
+    const got = id => pts[id]?.[col.id] || 0;
+    (players[l.display_name] ||= {})[l.round] = ids.reduce((s, id) => s + got(id), 0) + (ids.includes(l.boost) ? got(l.boost) : 0);
+  });
+  Object.entries(players).forEach(([name, weeks]) => {
+    const t = teamOf(name); if (!t) return;
+    Object.entries(weeks).forEach(([n, v]) => { ((teams[t] ||= {})[n] ||= []).push(v); });
+  });
+  const add = weeks => Object.values(weeks).reduce((s, v) => s + v, 0);
+  Object.values(teams).forEach(w => Object.keys(w).forEach(n => { w[n] = w[n].reduce((s, v) => s + v, 0) / w[n].length; }));
+  const last = Math.max(0, ...Object.values(players).flatMap(w => Object.keys(w).map(Number)));
+  const rows = o => Object.fromEntries(Object.entries(o).map(([k, w]) => [k, { week: w[last] ?? null, total: add(w) }]));
+  return { last, title: cols[last - 1]?.title, players: rows(players), teams: rows(teams) };
+}
+
+(async () => {
+  const box = document.getElementById('teams');
+  const fail = t => { box.innerHTML = `<div class="elo-empty">${t}</div>`; };
+  const get = (u, o) => fetch(u, { cache: 'no-cache', ...o }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const [db, P] = await Promise.all([get('/data/db.json'), get('/data/fantasy_prices.json')]);
+  if (!db || !P) return fail('Could not load fantasy data.');
+  // publishable key, same as fantasy.html: safe in the browser, the table is read-all / write-own
+  const rest = path => get(`https://wqruqkvtzumlrpsevgrz.supabase.co/rest/v1/${path}&season=eq.${P.season}`,
+    { headers: { apikey: 'sb_publishable_4_3qcPHzSR0yfKae8_eeqw_QzLkMdJs' } });
+  const [saved, lineups] = await Promise.all([rest('fantasy_teams?select=display_name,drivers,constructors,boost'),
+    rest('fantasy_lineups?select=round,display_name,drivers,constructors,boost')]);   // empty until the first lock
+  if (!saved) return fail('Could not load the teams. Try again in a moment.');
+
+  const money = v => `$${v.toFixed(1)}M`;
+  const find = (kind, ids) => [...new Set(ids)].map(id => P[kind].find(x => x.id === id)).filter(Boolean);
+  const sum = (list, key) => list.reduce((s, x) => s + x[key], 0);
+
+  const teamOf = name => {   // F1 seat first, then F2; a principal is listed under the team itself
+    const who = MEMBERS[name], s = db.drivers[who]?.seasons;
+    return s ? (s[P.season] || s[P.season + '_f2'])?.team : db.teams[who] ? who : null;
+  };
+
+  // shortcut: the cap is only checked here and in the builder; add a server check before prizes or a real leaderboard
+  const teams = saved.map(t => {
+    const d = find('drivers', t.drivers), c = find('constructors', t.constructors), all = [...d, ...c];
+    const cost = sum(all, 'price'), over = cost > P.budget + 1e-9, boost = d.find(x => x.id === t.boost);
+    const issue = over ? 'Over the cost cap' : d.length < 5 || c.length < 2 ? 'Not finished' : '';
+    const who = MEMBERS[t.display_name], drv = db.drivers[who];
+    const team = teamOf(t.display_name);
+    return { handle: t.display_name || 'Player', name: drv?.name || db.teams[who]?.team_principal, team, d, c, cost, boost, over, issue, proj: sum(all, 'score_per_race') + (boost?.score_per_race || 0) };
+  }).filter(t => t.d.length + t.c.length).sort((a, b) => a.over - b.over || b.proj - a.proj);
+  if (!teams.length) return fail('No teams saved yet. <a href="/fantasy">Build the first one</a>.');
+
+  const L = scoreLeague(P, lineups || [], teamOf), live = L.last > 0;
+  document.getElementById('sub').textContent = 'Everyone plays for themselves and for their own team. A team scores the average of its players.'
+    + (live ? '' : ` Until ${P.season} starts these are projected points per race.`);
+
+  const color = id => db.teams[id]?.color || '#888888';
+  const logo = id => { const l = getTeamLogo(id, '/'); return l ? `<img src="${l}" alt="" onerror="this.remove()">` : ''; };
+  // Standings: weekend and total once results are in, one projected column before that
+  const by = {}, free = teams.filter(t => !t.team);
+  teams.filter(t => t.team && !t.over).forEach(t => (by[t.team] ||= []).push(t));
+  const mean = l => l.reduce((s, t) => s + t.proj, 0) / l.length;
+  const num = v => v == null ? '–' : (Math.round(v * 10) / 10).toLocaleString('en-GB');
+  const table = (title, rows) => `<section class="fb"><h2>${title}</h2><table><thead><tr><th>#</th><th>${title.slice(0, -1)}</th>${
+      live ? `<th>${esc(L.title.split(' · ')[0])}</th><th>Total</th>` : '<th>Projected</th>'}</tr></thead><tbody>${
+    rows.sort((a, b) => b.total - a.total || (b.week ?? 0) - (a.week ?? 0)).map((r, i) => `<tr style="--tc:${color(r.team)}"><td>${i + 1}</td><td>${r.html}</td>${live ? `<td>${num(r.week)}</td>` : ''}<td><b>${num(r.total)}</b></td></tr>`).join('')}</tbody></table></section>`;
+  const none = { week: null, total: 0 };
+  const battle = `<div class="fb-2">${
+    table('Players', teams.filter(t => live || !t.over).map(t => ({ team: t.team, html: `${t.team ? logo(t.team) : ''}${esc(t.name || t.handle)}`, ...(live ? L.players[t.handle] || none : { total: t.proj }) })))}${
+    table('Teams', Object.entries(by).map(([id, who]) => ({ team: id, html: `<a href="/team?id=${id}">${logo(id)}${esc(db.teams[id].short)}</a><small>${who.map(t => esc(t.name)).join(', ')}</small>`,
+      ...(live ? L.teams[id] || none : { total: mean(who) }) })))}</div>
+    ${free.length ? `<p class="fb-n">Not linked to a team yet: ${free.map(t => esc(t.handle)).join(', ')}.</p>` : ''}`;
+  box.innerHTML = battle + '<h2 class="ft-h">Everyone\'s picks</h2>' + teams.map(t => `<section class="ft">
+    <header><h2>${t.team ? logo(t.team) : ''}${esc(t.name || t.handle)}${t.name ? ` <small>${esc(t.handle)}</small>` : ''}</h2>
+      <p><b>${t.proj.toFixed(1)}</b> projected</p><p><b>${money(t.cost)}</b> spent</p>${t.issue ? `<p class="ft-no">${t.issue}</p>` : ''}</header>
+    <div class="ft-p">${t.d.map(x => `<a style="--tc:${color(x.team)}" href="/${getDriverSlug(x.id, db.drivers)}">
+        <span>${db.drivers[x.id]?.flag_emoji || ''} ${esc(x.name)}</span><small>${money(x.price)}${x === t.boost ? '<i title="Double points">2X</i>' : ''}</small></a>`).join('')}
+      ${t.c.map(x => `<a class="ft-c" style="--tc:${color(x.id)}" href="/team?id=${x.id}">
+        <span>${logo(x.id)}${esc(db.teams[x.id]?.short || x.name)}</span><small>${money(x.price)}</small></a>`).join('')}</div>
+  </section>`).join('');
+  if (window.twemoji) twemoji.parse(box, { folder: 'svg', ext: '.svg' });
+})();
+</script>
+</body>
+</html>

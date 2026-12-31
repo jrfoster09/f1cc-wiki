@@ -43,7 +43,7 @@
         driver_id: dId,
         driver_name: d.name || dId,
         nat: d.country || '',
-        flag: d.flag_emoji || '🏁'
+        flag: d.flag_emoji || ''
       };
     };
 

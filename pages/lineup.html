@@ -3,389 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#121418">
   <title>2027 Driver Line-Up — F1CC Wiki</title>
   <script src="/js/head.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=Barlow+Semi+Condensed:ital,wght@0,700;0,800;0,900;1,700;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    /* ── BROADCAST DRIVER LINE-UP POSTER STYLES ── */
-    :root {
-      --stage-bg: #0d0f13;
-      --stripe-dark: #12151b;
-      --poster-border: #e10600;
-    }
+    .lu-sw { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; } .lu-sw + .lu-sw { margin-top: 8px; }
+    .lu-sw button { padding: 9px 18px; border: 1px solid var(--navy-border); background: var(--navy-mid); color: var(--text-secondary); font: 800 13px var(--font-display); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; border-radius: 10px 0; corner-shape: bevel; }
+    .lu-sw button[aria-pressed=true] { background: var(--blue-accent); border-color: var(--blue-accent); color: #fff; }
+    #lineup { margin: 26px 0 48px; } #lineup a { color: inherit; text-decoration: none; }
+    #lineup a:hover .nm, #lineup a.nm:hover { color: var(--blue-bright); }
+    #lineup img.emoji { height: 1em; width: auto; vertical-align: -.1em; }
+    .tag { display: inline-block; padding: 2px 8px; font: 800 11px var(--font-display); letter-spacing: .08em; text-transform: uppercase; border-radius: 5px 0; corner-shape: bevel; background: rgba(255,255,255,.1); color: var(--text-primary); white-space: nowrap; }
+    .tag.rookie { background: var(--gold); color: #1c1e22; } .tag.moved { background: var(--blue-accent); color: #fff; } .tag.back { background: #2f9e6b; color: #fff; }
 
-    body.f2-theme {
-      --poster-border: #0072ce;
-    }
-
-    .lineup-hero-compact {
-      text-align: center;
-      padding: 1.5rem 1rem 0.5rem;
-    }
-
-    .series-switcher {
-      display: inline-flex;
-      background: var(--navy-mid, #1a1e28);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 999px;
-      padding: 3px;
-      gap: 4px;
-      margin-bottom: 1.2rem;
-    }
-    .series-switch-btn {
-      padding: 7px 18px;
-      border-radius: 999px;
-      border: none;
-      background: transparent;
-      color: var(--text-secondary, #9aa0a6);
-      font-size: 13px;
-      font-weight: 700;
-      font-family: 'Chakra Petch', var(--font-display), sans-serif;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .series-switch-btn:hover {
-      color: #fff;
-    }
-    .series-switch-btn.active {
-      background: var(--red, #e10600);
-      color: #fff;
-      box-shadow: 0 2px 10px rgba(225, 6, 0, 0.4);
-    }
-    .f2-theme .series-switch-btn.active {
-      background: #0072ce;
-      box-shadow: 0 2px 10px rgba(0, 114, 206, 0.4);
-    }
-
-    /* ── POSTER CONTAINER ── */
-    .broadcast-poster {
-      max-width: 1440px;
-      margin: 0 auto 3rem;
-      position: relative;
-      background-color: var(--stage-bg);
-      background-image: 
-        repeating-linear-gradient(
-          -34deg,
-          rgba(255, 255, 255, 0.02) 0px,
-          rgba(255, 255, 255, 0.02) 28px,
-          rgba(0, 0, 0, 0.4) 28px,
-          rgba(0, 0, 0, 0.4) 58px
-        );
-      border-top: 6px solid var(--poster-border);
-      border-bottom: 6px solid var(--poster-border);
-      box-shadow: 0 20px 50px rgba(0,0,0,0.85);
-      overflow: hidden;
-      padding: 3.5rem 2rem;
-    }
-
-    /* Corner Badges */
-    .corner-badge {
-      position: absolute;
-      background: #FFFFFF;
-      color: #000000;
-      font-family: 'Chakra Petch', sans-serif;
-      font-weight: 900;
-      font-size: 12px;
-      line-height: 1.15;
-      letter-spacing: 0.5px;
-      z-index: 10;
-      user-select: none;
-    }
-    .corner-badge-tl {
-      top: 0;
-      left: 0;
-      padding: 8px 45px 8px 18px;
-      clip-path: polygon(0 0, 100% 0, 80% 100%, 0 100%);
-      text-align: left;
-    }
-    .corner-badge-br {
-      bottom: 0;
-      right: 0;
-      padding: 8px 18px 8px 45px;
-      clip-path: polygon(20% 0, 100% 0, 100% 100%, 0 100%);
-      text-align: right;
-    }
-
-    /* ── BROADCAST GRID (Dual column + Centerpiece) ── */
-    .broadcast-grid {
-      display: grid;
-      grid-template-columns: 1fr 260px 1fr;
-      column-gap: 24px;
-      row-gap: 30px;
-      align-items: center;
-      position: relative;
-      z-index: 2;
-    }
-
-    @media (max-width: 1200px) {
-      .broadcast-grid {
-        grid-template-columns: 1fr 200px 1fr;
-        column-gap: 16px;
-        row-gap: 24px;
-      }
-    }
-
-    @media (max-width: 980px) {
-      .broadcast-grid {
-        grid-template-columns: 1fr;
-        row-gap: 20px;
-      }
-      .broadcast-centerpiece-wrapper {
-        grid-row: auto !important;
-        order: -1;
-        margin: 1rem 0 2rem;
-      }
-    }
-
-    .team-col {
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
-    }
-
-    /* ── CENTERPIECE ── */
-    .broadcast-centerpiece-wrapper {
-      grid-column: 2;
-      grid-row: 1 / span 5;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-    }
-
-    .broadcast-centerpiece {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      user-select: none;
-      filter: drop-shadow(0 4px 20px rgba(0,0,0,0.8));
-    }
-
-    .centerpiece-logo {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 2px;
-    }
-    .centerpiece-logo-text {
-      font-family: 'Chakra Petch', sans-serif;
-      font-style: italic;
-      font-weight: 900;
-      font-size: 3rem;
-      letter-spacing: 4px;
-      color: #FFFFFF;
-      text-shadow: 0 0 15px rgba(255,255,255,0.4);
-      line-height: 1;
-    }
-
-    .centerpiece-title {
-      font-family: 'Chakra Petch', sans-serif;
-      font-weight: 900;
-      font-size: 2.8rem;
-      line-height: 0.95;
-      letter-spacing: 2px;
-      color: #FFFFFF;
-      text-transform: uppercase;
-    }
-    .centerpiece-sub {
-      font-family: 'Chakra Petch', sans-serif;
-      font-weight: 900;
-      font-size: 2.8rem;
-      line-height: 0.95;
-      letter-spacing: 2px;
-      color: #FFFFFF;
-      text-transform: uppercase;
-      margin-top: 4px;
-    }
-
-    /* ── BROADCAST TEAM CARD ── */
-    .broadcast-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      position: relative;
-      transition: transform 0.2s ease, filter 0.2s ease;
-    }
-    .broadcast-card:hover {
-      transform: translateY(-2px);
-      filter: drop-shadow(0 8px 24px rgba(0,0,0,0.7));
-    }
-
-    /* Top: [Left Num]  [Team Logo]  [Right Num] */
-    .card-top-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      gap: 16px;
-      margin-bottom: 4px;
-      padding: 0 10px;
-    }
-
-    .num-slot {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      position: relative;
-    }
-    .num-slot.left-slot {
-      justify-content: flex-end;
-    }
-    .num-slot.right-slot {
-      justify-content: flex-start;
-    }
-
-    .driver-big-num {
-      font-family: 'Chakra Petch', 'Barlow Semi Condensed', sans-serif;
-      font-weight: 900;
-      font-size: 58px;
-      line-height: 0.9;
-      letter-spacing: -2px;
-      transition: transform 0.15s ease, filter 0.15s ease;
-      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.8));
-    }
-    .num-slot:hover .driver-big-num {
-      transform: scale(1.08);
-      filter: drop-shadow(0 5px 12px rgba(255,255,255,0.3));
-    }
-
-    /* Rookie Glow & Indicator */
-    .num-slot.is-rookie .driver-big-num {
-      filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.75));
-    }
-    .rookie-crown {
-      position: absolute;
-      top: -12px;
-      font-family: 'Chakra Petch', sans-serif;
-      font-weight: 900;
-      font-size: 9px;
-      letter-spacing: 1px;
-      background: #FFD700;
-      color: #000;
-      padding: 1px 5px;
-      border-radius: 2px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.6);
-      pointer-events: none;
-    }
-    .left-slot .rookie-crown {
-      right: 4px;
-    }
-    .right-slot .rookie-crown {
-      left: 4px;
-    }
-
-    /* Center Team Logo */
-    .card-team-logo-slot {
-      width: 90px;
-      height: 52px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      flex-shrink: 0;
-      transition: transform 0.15s ease, filter 0.15s ease;
-    }
-    .card-team-logo-slot:hover {
-      transform: scale(1.12);
-      filter: drop-shadow(0 4px 14px rgba(255,255,255,0.3));
-    }
-    .card-team-logo-img {
-      max-height: 48px;
-      max-width: 86px;
-      object-fit: contain;
-      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.7));
-    }
-
-    /* Bottom: Angled Name Bar */
-    .card-name-bar {
-      width: 100%;
-      height: 38px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transform: skewX(-24deg);
-      border-radius: 2px;
-      overflow: hidden;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
-      position: relative;
-    }
-
-    .name-half {
-      flex: 1;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      color: inherit;
-      padding: 0 8px;
-      transition: background 0.15s ease;
-    }
-    .name-half:hover {
-      background: rgba(255, 255, 255, 0.22);
-    }
-
-    .name-half-text {
-      font-family: 'Chakra Petch', var(--font-display), sans-serif;
-      font-weight: 800;
-      font-style: italic;
-      font-size: 14.5px;
-      letter-spacing: 0.5px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transform: skewX(24deg); /* Keep text upright and readable */
-    }
-
-    .name-bar-divider {
-      font-family: 'Chakra Petch', sans-serif;
-      font-weight: 900;
-      font-size: 18px;
-      opacity: 0.85;
-      padding: 0 4px;
-      user-select: none;
-      line-height: 1;
-    }
-
-    /* Rookie Name Highlight */
-    .name-half.is-rookie .name-half-text {
-      text-decoration: underline;
-      text-decoration-color: #FFD700;
-      text-decoration-thickness: 3px;
-    }
-
-    /* Responsive adjustments */
-    @media (max-width: 600px) {
-      .broadcast-poster {
-        padding: 2.8rem 0.8rem;
-      }
-      .driver-big-num {
-        font-size: 42px;
-      }
-      .card-team-logo-slot {
-        width: 70px;
-        height: 42px;
-      }
-      .card-team-logo-img {
-        max-height: 38px;
-        max-width: 65px;
-      }
-      .name-half-text {
-        font-size: 12px;
-      }
-      .centerpiece-logo-text {
-        font-size: 2.2rem;
-      }
-      .centerpiece-title, .centerpiece-sub {
-        font-size: 2rem;
-      }
-    }
+    .a-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .a-card { position: relative; overflow: hidden; border-radius: 20px 0; corner-shape: bevel; border-top: 4px solid var(--c);
+      background: linear-gradient(160deg, color-mix(in srgb, var(--c) 42%, var(--navy-deep)), var(--navy-deep) 78%); }
+    .a-card > .mark { position: absolute; left: 50%; top: 56%; width: 210px; height: 130px; object-fit: contain; transform: translate(-50%, -50%); opacity: .09; pointer-events: none; }
+    .a-head { display: flex; align-items: center; gap: 12px; padding: 14px 22px 0; }
+    .a-head img { width: 40px; height: 28px; object-fit: contain; }
+    .a-head b { font: 900 22px var(--font-display); text-transform: uppercase; color: var(--text-primary); }
+    .a-head span { margin-left: auto; font: 700 12px var(--font-display); color: var(--text-secondary); }
+    .a-two { position: relative; display: grid; grid-template-columns: 1fr 1fr; }
+    .a-d { display: block; padding: 6px 22px 18px; min-width: 0; } .a-d:nth-child(even) { border-left: 1px solid rgba(255,255,255,.1); } .a-d:nth-child(n+3) { border-top: 1px solid rgba(255,255,255,.1); padding-top: 14px; }
+    .a-d:hover { background: rgba(255,255,255,.05); }
+    .a-num { font: italic 900 74px/1 var(--font-display); color: color-mix(in srgb, var(--c) 50%, #fff); }
+    .a-d .f { color: var(--text-secondary); font-size: 14px; } .a-d .nm { font: 900 23px/1.1 var(--font-display); text-transform: uppercase; color: var(--text-primary); overflow-wrap: anywhere; }
+    .a-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 10px; min-height: 22px; font-size: 13px; color: var(--text-secondary); }
+    @media (max-width: 860px) { .a-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 480px) { .a-d { padding: 4px 14px 14px; } .a-head { padding: 12px 14px 0; } .a-num { font-size: 56px; } .a-d .nm { font-size: 18px; } }
   </style>
+
 </head>
 <body>
 
@@ -396,487 +43,78 @@
   <script src="/js/layout.js"></script>
 </div>
 
-<main class="page-container" id="main-content" style="padding-top:1.2rem;">
+<div class="hero-strip">
+  <div class="hero-eyebrow" id="lu-eyebrow">F1CC 2027 season</div>
+  <h1 class="hero-title" id="lu-title">2027 Driver Line-Up</h1>
+  <p class="hero-sub" id="lu-sub">In the order of last season's constructors' standings</p>
+  <div class="lu-sw"><button data-series="f1">Formula 1</button><button data-series="f2">Formula 2</button></div>
+  <div class="lu-sw" id="lu-years"></div>
+</div>
 
-  <!-- Series Switcher -->
-  <div class="lineup-hero-compact">
-    <div class="series-switcher" role="tablist">
-      <button class="series-switch-btn active" id="btn-series-f1" role="tab" aria-selected="true" onclick="switchSeries('f1')">Formula 1 (2027)</button>
-      <button class="series-switch-btn" id="btn-series-f2" role="tab" aria-selected="false" onclick="switchSeries('f2')">Formula 2 (2027)</button>
-    </div>
-  </div>
-
-  <!-- Official Broadcast Poster Frame -->
-  <div class="broadcast-poster" id="broadcast-poster">
-
-    <!-- Top Left Corner Badge -->
-    <div class="corner-badge corner-badge-tl" id="corner-tl">
-      <div>COMMUNITY CAREER 27</div>
-      <div>DRIVER LINE-UP</div>
-    </div>
-
-    <!-- Bottom Right Corner Badge -->
-    <div class="corner-badge corner-badge-br" id="corner-br">
-      <div>COMMUNITY CAREER 27</div>
-      <div>DRIVER LINE-UP</div>
-    </div>
-
-    <!-- 3-Column Grid -->
-    <div class="broadcast-grid" id="broadcast-grid">
-      <div style="color:var(--text-muted);text-align:center;grid-column:1/-1;padding:3rem;">Loading broadcast lineup…</div>
-    </div>
-
-  </div>
-
-</main>
+<main class="page-container" id="main-content"><div id="lineup"><p style="color:var(--text-muted)">Loading…</p></div></main>
 
 <footer id="site-footer"><a href="/market">Driver Market</a></footer>
 
 <script src="../js/core.js"></script>
 <script>
-// ── BROADCAST THEMES & DATA CONFIGURATION ──
-// Exact colors, numbers, and layout from official broadcast visual
-const F1_BROADCAST_TEAMS = {
-  mclaren: {
-    name: 'McLaren',
-    barColor: '#FF8700',
-    numColor: '#FF8700',
-    textColor: '#000000',
-    logo: '../assets/logos/mclaren.png'
-  },
-  red_bull: {
-    name: 'Red Bull',
-    barColor: '#2563EB',
-    numColor: '#3B82F6',
-    textColor: '#000000',
-    logo: '../assets/logos/redbull.png'
-  },
-  williams: {
-    name: 'Williams',
-    barColor: '#38BDF8',
-    numColor: '#38BDF8',
-    textColor: '#000000',
-    logo: '../assets/logos/williams.png'
-  },
-  aston_martin: {
-    name: 'Aston Martin',
-    barColor: '#008F5A',
-    numColor: '#008F5A',
-    textColor: '#000000',
-    logo: '../assets/logos/astonMartin.png'
-  },
-  audi: {
-    name: 'Audi',
-    barColor: '#E5E7EB',
-    numColor: '#E5E7EB',
-    textColor: '#000000',
-    logo: '../assets/logos/audi.png'
-  },
-  mercedes: {
-    name: 'Mercedes',
-    barColor: '#00D2BE',
-    numColor: '#00E5C5',
-    textColor: '#000000',
-    logo: '../assets/logos/mercedes.png'
-  },
-  ferrari: {
-    name: 'Ferrari',
-    barColor: '#E10600',
-    numColor: '#E10600',
-    textColor: '#000000',
-    logo: '../assets/logos/ferrari.png'
-  },
-  vcarb: {
-    name: 'Racing Bulls',
-    barColor: '#4A7BB0',
-    numColor: '#4A7BB0',
-    textColor: '#000000',
-    logo: '../assets/logos/visarb.png'
-  },
-  haas: {
-    name: 'Haas',
-    barColor: '#D1D5DB',
-    numColor: '#D1D5DB',
-    textColor: '#000000',
-    logo: '../assets/logos/haas.png'
-  },
-  alpine: {
-    name: 'Alpine',
-    barColor: '#0090FF',
-    numColor: '#0090FF',
-    textColor: '#000000',
-    logo: '../assets/logos/alpine.png'
-  }
-};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ord = n => n + (['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th');
+const TAG = { moved: 'New team', back: 'Returns', rookie: 'Rookie' };
 
-const F2_BROADCAST_TEAMS = {
-  prema: {
-    name: 'Prema',
-    barColor: '#E31E24',
-    numColor: '#E31E24',
-    textColor: '#FFFFFF',
-    logo: '../assets/logos/prema.png'
-  },
-  mp_motorsport: {
-    name: 'MP Motorsport',
-    barColor: '#F37021',
-    numColor: '#F37021',
-    textColor: '#FFFFFF',
-    logo: '../assets/logos/mp.png'
-  },
-  dams: {
-    name: 'Dams',
-    barColor: '#0098DB',
-    numColor: '#0098DB',
-    textColor: '#FFFFFF',
-    logo: '../assets/logos/dams.png'
-  },
-  var: {
-    name: 'Amersfoort',
-    barColor: '#EE6411',
-    numColor: '#EE6411',
-    textColor: '#FFFFFF',
-    logo: '../assets/logos/var.png'
-  },
-  campos: {
-    name: 'Campos',
-    barColor: '#D1D5DB',
-    numColor: '#111111',
-    textColor: '#111111',
-    logo: '../assets/logos/campos.png'
-  },
-  trident: {
-    name: 'Trident',
-    barColor: '#6B21A8',
-    numColor: '#A855F7',
-    textColor: '#FFFFFF',
-    logo: '../assets/logos/trident.png'
-  },
-  invicta: {
-    name: 'Invicta',
-    barColor: '#EAB308',
-    numColor: '#EAB308',
-    textColor: '#000000',
-    logo: '../assets/logos/invicta.png'
-  },
-  rodin: {
-    name: 'Rodin',
-    barColor: '#0A1931',
-    numColor: '#38BDF8',
-    textColor: '#FFFFFF',
-    logo: '../assets/logos/rodin.png'
-  },
-  hitech: {
-    name: 'Hitech',
-    barColor: '#64748B',
-    numColor: '#94A3B8',
-    textColor: '#FFFFFF',
-    logo: '../assets/logos/hitech.png'
-  },
-  aix: {
-    name: 'AIX',
-    barColor: '#5C2C16',
-    numColor: '#D97706',
-    textColor: '#FFFFFF',
-    logo: '../assets/logos/aix.png'
-  }
-};
-
-// ── 2-COLUMN ORDER (Ranked strictly by 2026 Constructors Championship standings) ──
-const F1_LAYOUT = {
-  left:  ['vcarb', 'aston_martin', 'ferrari', 'mclaren', 'mercedes'],
-  right: ['williams', 'red_bull', 'audi', 'haas', 'alpine']
-};
-
-const F2_LAYOUT = {
-  left:  ['rodin', 'trident', 'aix', 'var', 'invicta'],
-  right: ['hitech', 'campos', 'dams', 'mp_motorsport', 'prema']
-};
-
-// ── DRIVERS PAIRINGS (Left, Right) ──
-const F1_PAIRINGS = {
-  vcarb:        ['mm_15', 'mz_13'], // #15 Michiii MaraDöner, #13 Maikel Zwart
-  aston_martin: ['lw_81', 'ac_16'], // #81 Lukus Wright, #16 Afonso Cachinho
-  ferrari:      ['ev_69', 'rs_22'], // #69 Eetu Väisänen, #22 Riley Swansson
-  mclaren:      ['zl_89', 'rm_14'], // #89 Zhao Lei, #14 Ryan Melon (ROOKIE)
-  mercedes:     ['pv_04', 'hp_26'], // #4 Philippe Verhaeren, #26 Hamish Porter (ROOKIE)
-  williams:     ['jt_94', 'ea_18'], // #94 Jack TEF, #18 Eren Aygen
-  red_bull:     ['jr_40', 'cp_02'], // #40 Jason Roy, #2 Corentin Premier (ROOKIE)
-  audi:         ['rk_99', 'rh_24'], // #99 Robin Keisner, #24 Richard Hicks
-  haas:         ['gk_07', 'lk_88'], // #7 G. Konstantaras, #88 Lucas Koopman
-  alpine:       ['jk_67', 'ff_19']  // #67 Julian Kondra, #19 Frederik Frid (ROOKIE)
-};
-
-// Official confirmed 2027 F2 Grid (complete 20-driver lineup)
-const F2_PAIRINGS = {
-  rodin:         ['jt_74', 'kn_47'], // #74 Jayden Tan (ROOKIE), #47 Kaizer Navarro (ROOKIE)
-  trident:       ['at_76', 'dp_88'], // #76 Alex Thompson, #88 Daniel Park
-  aix:           ['sg_20', 'jv_45'], // #20 Soren Geady (ROOKIE), #45 Jacob Vavro
-  var:           ['re_66', 'mk_52'], // #66 Reinier Ekitike (ROOKIE), #52 Morial Krominom (ROOKIE)
-  invicta:       ['md_03', 'lw_57'], // #33 Marek Dubišar, #57 Lily Wiśniewska (ROOKIE)
-  hitech:        ['jh_17', 'kr_86'], // #17 Jordan Hunter (ROOKIE), #86 Kanata Rivington
-  campos:        ['al_20', 'ta_10'], // #20 Alex Lolki (ROOKIE), #10 Takumi Aizawa
-  dams:          ['kc_44', 'ya_29'], // #44 Kodiak Callahan, #29 Yann Asdelion
-  mp_motorsport: ['py_12', 'jk_34'], // #12 Proto Yagami (ROOKIE), #34 Jan Kaskela
-  prema:         ['ap_09', 'vj_55']  // #9 Andrew Price, #55 Vladimir Jaximus III
-};
-
-// Custom display name overrides to match exact visual
-const DISPLAY_NAMES = {
-  gk_07: 'G. Konstantaras',
-  mm_15: 'Michiii MaraDöner'
-};
-
-// Exact rookies with gold highlight
-const ROOKIES_F1 = new Set(['cp_02', 'rm_14', 'hp_26', 'ff_19']);
-const ROOKIES_F2 = new Set([
-  'jt_74', 'kn_47', 'sg_20', 're_66', 'mk_52',
-  'lw_57', 'jh_17', 'al_20', 'py_12'
-]);
-
-let CURRENT_SERIES = 'f1';
-
-async function init() {
-  if (typeof loadDB === 'function') {
-    try {
-      DB = await loadDB();
-    } catch(e) {}
-  }
-  if (!DB) {
-    const paths = ['../data/db.json', 'data/db.json', '/data/db.json'];
-    for (const p of paths) {
-      try {
-        const resp = await fetch(p);
-        if (resp.ok) {
-          DB = await resp.json();
-          break;
-        }
-      } catch(e) {}
-    }
-  }
-
-  const params = new URLSearchParams(window.location.search);
-  const path = window.location.pathname.toLowerCase();
-  if (params.get('series') === 'f2' || path.includes('f2')) {
-    CURRENT_SERIES = 'f2';
-  } else {
-    CURRENT_SERIES = 'f1';
-  }
-
-  switchSeries(CURRENT_SERIES, false);
-}
-
-function switchSeries(series, updateHistory = true) {
-  CURRENT_SERIES = series;
-  const isF2 = series === 'f2';
-
-  document.getElementById('btn-series-f1').classList.toggle('active', !isF2);
-  document.getElementById('btn-series-f2').classList.toggle('active', isF2);
-  document.getElementById('btn-series-f1').setAttribute('aria-selected', !isF2);
-  document.getElementById('btn-series-f2').setAttribute('aria-selected', isF2);
-
-  if (isF2) {
-    document.body.className = 'f2-theme';
-    document.title = '2027 F2 Driver Line-Up — F1CC Wiki';
-    document.getElementById('corner-tl').innerHTML = '<div>JUNIOR SERIES 27</div><div>DRIVER LINE-UP</div>';
-    document.getElementById('corner-br').innerHTML = '<div>JUNIOR SERIES 27</div><div>DRIVER LINE-UP</div>';
-  } else {
-    document.body.className = 'f1-theme';
-    document.title = '2027 Driver Line-Up — F1CC Wiki';
-    document.getElementById('corner-tl').innerHTML = '<div>COMMUNITY CAREER 27</div><div>DRIVER LINE-UP</div>';
-    document.getElementById('corner-br').innerHTML = '<div>COMMUNITY CAREER 27</div><div>DRIVER LINE-UP</div>';
-  }
-
-  renderBroadcastGrid(isF2);
-
-  if (updateHistory) {
-    try {
-      const isCustomDomain = window.location.hostname === 'f1cc.wiki' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      const basePath = isCustomDomain ? '/' : (window.location.pathname.startsWith('/f1cc-wiki') ? '/f1cc-wiki/' : '/');
-      window.history.replaceState({ series }, '', basePath + 'lineup' + window.location.hash);
-    } catch(e) {}
-  }
-
-  if (window.twemoji) {
-    twemoji.parse(document.getElementById('broadcast-poster'), { folder: 'svg', ext: '.svg' });
-  }
-}
-
-// Offline fallback metadata (used when opened directly via file:// without HTTP server)
-const DRIVER_FALLBACK = {
-  ac_16: { name: 'Afonso Cachinho', number: 16 },
-  al_20: { name: 'Alex Lolki', number: 20 },
-  ap_09: { name: 'Andrew Price', number: 9 },
-  at_76: { name: 'Alex Thompson', number: 76 },
-  cp_02: { name: 'Corentin Premier', number: 2 },
-  dp_88: { name: 'Daniel Park', number: 88 },
-  ea_18: { name: 'Eren Aygen', number: 18 },
-  ev_69: { name: 'Eetu Väisänen', number: 69 },
-  ff_19: { name: 'Frederik Frid', number: 19 },
-  gk_07: { name: 'George Konstantaras', number: 7 },
-  hp_26: { name: 'Hamish Porter', number: 26 },
-  jh_17: { name: 'Jordan Hunter', number: 17 },
-  jk_34: { name: 'Jan Kaskela', number: 34 },
-  jk_67: { name: 'Julian Kondra', number: 67 },
-  jr_40: { name: 'Jason Roy', number: 40 },
-  jt_74: { name: 'Jayden Tan', number: 74 },
-  jt_94: { name: 'Jack TEF', number: 94 },
-  jv_45: { name: 'Jacob Vavro', number: 45 },
-  kc_44: { name: 'Kodiak Callahan', number: 44 },
-  kn_47: { name: 'Kaizer Navarro', number: 47 },
-  kr_86: { name: 'Kanata Rivington', number: 86 },
-  lk_88: { name: 'Lucas Koopman', number: 88 },
-  lw_57: { name: 'Lily Wiśniewska', number: 57 },
-  lw_81: { name: 'Lukus Wright', number: 81 },
-  md_03: { name: 'Marek Dubišar', number: 33 },
-  mk_52: { name: 'Morial Krominom', number: 52 },
-  mm_15: { name: 'Michiii Maradöner', number: 15 },
-  mz_13: { name: 'Maikel Zwart', number: 13 },
-  pv_04: { name: 'Philippe Verhaeren', number: 4 },
-  py_12: { name: 'Proto Yagami', number: 12 },
-  re_66: { name: 'Reinier Ekitike', number: 66 },
-  rh_24: { name: 'Richard Hicks', number: 24 },
-  rk_99: { name: 'Robin Keisner', number: 99 },
-  rm_14: { name: 'Ryan Melon', number: 14 },
-  rs_22: { name: 'Riley Swansson', number: 22 },
-  sg_20: { name: 'Soren Geady', number: 20 },
-  ta_10: { name: 'Takumi Aizawa', number: 10 },
-  vj_55: { name: 'Vladimir Jaximus III', number: 55 },
-  ya_29: { name: 'Yann Asdelion', number: 29 },
-  zl_89: { name: 'Zhao Lei', number: 89 },
-};
-
-function getDriverMeta(id, isF2) {
-  if (!id) return { id: '', name: 'TBD', displayName: 'TBD', number: '—', isRookie: false, isEmpty: true };
-  const d = (DB && DB.drivers && DB.drivers[id]) ? DB.drivers[id] : (DRIVER_FALLBACK[id] || {});
-  let num = d.number != null ? d.number : '—';
-  if (isF2 && id === 'md_03') num = 33;
-
-  const displayName = DISPLAY_NAMES[id] || d.name || id;
-  const isRookie = isF2 ? ROOKIES_F2.has(id) : ROOKIES_F1.has(id);
-
-  return {
-    id,
-    name: d.name || id,
-    displayName,
-    number: num,
-    isRookie,
-    isEmpty: false
-  };
-}
-
-function renderTeamCard(teamKey, isF2) {
-  const teamsConfig = isF2 ? F2_BROADCAST_TEAMS : F1_BROADCAST_TEAMS;
-  const pairings = isF2 ? F2_PAIRINGS : F1_PAIRINGS;
-
-  const cfg = teamsConfig[teamKey] || {
-    name: teamKey,
-    barColor: '#333333',
-    numColor: '#FFFFFF',
-    textColor: '#FFFFFF',
-    logo: getTeamLogo(teamKey, '../')
-  };
-
-  const [leftId, rightId] = pairings[teamKey] || [null, null];
-  const leftDriver  = getDriverMeta(leftId, isF2);
-  const rightDriver = getDriverMeta(rightId, isF2);
-
-  const leftSlug  = leftDriver.name.trim().replace(/\s+/g, '_');
-  const rightSlug = rightDriver.name.trim().replace(/\s+/g, '_');
-
-  const leftHref  = leftDriver.isEmpty ? 'javascript:void(0)' : `../${leftSlug}`;
-  const rightHref = rightDriver.isEmpty ? 'javascript:void(0)' : `../${rightSlug}`;
-
-  const leftNumColor  = leftDriver.isEmpty ? 'rgba(255,255,255,0.22)' : cfg.numColor;
-  const rightNumColor = rightDriver.isEmpty ? 'rgba(255,255,255,0.22)' : cfg.numColor;
-
-  const leftRookieClass  = leftDriver.isRookie ? 'is-rookie' : '';
-  const rightRookieClass = rightDriver.isRookie ? 'is-rookie' : '';
-
-  const leftCrown  = leftDriver.isRookie ? '<span class="rookie-crown">ROOKIE</span>' : '';
-  const rightCrown = rightDriver.isRookie ? '<span class="rookie-crown">ROOKIE</span>' : '';
-
-  const leftTextExtra  = leftDriver.isEmpty ? 'opacity:0.45; font-style:normal;' : '';
-  const rightTextExtra = rightDriver.isEmpty ? 'opacity:0.45; font-style:normal;' : '';
-
-  return `
-    <div class="broadcast-card" id="card-${teamKey}">
-      <!-- Numbers & Center Logo Row -->
-      <div class="card-top-row">
-        <a href="${leftHref}" class="num-slot left-slot ${leftRookieClass}" style="${leftDriver.isEmpty ? 'pointer-events:none;' : ''}" title="${leftDriver.name}${leftDriver.isRookie ? ' (Rookie)' : ''}">
-          <span class="driver-big-num" style="color: ${leftNumColor};">${leftDriver.number}</span>
-          ${leftCrown}
-        </a>
-
-        <a href="../${teamKey}" class="card-team-logo-slot" title="${cfg.name}">
-          <img src="${cfg.logo}" alt="${cfg.name}" class="card-team-logo-img" onerror="this.style.display='none'">
-        </a>
-
-        <a href="${rightHref}" class="num-slot right-slot ${rightRookieClass}" style="${rightDriver.isEmpty ? 'pointer-events:none;' : ''}" title="${rightDriver.name}${rightDriver.isRookie ? ' (Rookie)' : ''}">
-          <span class="driver-big-num" style="color: ${rightNumColor};">${rightDriver.number}</span>
-          ${rightCrown}
-        </a>
-      </div>
-
-      <!-- Angled Name Bar -->
-      <div class="card-name-bar" style="background-color: ${cfg.barColor}; color: ${cfg.textColor};">
-        <a href="${leftHref}" class="name-half ${leftRookieClass}" style="${leftDriver.isEmpty ? 'pointer-events:none;' : ''}" title="${leftDriver.name}">
-          <span class="name-half-text" style="${leftTextExtra}">${leftDriver.displayName}</span>
-        </a>
-        <div class="name-bar-divider">/</div>
-        <a href="${rightHref}" class="name-half ${rightRookieClass}" style="${rightDriver.isEmpty ? 'pointer-events:none;' : ''}" title="${rightDriver.name}">
-          <span class="name-half-text" style="${rightTextExtra}">${rightDriver.displayName}</span>
-        </a>
-      </div>
-    </div>
-  `;
-}
-
-function renderBroadcastGrid(isF2) {
-  const grid = document.getElementById('broadcast-grid');
-  const layout = isF2 ? F2_LAYOUT : F1_LAYOUT;
-
-  let leftHtml = '';
-  layout.left.forEach(t => {
-    leftHtml += renderTeamCard(t, isF2);
+function card(team, year, sfx) {
+  const S = DB.seasons, t = DB.teams[team], logo = getTeamLogo(team), now = S[year + sfx], next = now.status === 'upcoming', last = year - 1;
+  const row = (key, id) => S[key]?.driver_standings?.find(x => x.driver === id);
+  const rank = S[(next ? last : year) + sfx]?.constructor_standings?.find(x => x.team === team)?.pos;
+  const inTeam = x => (x.teams?.length ? x.teams : [x.team]).includes(team);
+  // the regular pair first, stand-ins after
+  const drivers = now.driver_standings.filter(inTeam).sort((a, b) => next ? 0 : (b.races || 0) - (a.races || 0)).map(x => {
+    const id = x.driver, p = DB.drivers[id], [first, ...rest] = p.name.trim().split(/\s+/), was = row(last + sfx, id), jr = !sfx && !was && row(last + '_f2', id);
+    const starts = Object.keys(S).filter(k => parseInt(k) < year && k.includes('_f2') === !!sfx).reduce((n, k) => n + (row(k, id)?.races || 0), 0);
+    const moved = x.teams?.length > 1, i = moved ? x.teams.indexOf(team) : 0;
+    // a stand-in race or two still leaves a rookie; the first season has nothing to compare with
+    const kind = !S[last + sfx] || i ? '' : starts < 3 ? 'rookie' : !was ? 'back' : was.team !== team ? 'moved' : '';
+    const res = next ? was || jr : x;
+    const mid = moved ? `<span>${[i && `from ${DB.teams[x.teams[i - 1]].short}`, i < x.teams.length - 1 && `to ${DB.teams[x.teams[i + 1]].short}`].filter(Boolean).join(', ')}</span>` : '';
+    return `<a class="a-d" href="/${encodeURIComponent(getDriverSlug(id, DB.drivers))}"><div class="a-num">${p.seasons?.[year + sfx]?.number ?? p.number ?? ''}</div>
+      <div class="f">${p.flag_emoji || ''} ${esc(first)}</div><div class="nm">${esc(rest.join(' ') || first)}</div>
+      <div class="a-meta">${kind ? `<span class="tag ${kind}">${TAG[kind]}</span>` : ''}${res ? `<span>${ord(res.pos)}${next && jr ? ' in F2' : ''} · ${res.points} pts</span>` : ''}${mid}</div></a>`;
   });
+  return `<section class="a-card" style="--c:${t.color}"><img class="mark" src="${logo}" alt="">
+    <a class="a-head" href="/team?id=${team}"><img src="${logo}" alt=""><b class="nm">${esc(t.name)}</b>${rank ? `<span>${ord(rank)} in ${next ? last : year}</span>` : ''}</a><div class="a-two">${drivers.join('')}</div></section>`;
+}
 
-  let rightHtml = '';
-  layout.right.forEach(t => {
-    rightHtml += renderTeamCard(t, isF2);
+let series = 'f1', year = 0;
+function show() {
+  const sfx = series === 'f2' ? '_f2' : '', root = document.getElementById('lineup'), set = (id, v) => document.getElementById(id).textContent = v;
+  const years = Object.keys(DB.seasons).filter(k => k.includes('_f2') === !!sfx).map(k => parseInt(k)).sort((a, b) => b - a);
+  if (!years.includes(year)) year = years[0];
+  const next = DB.seasons[year + sfx].status === 'upcoming', title = `${year} ${sfx ? 'F2 ' : ''}Driver Line-Up`;
+  document.getElementById('lu-years').innerHTML = years.map(y => `<button data-year="${y}" aria-pressed="${y === year}">${y}</button>`).join('');
+  document.querySelectorAll('[data-series]').forEach(b => b.setAttribute('aria-pressed', b.dataset.series === series));
+  document.body.classList.toggle('f2-theme', !!sfx);
+  document.title = `${title} — F1CC Wiki`;
+  set('lu-eyebrow', `F1CC ${year} season`); set('lu-title', title);
+  set('lu-sub', next ? "In the order of last season's constructors' standings" : "Everyone who raced, in the order of the final constructors' standings");
+  root.innerHTML = `<div class="a-grid">${DB.seasons[year + sfx].constructor_standings.map(x => card(x.team, year, sfx)).join('')}</div>`;
+  window.twemoji?.parse(root, { folder: 'svg', ext: '.svg' });
+  const q = new URLSearchParams();
+  if (year !== years[0]) q.set('year', year);
+  if (sfx) q.set('series', 'f2');
+  history.replaceState(null, '', location.pathname + (q.size ? '?' + q : ''));
+}
+
+loadDB().then(() => {
+  const q = new URLSearchParams(location.search);
+  if (q.get('series') === 'f2') series = 'f2';
+  year = +q.get('year');
+  document.querySelector('.hero-strip').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.series) series = b.dataset.series; else year = +b.dataset.year;
+    show();
+    document.querySelector(`[data-year="${b.dataset.year}"]`)?.focus();
   });
-
-  const centerLogoText = isF2 ? 'F2CC' : 'F1CC';
-
-  const centerpieceHtml = `
-    <div class="broadcast-centerpiece-wrapper">
-      <div class="broadcast-centerpiece">
-        <div class="centerpiece-logo">
-          <span class="centerpiece-logo-text">${centerLogoText}</span>
-        </div>
-        <div class="centerpiece-title">DRIVER</div>
-        <div class="centerpiece-sub">LINE-UP</div>
-      </div>
-    </div>
-  `;
-
-  grid.innerHTML = `
-    <div class="team-col left-col">
-      ${leftHtml}
-    </div>
-    ${centerpieceHtml}
-    <div class="team-col right-col">
-      ${rightHtml}
-    </div>
-  `;
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', init);
-} else {
-  init();
-}
+  show();
+});
 </script>
-
 </body>
 </html>

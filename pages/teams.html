@@ -3,292 +3,65 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Constructors — F1CC Wiki</title>
+  <title>Teams — F1CC Wiki</title>
   <script src="/js/head.js"></script>
+  <link rel="stylesheet" href="/css/profile.css">
 </head>
 <body>
 
 <a href="#main-content" class="skip-link">Skip to content</a>
 
 <div class="sticky-header">
-  <div id="site-header" data-active=""></div>
+  <div id="site-header" data-active="teams"></div>
   <script src="/js/layout.js"></script>
 </div>
 
-<div class="hero-strip" id="teams-hero">
-  <div class="hero-eyebrow" id="hero-eyebrow">Formula 1 Community Career</div>
-  <h1 class="hero-title" id="hero-title">F1CC Constructors</h1>
-  <p class="hero-sub" id="hero-sub">All constructors that have competed in the F1 Community Career. Click a team for full history and driver lineups.</p>
+<div class="hero-strip">
+  <div class="hero-eyebrow">Community Career</div>
+  <h1 class="hero-title">Teams</h1>
+  <p class="hero-sub">Every Formula 1 and Formula 2 team that has raced in the Community Career, with totals over all seasons.</p>
 </div>
 
 <main class="page-container" id="main-content">
-  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
-    <div class="team-series-toggle" role="tablist" aria-label="Championship Series">
-      <button class="series-btn active" id="btn-series-f1" onclick="switchTeamSeries('f1')" role="tab" aria-selected="true">
-        <span>🔴</span> F1CC Constructors
-      </button>
-      <button class="series-btn" id="btn-series-f2" onclick="switchTeamSeries('f2')" role="tab" aria-selected="false">
-        <span>🔵</span> F2CC Constructors
-      </button>
-    </div>
-    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-      <select id="sort-filter" class="filter-select" style="background:var(--navy-light);border:1px solid var(--blue-border);color:var(--text-secondary);padding:6px 10px;min-height:36px;border-radius:var(--radius);font-size:12px;">
-        <option value="points">Points (High-Low)</option>
-        <option value="wins">Wins (High-Low)</option>
-        <option value="podiums">Podiums (High-Low)</option>
-        <option value="titles">Titles (High-Low)</option>
-        <option value="name">Name (A-Z)</option>
-      </select>
-      <div style="font-size:13px;color:var(--text-muted);font-family:var(--font-display);" id="team-count">Loading…</div>
-    </div>
-  </div>
-
-  <div class="team-grid" id="team-grid">
-    <div style="color:var(--text-muted);padding:1rem 0;">Loading constructors…</div>
-  </div>
+  <label class="sortby">Sort by
+    <select id="sort-filter" class="filter-select">
+      <option value="points">Points</option>
+      <option value="wins">Wins</option>
+      <option value="podiums">Podiums</option>
+      <option value="titles">Titles</option>
+      <option value="name">Name</option>
+    </select>
+  </label>
+  <div id="content"><div style="color:var(--text-muted)">Loading…</div></div>
+  <p class="credit">Kick Sauber car photo &copy;&#xFE0E; Formula One and the team. This project is unofficial and is not associated with Formula 1.</p>
 </main>
 
 <footer id="site-footer"></footer>
 
 <script src="../js/core.js"></script>
+<script src="/js/profile.js"></script>
 <script>
-  let F1_TEAMS = [];
-  let F2_TEAMS = [];
-  let TEAM_STATS = {};
-  let TEAM_DRIVERS = {};
-
-  async function init() {
-    try {
-      DB = await fetch('../data/db.json').then(r => r.json());
-
-      // 1. Compute team stats
-      TEAM_STATS = {};
-      Object.entries(DB.teams).forEach(([id]) => {
-        TEAM_STATS[id] = { wins: 0, sprint_wins: 0, podiums: 0, points: 0, titles: 0, seasons: new Set() };
-      });
-
-      Object.entries(DB.seasons).forEach(([year, s]) => {
-        (s.constructor_standings || []).forEach(row => {
-          if (!TEAM_STATS[row.team]) TEAM_STATS[row.team] = { wins: 0, sprint_wins: 0, podiums: 0, points: 0, titles: 0, seasons: new Set() };
-          TEAM_STATS[row.team].points += row.points || 0;
-          TEAM_STATS[row.team].seasons.add(year);
-        });
-        if (s.champion_constructor && TEAM_STATS[s.champion_constructor]) {
-          TEAM_STATS[s.champion_constructor].titles++;
-        }
-
-        (s.driver_standings || []).forEach(row => {
-          const t = row.team;
-          if (t) {
-            if (!TEAM_STATS[t]) TEAM_STATS[t] = { wins: 0, sprint_wins: 0, podiums: 0, points: 0, titles: 0, seasons: new Set() };
-            TEAM_STATS[t].seasons.add(year);
-          }
-        });
-      });
-
-      // 1.1 Compute total wins and podiums from all race files
-      const allSeasonKeys = Object.keys(DB.seasons);
-      const raceFiles = await Promise.all(
-        allSeasonKeys.map(year =>
-          fetch(`../data/races_${year}.json`, { cache: 'no-cache' })
-            .then(r => r.ok ? r.json() : { races: [] })
-            .catch(() => ({ races: [] }))
-        )
-      );
-
-      raceFiles.forEach(raceData => {
-        for (const race of (raceData.races || [])) {
-          if (race.status !== 'complete' || !race.results?.length) continue;
-          const winTeam = race.results[0]?.team;
-          if (winTeam && TEAM_STATS[winTeam]) {
-            if (race.sprint) {
-              TEAM_STATS[winTeam].sprint_wins = (TEAM_STATS[winTeam].sprint_wins || 0) + 1;
-            } else {
-              TEAM_STATS[winTeam].wins++;
-            }
-          }
-          race.results.slice(0, 3).forEach(r => {
-            if (r.team && TEAM_STATS[r.team]) {
-              TEAM_STATS[r.team].podiums++;
-            }
-          });
-        }
-      });
-
-      // 2. Compute current 2026 drivers for F1 & F2
-      const currentYear = DB.meta?.currentSeason || '2026';
-      const curF1 = String(currentYear);
-      const curF2 = `${currentYear}_f2`;
-      TEAM_DRIVERS = {};
-
-      Object.entries(DB.drivers).forEach(([id, d]) => {
-        const tIdF1 = typeof d.seasons?.[curF1] === 'object' ? d.seasons[curF1]?.team : d.seasons?.[curF1];
-        if (tIdF1) {
-          if (!TEAM_DRIVERS[tIdF1]) TEAM_DRIVERS[tIdF1] = [];
-          if (!TEAM_DRIVERS[tIdF1].includes(d.name)) TEAM_DRIVERS[tIdF1].push(d.name);
-        }
-        const tIdF2 = typeof d.seasons?.[curF2] === 'object' ? d.seasons[curF2]?.team : d.seasons?.[curF2];
-        if (tIdF2) {
-          if (!TEAM_DRIVERS[tIdF2]) TEAM_DRIVERS[tIdF2] = [];
-          if (!TEAM_DRIVERS[tIdF2].includes(d.name)) TEAM_DRIVERS[tIdF2].push(d.name);
-        }
-      });
-
-      // 3. Separate into F1 and F2
-      const allTeams = Object.entries(DB.teams);
-      F1_TEAMS = allTeams.filter(([id, t]) => (t.series || 'f1') === 'f1');
-      F2_TEAMS = allTeams.filter(([id, t]) => t.series === 'f2');
-
-      const sortByPoints = (a, b) => {
-        const ptsA = TEAM_STATS[a[0]]?.points || 0;
-        const ptsB = TEAM_STATS[b[0]]?.points || 0;
-        return ptsB - ptsA;
-      };
-
-      F1_TEAMS.sort(sortByPoints);
-      F2_TEAMS.sort(sortByPoints);
-
-      document.getElementById('sort-filter')?.addEventListener('change', () => {
-        const isF2 = document.body.classList.contains('f2-theme');
-        const grid = document.getElementById('team-grid');
-        grid.innerHTML = renderGrid(getSortedTeams(isF2 ? F2_TEAMS : F1_TEAMS), isF2);
-        if (window.twemoji) {
-          twemoji.parse(grid, { folder: 'svg', ext: '.svg' });
-        }
-      });
-
-      // 4. Initial series based on URL param
-      const urlParams = new URLSearchParams(window.location.search);
-      const isPathF2 = window.location.pathname.toLowerCase().includes('f2');
-      const initialSeries = (urlParams.get('series') === 'f2' || isPathF2) ? 'f2' : 'f1';
-      switchTeamSeries(initialSeries, true);
-
-    } catch (err) {
-      console.error('Error initializing teams:', err);
-      document.getElementById('team-grid').innerHTML = '<div style="color:var(--text-muted);padding:1rem;">Failed to load teams data.</div>';
-    }
-  }
-
-  function getSortedTeams(teamsArray) {
-    const sortType = document.getElementById('sort-filter')?.value || 'points';
-    return [...teamsArray].sort((a, b) => {
-      const sA = TEAM_STATS[a[0]] || {};
-      const sB = TEAM_STATS[b[0]] || {};
-      if (sortType === 'wins') {
-        return (sB.wins || 0) - (sA.wins || 0) || (sB.points || 0) - (sA.points || 0);
-      } else if (sortType === 'podiums') {
-        return (sB.podiums || 0) - (sA.podiums || 0) || (sB.points || 0) - (sA.points || 0);
-      } else if (sortType === 'titles') {
-        return (sB.titles || 0) - (sA.titles || 0) || (sB.points || 0) - (sA.points || 0);
-      } else if (sortType === 'name') {
-        return (a[1].name || '').localeCompare(b[1].name || '');
-      } else {
-        return (sB.points || 0) - (sA.points || 0);
-      }
-    });
-  }
-
-  function renderGrid(teamsArray, isF2 = false) {
-    if (!teamsArray.length) return '<div style="color:var(--text-muted);padding:1rem;">No constructors found.</div>';
-
-    return teamsArray.map(([id, t]) => {
-      const stats = TEAM_STATS[id] || {};
-      const drivers = TEAM_DRIVERS[id] || [];
-      const titles = stats.titles || 0;
-
-      let wccIcons = '';
-      for (let i = 0; i < titles; i++) {
-        wccIcons += '<img src="../assets/WCC.svg" class="trophy-icon trophy-icon-wcc" alt="WCC" title="Constructors Champion">';
-      }
-
-      const teamLogo = getTeamLogo(id);
-
-      return `<a class="team-tile ${isF2 ? 'f2-scope' : ''}" href="team?id=${id}" style="--team-color:${t.color}">
-        <div class="team-tile-header">
-          <img src="${teamLogo}" alt="${t.short}" onerror="this.style.display='none'" style="height: 22px; width: 22px; object-fit: contain; flex-shrink: 0;">
-          <div class="team-tile-name">${t.name}${wccIcons}</div>
-        </div>
-        <div class="team-tile-drivers">${drivers.length > 0 ? drivers.slice(0, 2).join(' · ') : 'No drivers this season'}</div>
-        <div class="team-tile-stats">
-          <div><div class="ts-val" style="color:${t.color}">${stats.points || 0}</div><div class="ts-lbl">Points</div></div>
-          <div title="${stats.sprint_wins ? `${stats.wins} GP Wins + ${stats.sprint_wins} Sprint Wins` : `${stats.wins || 0} Wins`}"><div class="ts-val" style="color:var(--gold)">${stats.wins || 0}</div><div class="ts-lbl">Wins</div></div>
-          <div><div class="ts-val">${stats.podiums || 0}</div><div class="ts-lbl">Podiums</div></div>
-          <div><div class="ts-val" style="color:${stats.titles > 0 ? 'var(--gold)' : 'var(--text-muted)'}">${stats.titles || 0}</div><div class="ts-lbl">Titles</div></div>
-          <div><div class="ts-val">${stats.seasons?.size || 0}</div><div class="ts-lbl">Seasons</div></div>
-        </div>
-      </a>`;
-    }).join('');
-  }
-
-  function switchTeamSeries(series, updateUrl = true) {
-    const isF2 = series === 'f2';
-
-    // Toggle body theme
-    if (isF2) {
-      document.body.classList.add('f2-theme');
-    } else {
-      document.body.classList.remove('f2-theme');
-    }
-
-    // Toggle buttons
-    document.getElementById('btn-series-f1')?.classList.toggle('active', !isF2);
-    document.getElementById('btn-series-f2')?.classList.toggle('active', isF2);
-    document.getElementById('btn-series-f1')?.setAttribute('aria-selected', !isF2);
-    document.getElementById('btn-series-f2')?.setAttribute('aria-selected', isF2);
-
-    // Toggle nav links
-    const navF1 = document.querySelector('.nav-link[href="/f1_teams"]');
-    const navF2 = document.querySelector('.nav-link[href="/f2_teams"]');
-    if (navF1 && navF2) {
-      navF1.classList.toggle('active', !isF2);
-      navF2.classList.toggle('active', isF2);
-    }
-
-    // Update hero & header text
-    if (isF2) {
-      document.title = 'F2CC Constructors — F1CC Wiki';
-      document.getElementById('hero-eyebrow').textContent = 'Formula 2 Community Career';
-      document.getElementById('hero-title').textContent = 'F2CC Constructors';
-      document.getElementById('hero-sub').textContent = 'All constructors competing in the official Formula 2 junior series. Click a team for full lineups and statistics.';
-      document.getElementById('team-count').textContent = `${F2_TEAMS.length} Constructors`;
-      const grid = document.getElementById('team-grid');
-      grid.className = 'team-grid f2-scope';
-      grid.innerHTML = renderGrid(getSortedTeams(F2_TEAMS), true);
-    } else {
-      document.title = 'F1CC Constructors — F1CC Wiki';
-      document.getElementById('hero-eyebrow').textContent = 'Formula 1 Community Career';
-      document.getElementById('hero-title').textContent = 'F1CC Constructors';
-      document.getElementById('hero-sub').textContent = 'All constructors competing in the premier class of F1CC. Click a team for full history and driver lineups.';
-      document.getElementById('team-count').textContent = `${F1_TEAMS.length} Constructors`;
-      const grid = document.getElementById('team-grid');
-      grid.className = 'team-grid';
-      grid.innerHTML = renderGrid(getSortedTeams(F1_TEAMS), false);
-    }
-
-    if (updateUrl) {
-      const isCustomDomain = window.location.hostname === 'f1cc.wiki' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      const basePath = isCustomDomain ? '/' : (window.location.pathname.startsWith('/f1cc-wiki') ? '/f1cc-wiki/' : '/');
-      const newUrl = basePath + (isF2 ? 'f2_teams' : 'f1_teams') + window.location.hash;
-      window.history.replaceState({ series }, '', newUrl);
-    }
-
-    if (window.twemoji) {
-      twemoji.parse(document.getElementById('team-grid'), { folder: 'svg', ext: '.svg' });
-    }
-  }
-
-  // Handle browser back/forward buttons
-  window.addEventListener('popstate', () => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const s = urlParams.get('series') === 'f2' ? 'f2' : 'f1';
-    switchTeamSeries(s, false);
-  });
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+async function init() {
+  const data = await loadAll(), { db, S } = data, box = document.getElementById('content'), sort = document.getElementById('sort-filter');
+  const teams = Object.keys(db.teams).map(id => { const m = teamModel(data, id); return { id, m, f2: m.team.series === 'f2', name: m.team.name, points: m.points, wins: m.t.wins, podiums: m.t.podiums, titles: m.titles.length }; }).filter(x => x.m.seasons.length);
+  const card = ({ id, m, f2, name, points, wins, podiums, titles }) => {
+    const cur = m.seasons[m.seasons.length - 1], now = cur.key === S.filter(x => x.f2 === f2).pop().key;
+    const who = now ? cur.drivers.slice(0, 2).map(p => `<span>${p.flag_emoji || ''} ${esc(p.name)}</span>`).join('') : `<span>Raced ${m.seasons[0].year === cur.year ? cur.year : `${m.seasons[0].year} to ${cur.year}`}</span>`;
+    return `<a class="dc" style="--c:${m.team.color}" href="/team?id=${id}"><img class="lg" src="${logo(id)}" alt=""><b>${esc(name)}</b><div class="who">${who}</div>
+      ${stats([['Points', points], ['Wins', wins], ['Podiums', podiums], ['Titles', titles ? `<span class="won">${titles}</span>` : 0]])}<div class="cw"><img class="car" src="${id === 'kick_sauber' ? carSrc(id, '2025') : carSrc(id, '2026')}" alt="" loading="lazy" onerror="this.remove()"></div></a>`;
+  };
+  const draw = () => {
+    const k = sort.value, l = [...teams].sort((a, b) => k === 'name' ? a.name.localeCompare(b.name) : b[k] - a[k] || b.points - a.points);
+    box.innerHTML = [['f1', 'Formula 1', false], ['f2', 'Formula 2', true]].map(([id, t, f2]) => { const g = l.filter(x => x.f2 === f2); return `<section class="sec" id="${id}"><h2>${t}<small>${g.length} teams</small></h2><div class="teams">${g.map(card).join('')}</div></section>`; }).join('');
+    window.twemoji?.parse(box, { folder: 'svg', ext: '.svg' });
+  };
+  sort.onchange = draw;
+  draw();
+  const f2 = new URLSearchParams(location.search).get('series') === 'f2' || location.hash === '#f2';   // old /f2_teams links land here
+  history.replaceState(null, '', (location.pathname.startsWith('/f1cc-wiki') ? '/f1cc-wiki/' : '/') + 'teams' + (f2 ? '#f2' : ''));
+  if (f2) document.getElementById('f2').scrollIntoView();
+}
+init().catch(err => { console.error(err); document.getElementById('content').textContent = 'Failed to load the teams.'; });
 </script>
 </body>
 </html>

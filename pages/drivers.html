@@ -58,11 +58,7 @@
 <script>
   let ALL_DRIVERS = [];
 
-  function teamStyle(teamId) {
-    const t = DB.teams[teamId]; if (!t) return '';
-    const h=t.color; const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);
-    return `background:rgba(${r},${g},${b},0.18);color:${h};border-color:rgba(${r},${g},${b},0.4)`;
-  }
+
 
   function render(drivers) {
     const grid = document.getElementById('driver-grid');
@@ -109,7 +105,7 @@
 
       let badgesHtml = '';
       if (!selectedYear && isPrincipal) {
-        badgesHtml = `<span class="team-pill" style="background:var(--status-principal-bg);color:var(--status-principal-text);border-color:var(--status-principal-border)">Team Principal 👔</span>`;
+        badgesHtml = `<span class="team-pill" style="background:var(--status-principal-bg);color:var(--status-principal-text);border-color:var(--status-principal-border)">Team Principal</span>`;
       } else if (!selectedYear && isRetired) {
         badgesHtml = `<span class="team-pill" style="background:var(--status-retired-bg);color:var(--status-retired-text);border-color:var(--status-retired-border)">Retired</span>`;
       } else if (!selectedYear && !hasActiveSeat) {
@@ -127,12 +123,7 @@
             ? ds.teams
             : (ds?.team ? [ds.team] : []);
           const pills = tIds.map(tid => {
-            const t = DB.teams[tid];
-            if (!t) return '';
-            return `<span class="team-pill" style="${teamStyle(tid)}; display: inline-flex; align-items: center; gap: 5px;">
-              <img src="${getTeamLogo(tid)}" style="height: 12px; width: auto;" onerror="this.style.display='none'">
-              ${t.short}
-            </span>`;
+            return teamPill(tid, DB.teams);
           }).filter(Boolean).join('<span style="color:var(--text-muted);font-size:10px">→</span>');
           return `<span class="series-tag ${sClass}">${sLabel}</span>${pills}`;
         }).join('');
