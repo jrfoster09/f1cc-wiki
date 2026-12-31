@@ -19,7 +19,7 @@
 <div class="hero-strip">
   <div class="hero-eyebrow">F1CC Performance Index</div>
   <h1 class="hero-title">ELO Ratings</h1>
-  <p class="hero-sub">Driver ratings built from race results, qualifying, and teammate battles across every F1CC season. Recomputed automatically after each sync.</p>
+  <p class="hero-sub">Driver ratings built from who beats whom, adjusted for the car, across every F1CC season. Recomputed automatically after each sync.</p>
 </div>
 
 <main class="page-container" id="main-content">
@@ -60,42 +60,32 @@
     <div class="elo-info-inner">
       <div class="info-section-label">How ratings are calculated</div>
       <p class="info-body">
-        Every driver starts at <strong>1500</strong>. After each race or sprint, their rating shifts across five components: how they finished against the full field, how they qualified against the field, and two head-to-head battles with their teammate (race and qualifying). A car adjustment accounts for machinery: drivers in top constructors need higher finishes to gain rating. Any retirement (DNF, RET, DSQ) carries a flat <strong>&minus;5</strong> penalty regardless of cause.
+        Every driver starts at <strong>1500</strong>. A race is a set of duels: you gain rating for every finisher you beat and lose some to everyone who beats you. Beating a higher rated driver is worth more. Every team has a rating of its own, learned from the same results, so a finish in a strong car earns less than the same finish in a weak one.
       </p>
       <p class="info-body">
-        F2 graduates into F1 carry forward a converted starting ELO: <em>1500 + (F2 final &minus; 1500) &times; 20%</em>. Between F2 seasons, ratings regress 50% toward 1500 so veterans who struggled in one season aren't permanently disadvantaged against fresh starters. F2 alumni remain on the F2 chart permanently, even after moving to F1.
+        A new F1 driver starts at 1500 plus 20% of what they gained in F2. Drivers who did not race in the latest season stay in the list without a rank. In F1, the higher rated of two drivers finished ahead 57% of the time in 2026, so treat it as a guide, not a verdict.
       </p>
-      <div class="info-section-label" style="margin-top:1rem">Rating components</div>
+      <div class="info-section-label" style="margin-top:1rem">The rules</div>
       <div class="weights-grid">
         <div class="weight-chip">
-          <div class="weight-chip-label">Teammate Race</div>
-          <div class="weight-chip-value">K &times; 35%</div>
-          <div class="weight-chip-desc">Head-to-head finish vs. teammate</div>
+          <div class="weight-chip-label">Race</div>
+          <div class="weight-chip-value">K 32</div>
+          <div class="weight-chip-desc">Shared over all duels in the race</div>
         </div>
         <div class="weight-chip">
-          <div class="weight-chip-label">Field Race</div>
-          <div class="weight-chip-value">K &times; 25%</div>
-          <div class="weight-chip-desc">Finish position vs. full grid</div>
+          <div class="weight-chip-label">Sprint</div>
+          <div class="weight-chip-value">Half</div>
+          <div class="weight-chip-desc">Counts half as much as a race</div>
         </div>
         <div class="weight-chip">
-          <div class="weight-chip-label">Teammate Quali</div>
-          <div class="weight-chip-value">K<sub style="font-size:0.7em">Q</sub> &times; 25%</div>
-          <div class="weight-chip-desc">Head-to-head qualifying vs. teammate</div>
+          <div class="weight-chip-label">Retirement</div>
+          <div class="weight-chip-value">No change</div>
+          <div class="weight-chip-desc">DNF and DSQ give no duels</div>
         </div>
         <div class="weight-chip">
-          <div class="weight-chip-label">Field Quali</div>
-          <div class="weight-chip-value">K<sub style="font-size:0.7em">Q</sub> &times; 15%</div>
-          <div class="weight-chip-desc">Qualifying position vs. full grid</div>
-        </div>
-        <div class="weight-chip">
-          <div class="weight-chip-label">DNF Penalty</div>
-          <div class="weight-chip-value">&minus;5 flat</div>
-          <div class="weight-chip-desc">Any retirement, DSQ, or non-finish</div>
-        </div>
-        <div class="weight-chip">
-          <div class="weight-chip-label">K-Factors</div>
-          <div class="weight-chip-value">Race 32 &nbsp;/&nbsp; Sprint 16</div>
-          <div class="weight-chip-desc">K<sub style="font-size:0.7em">Q</sub> = 10 for qualifying</div>
+          <div class="weight-chip-label">New season</div>
+          <div class="weight-chip-value">40%</div>
+          <div class="weight-chip-desc">Of the distance to 1500 is kept</div>
         </div>
       </div>
     </div>
@@ -158,38 +148,12 @@
   ];
 
   // ── Team lookup ────────────────────────────────────────────────────────────
-  // Returns map: driver → { type: 'team', id } | { type: 'retired' } | { type: 'in_f1' }
-  //
-  // F1 table:  show 2026 team, or "Retired" if ever appeared but no 2026 entry
-  // F2 table:  show 2026_f2 team, or "In F1" if driver has any current F1 entry,
-  //            or "Retired" if they appeared in F2 historically but left
+  // The team in the pool's latest season; without one: racing in F1 now, or a former driver.
   function buildTeamStatus(series) {
-    const map = {};
-    for (const [name, d] of Object.entries(DB?.drivers || {})) {
-      const seasons = d?.seasons || {};
-
-      if (series === 'f1') {
-        const team2026 = seasons['2026']?.team;
-        if (team2026) {
-          map[name] = { type: 'team', id: team2026 };
-        } else if (['2024', '2025', '2026'].some(k => k in seasons)) {
-          // Was in F1 at some point but not assigned a 2026 team
-          map[name] = { type: 'retired' };
-        }
-
-      } else {
-        // F2 table
-        const team2026f2 = seasons['2026_f2']?.team;
-        if (team2026f2) {
-          map[name] = { type: 'team', id: team2026f2 };
-        } else if (['2026', '2025', '2024'].some(k => k in seasons)) {
-          // Not in F2 currently but competing in F1
-          map[name] = { type: 'in_f1' };
-        } else if (['2024_f2', '2025_f2'].some(k => k in seasons)) {
-          // Was in F2 historically but not in current F1 or F2
-          map[name] = { type: 'retired' };
-        }
-      }
+    const map = {}, f1 = String(ELO_DATA.f1.season), key = series === 'f1' ? f1 : ELO_DATA.f2.season + '_f2';
+    for (const [id, d] of Object.entries(DB?.drivers || {})) {
+      const s = d.seasons || {};
+      map[id] = s[key]?.team ? { type: 'team', id: s[key].team } : { type: series === 'f2' && s[f1] ? 'in_f1' : 'former' };
     }
     return map;
   }
@@ -201,7 +165,7 @@
 
   function teamStatusHtml(status) {
     if (!status) return '<span style="color:var(--text-muted);font-size:0.78rem">—</span>';
-    if (status.type === 'retired') return '<span class="retired-pill">Retired</span>';
+    if (status.type === 'former') return '<span class="retired-pill">Former</span>';
     if (status.type === 'in_f1')   return '<span class="in-f1-pill">In F1</span>';
     return teamPillHtml(status.id);
   }
@@ -287,6 +251,7 @@
       : [...rows];
 
     visible.sort((a, b) => {
+      if (a.active !== b.active) return a.active ? -1 : 1;   // drivers without a rank stay at the bottom
       const av = a[sortKey] ?? (sortDir === -1 ? -Infinity : Infinity);
       const bv = b[sortKey] ?? (sortDir === -1 ? -Infinity : Infinity);
       return sortDir === -1 ? bv - av : av - bv;
@@ -311,7 +276,7 @@
           ${th('last_race_elo',   'Last Race ELO')}
           ${th('last_race_delta', 'Last Race &Delta;')}
           ${th('current_elo',     'Current ELO')}
-          ${th('elo_per_race',    'ELO / Race')}
+          ${th('season_change',   pool.season + ' change')}
           ${th('peak_elo',        'Peak ELO')}
         </tr></thead>
         <tbody>`;
@@ -325,7 +290,7 @@
         const driver  = DB?.drivers?.[row.driver];
         const name    = driver?.name || row.driver;
         const flag    = driver?.flag_emoji || '';
-        const rankCls = i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : '';
+        const rankCls = !row.active ? '' : i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : '';
 
         const lastEloHtml = row.last_race_elo != null
           ? `<span class="mono col-muted">${row.last_race_elo.toFixed(1)}</span>`
@@ -343,17 +308,17 @@
           ? `<span class="elo-val peak">${row.peak_elo.toFixed(1)}</span>`
           : `<span class="col-muted" style="font-size:0.78rem">—</span>`;
 
-        const perRaceHtml = row.elo_per_race != null
+        const seasonHtml = row.season_change != null
           ? (() => {
-              const v   = row.elo_per_race;
+              const v   = row.season_change;
               const cls = v > 0 ? 'col-green' : v < 0 ? 'col-red' : 'col-muted';
-              return `<span class="mono ${cls}">${(v > 0 ? '+' : '') + v.toFixed(2)}</span>`;
+              return `<span class="mono ${cls}">${(v > 0 ? '+' : '') + v.toFixed(1)}</span>`;
             })()
           : `<span class="col-muted" style="font-size:0.78rem">—</span>`;
 
         html += `
           <tr>
-            <td><div class="elo-rank ${rankCls}">${i + 1}</div></td>
+            <td><div class="elo-rank ${rankCls}">${row.active ? i + 1 : '–'}</div></td>
             <td>
               <div style="display:flex;align-items:center;gap:7px">
                 <span>${flag}</span>
@@ -364,7 +329,7 @@
             <td>${lastEloHtml}</td>
             <td>${lastDeltaHtml}</td>
             <td><span class="elo-val ${series}">${row.current_elo.toFixed(1)}</span></td>
-            <td>${perRaceHtml}</td>
+            <td>${seasonHtml}</td>
             <td>${peakHtml}</td>
           </tr>`;
       });
