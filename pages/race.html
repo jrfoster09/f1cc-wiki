@@ -174,16 +174,16 @@ async function init() {
   const ord = n => n + (['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th');
   const place = (w, n) => Number.isInteger(n) ? `${w} ${ord(n)}` : '';
   const fact = (what, r, n, note) => { if (!r) return '';
-    const d = DB.drivers[r.driver], [fn, ...ln] = (d?.name || r.driver).split(' ');
+    const d = DB.drivers[r.driver], [fn, ln] = nameParts(d || { name: r.driver });
     return `<div class="tc" style="--c:${DB.teams[r.team]?.color}"><h3>${what} ${n}</h3><a href="/${r.team}" aria-label="${DB.teams[r.team]?.name}"><img src="${getTeamLogo(r.team)}" alt="" title="${DB.teams[r.team]?.short}"></a>
-      <span>${d?.flag_emoji || ''} ${fn}</span><strong class="xn"><a href="${getDriverSlug(r.driver, DB.drivers)}">${ln.join(' ') || fn}</a></strong><p>${note}</p><div class="n">${raceNum(r.team, d?.seasons?.[season]?.number || d?.number)}</div></div>`; };
+      <span>${d?.flag_emoji || ''} ${fn}</span><strong class="xn"><a href="${getDriverSlug(r.driver, DB.drivers)}">${ln}</a></strong><p>${note}</p><div class="n">${raceNum(r.team, d?.seasons?.[season]?.number || d?.number)}</div></div>`; };
   const w = race.results[0];
   html += `<div class="stat-mini"><div class="race-facts">
     ${fact('Winner', w, times(w, (x, r) => x.pos === 1 && !r.sprint === !race.sprint, race.sprint ? 'Sprint wins' : 'Wins'), place('Started', w.quali_pos))}
     ${fact('Fastest lap', flRow, times(flRow, x => x.fastest_lap, 'Fastest laps'), place('Finished', flRow?.pos))}
     ${fact('Pole position', poleRow, times(poleRow, x => x.quali_pos === 1, 'Poles'), place('Finished', poleRow?.pos))}</div>
     <div class="stat-mini-row">
-      <div class="circ">${trackMap(circuit)}</div>
+      ${trackId(circuit) ? `<a class="circ" href="/${trackId(circuit)}" title="Every race at this circuit">${trackMap(circuit)}</a>` : ''}
       <div class="stat-mini-label">Circuit</div>
       <div class="stat-mini-val">${circuit.replace(/ Sprint$/, '')}</div>
       ${here.length ? `<div class="stat-mini-label circ-h">${isF2Race ? 'Feature race' : 'Grand Prix'} winners here</div>

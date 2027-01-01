@@ -42,10 +42,11 @@ async function init() {
     return Object.values(o).map(p => ({ ...p, ...tally(p.runs), team: by === 'team' ? p.id : p.runs[p.runs.length - 1]?.r.team })); };
   const nameOf = (p, by) => by === 'driver' ? `${db.drivers[p.id].flag_emoji || ''} <a href="${drvHref(db.drivers[p.id])}">${esc(db.drivers[p.id].name)}</a>` : `<img src="${logo(p.id)}" alt=""> <a href="/${p.id}">${esc(db.teams[p.id].short)}</a>`;
   const card = (title, key, list, by) => {
-    const l = list.filter(p => p[key] > 0).sort((a, b) => b[key] - a[key] || b.points - a.points).slice(0, 10); if (!l.length) return '';
-    const top = l[0][key], first = l.filter(p => p[key] === top).length, row = p => { const n = l.findIndex(q => q[key] === p[key]) + 1;
-      return `<li class="${p[key] === top && first < 4 ? 'top' : ''}" style="--c:${db.teams[p.team].color};--w:${p[key] / top * 100}%"><i>${n}</i><span>${nameOf(p, by)}</span><b>${p[key]}</b></li>`; };
-    return `<article class="rec cut"><h3>${title}</h3><ol>${l.slice(0, 5).map(row).join('')}</ol>${l.length > 5 ? `<details><summary>Show ${l.length - 5} more</summary><ol>${l.slice(5).map(row).join('')}</ol></details>` : ''}</article>`;
+    const l = list.filter(p => p[key] > 0).sort((a, b) => b[key] - a[key] || b.points - a.points); if (!l.length) return '';
+    // equals share a row, so the five places hold more people
+    const rows = [...new Set(l.map(p => p[key]))].slice(0, 10).map(v => { const same = l.filter(p => p[key] === v), n = l.indexOf(same[0]) + 1;
+      return `<li class="${n === 1 && same.length < 4 ? 'top' : ''}" style="--c:${db.teams[same[0].team].color}"><i>${n}</i><span>${same.map(p => `<u>${nameOf(p, by)}</u>`).join('')}</span><b>${v}</b></li>`; });
+    return `<article class="rec cut"><h3>${title}</h3><ol>${rows.slice(0, 5).join('')}</ol>${rows.length > 5 ? `<details><summary>Show more</summary><ol>${rows.slice(5).join('')}</ol></details>` : ''}</article>`;
   };
   const draw = () => {
     const seasons = S.filter(x => x.f2 === f2 && x.ev.length), D = totals(seasons, 'driver'), T = totals(seasons, 'team');

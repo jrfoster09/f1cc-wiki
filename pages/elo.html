@@ -148,8 +148,8 @@
   function renderTop() {
     const y = ELO[series]?.season;
     $('elo-top').innerHTML = rows.filter(r => r.active).sort((a, b) => a.pos - b.pos).slice(0, 3).map(r => {
-      const t = teamIn(r.driver, y), d = drv(r.driver), [fn, ...ln] = d.name.split(' ');
-      return `<a class="tc" style="--c:${color(t)}" href="${drvHref(d)}"><i>${r.pos}</i>${t ? `<img src="${logo(t)}" alt="" title="${DB.teams[t].short}">` : ''}<span>${d.flag_emoji || ''} ${fn}</span><strong class="xn">${ln.join(' ') || fn}</strong>
+      const t = teamIn(r.driver, y), d = drv(r.driver), [fn, ln] = nameParts(d);
+      return `<a class="tc" style="--c:${color(t)}" href="${drvHref(d)}"><i>${r.pos}</i>${t ? `<img src="${logo(t)}" alt="" title="${DB.teams[t].short}">` : ''}<span>${d.flag_emoji || ''} ${fn}</span><strong class="xn">${ln}</strong>
         <p><b>${r.current_elo.toFixed(0)}</b> rating</p><small>${signed(r.season_change, 0)} in ${y} · best ${r.peak_elo.toFixed(0)}</small><div class="n">${raceNum(t, d.seasons?.[key(y)]?.number || d.number)}</div></a>`;
     }).join('') || '<div class="elo-empty">No ratings yet.</div>';
     emoji($('elo-top'));

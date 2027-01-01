@@ -70,7 +70,7 @@ function card(team, year, sfx) {
   const inTeam = x => (x.teams?.length ? x.teams : [x.team]).includes(team);
   // the regular pair first, stand-ins after
   const drivers = now.driver_standings.filter(inTeam).sort((a, b) => next ? 0 : (b.races || 0) - (a.races || 0)).map(x => {
-    const id = x.driver, p = DB.drivers[id], [first, ...rest] = p.name.trim().split(/\s+/), was = row(last + sfx, id), jr = !sfx && !was && row(last + '_f2', id);
+    const id = x.driver, p = DB.drivers[id], [first, surname] = nameParts(p), was = row(last + sfx, id), jr = !sfx && !was && row(last + '_f2', id);
     const starts = Object.keys(S).filter(k => parseInt(k) < year && k.includes('_f2') === !!sfx).reduce((n, k) => n + (row(k, id)?.races || 0), 0);
     const moved = x.teams?.length > 1, i = moved ? x.teams.indexOf(team) : 0;
     // a stand-in race or two still leaves a rookie; the first season has nothing to compare with
@@ -78,7 +78,7 @@ function card(team, year, sfx) {
     const res = next ? was || jr : x;
     const mid = moved ? `<span>${[i && `from ${DB.teams[x.teams[i - 1]].short}`, i < x.teams.length - 1 && `to ${DB.teams[x.teams[i + 1]].short}`].filter(Boolean).join(', ')}</span>` : '';
     return `<a class="a-d" href="/${encodeURIComponent(getDriverSlug(id, DB.drivers))}"><div class="a-num">${raceNum(team, p.seasons?.[year + sfx]?.number ?? p.number)}</div>
-      <div class="f">${p.flag_emoji || ''} ${esc(first)}</div><div class="nm">${esc(rest.join(' ') || first)}</div>
+      <div class="f">${p.flag_emoji || ''} ${esc(first)}</div><div class="nm">${esc(surname)}</div>
       <div class="a-meta">${kind ? `<span class="tag ${kind}">${TAG[kind]}</span>` : ''}${res ? `<span>${ord(res.pos)}${next && jr ? ' in F2' : ''} · ${res.points} pts</span>` : ''}${mid}</div></a>`;
   });
   return `<section class="a-card" style="--c:${t.color}"><img class="mark" src="${logo}" alt="">

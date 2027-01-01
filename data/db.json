@@ -22,7 +22,7 @@
       "name": "McLaren",
       "color": "#FF8000",
       "short": "McLaren",
-      "team_principal": "Colin Norris",
+      "team_principal": "Colin",
       "secondary_color": "#47C7FC"
     },
     "mercedes": {
@@ -1137,6 +1137,7 @@
     "zl_89": {
       "flag": "cn",
       "name": "Zhao Lei",
+      "surname_first": true,
       "number": 89,
       "seasons": {
         "2024": {
@@ -1481,7 +1482,7 @@
       "flag": "cz"
     },
     "ch_39": {
-      "name": "Colin Norris",
+      "name": "Colin",
       "number": 39,
       "flag_emoji": "🇧🇪",
       "academy": "mclaren",

@@ -80,7 +80,7 @@ async function init() {
     return out;
   }
 
-  const ids = [...new Set([...Object.keys(OTHER), ...S.flatMap(x => [...x.ev.flatMap(e => e.res.map(r => r.driver)), ...(x.upcoming ? x.s.driver_standings.map(r => r.driver) : [])])])];
+  const ids = [...new Set([...Object.keys(OTHER).filter(id => Object.keys(db.drivers[id].seasons).some(k => !k.includes('_f2'))), ...S.flatMap(x => [...x.ev.flatMap(e => e.res.map(r => r.driver)), ...(x.upcoming ? x.s.driver_standings.map(r => r.driver) : [])])])];
   const LAST = ['so_33', 'ss_05'];   // always at the bottom, in this order
   const rows = [...ids.filter(id => !LAST.includes(id)), ...LAST].map(id => { const l = spells(id), end = l[l.length - 1]; return { id, d: db.drivers[id], l, now: end.f1, teams: new Set(l.filter(s => s.f1).map(s => s.team)), tp: l.some(s => s.label === 'TP'), titles: S.filter(x => x.s.champion_driver === id).length }; });
   // F2 drivers who have not been in Formula 1 get a list of their own

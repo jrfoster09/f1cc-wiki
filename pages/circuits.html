@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Circuits — F1CC Wiki</title>
+  <script src="/js/head.js"></script>
+  <link rel="stylesheet" href="/css/profile.css">
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+<div class="sticky-header">
+  <div id="site-header" data-active="seasons"></div>
+  <script src="/js/layout.js"></script>
+</div>
+
+<main class="page-container" id="main-content">
+  <div id="content"><div style="color:var(--text-muted)">Loading…</div></div>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="/js/core.js"></script>
+<script src="/js/profile.js"></script>
+<script>
+// /circuits lists every circuit; /monza (any id from TRACKS in core.js) is the page of one
+async function init() {
+  const data = await loadAll(), { db, S } = data, box = document.getElementById('content');
+  const next = S.find(x => x.upcoming && !x.f2), races = next ? (await fetch(`/data/races_${next.key}.json`).then(r => r.json()).catch(() => ({}))).races || [] : [];
+
+  // A weekend is a Grand Prix with its sprint, newest first
+  const tracks = TRACKS.map(([, id]) => {
+    const ev = S.flatMap(x => x.ev.filter(e => trackId(e.circuit) === id).map(e => ({ ...e, x }))), up = races.filter(r => trackId(r.circuit) === id).pop();
+    const weekends = Object.values(ev.reduce((o, e) => ((o[e.key] ??= []).push(e), o), {})).reverse();
+    const f1 = ev.filter(e => !e.x.f2), last = f1.filter(e => !e.sprint).pop() || ev[ev.length - 1];
+    return last && { id, ev, f1, weekends, up, name: last.name.replace(' · Sprint', ''), flag: last.flag, circuit: up?.circuit || ev.map(e => e.circuit).sort((a, b) => b.length - a.length)[0] };
+  }).filter(Boolean);
+  const slug = decodeURIComponent(location.pathname.split('/').pop().replace(/\.html$/, '')), t = tracks.find(t => t.id === (new URLSearchParams(location.search).get('id') || slug));
+  const small = t => `<a class="hm-race" href="/${t.id}">${trackMap(t.circuit)}<strong class="xn">${t.flag} ${esc(t.name)}</strong></a>`;
+  const list = l => `<div class="cz-all">${l.map(small).join('')}</div>`;
+
+  if (!t) {
+    box.innerHTML = `<h1 class="cz-h">Circuits</h1>${list(tracks)}${TRACK_CREDIT}`;
+    twemoji?.parse(box, { folder: 'svg', ext: '.svg' });
+    return;
+  }
+
+  document.title = `${t.name} — F1CC Wiki`;
+  const who = id => `${db.drivers[id].flag_emoji || ''} <a href="${drvHref(db.drivers[id])}">${esc(db.drivers[id].name)}</a>`;
+  const gps = t.f1.filter(e => !e.sprint), winner = e => e.res.find(r => r.pos === 1);
+  const most = l => { const n = {}; l.filter(Boolean).forEach(k => n[k] = (n[k] || 0) + 1); const top = Math.max(0, ...Object.values(n)); return [top, Object.keys(n).filter(k => n[k] === top)]; };
+  const [dn] = most(gps.map(e => winner(e)?.driver)), [tn, tt] = most(gps.map(e => winner(e)?.team));
+  const facts = [['Grands Prix', gps.length], t.f1.length > gps.length && ['Sprints', t.f1.length - gps.length], ['Different winners', new Set(gps.map(e => winner(e)?.driver)).size],
+    tn > 1 && ['Most wins', `${tt.map(k => db.teams[k].short).join(', ')} ${tn}`], t.up && [`${next.key} round`, `R${t.up.round}`]];
+
+  const card = w => { const gp = w.find(e => !e.sprint) || w[w.length - 1], win = winner(gp), pole = gp.res.find(r => r.quali_pos === 1), fl = gp.res.find(r => r.fastest_lap);
+    return `<section class="cz" style="--c:${db.teams[win?.team]?.color || '#6b727c'}"><header><a href="${raceHref(gp)}">${label(gp.key)}</a>${win ? `<img src="${logo(win.team)}" alt="${esc(db.teams[win.team].short)}">` : ''}</header>
+      <ol>${[1, 2, 3].map(p => gp.res.find(r => r.pos === p)).filter(Boolean).map(r => `<li><i>${r.pos}</i><span>${who(r.driver)}</span><img src="${logo(r.team)}" alt="${esc(db.teams[r.team].short)}"></li>`).join('')}</ol>
+      <dl>${[pole && ['Pole', who(pole.driver)], fl && ['Fastest lap', who(fl.driver)], ...w.filter(e => e !== gp && winner(e)).map(e => [`<a href="${raceHref(e)}">Sprint</a>`, who(winner(e).driver)])].filter(Boolean).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section>`; };
+
+  // Everyone's record here in Formula 1, sprints included
+  const by = {};
+  t.f1.forEach(e => e.res.forEach(r => (by[r.driver] ??= []).push({ ...e, r })));
+  const best = Object.entries(by).map(([id, l]) => ({ id, team: l[l.length - 1].r.team, pts: l.reduce((n, e) => n + (e.r.points || 0), 0), t: tally(l) })).filter(d => d.pts).sort((a, b) => b.pts - a.pts || b.t.wins - a.t.wins).slice(0, 10);
+  const count = (n, one) => n ? `${n} ${one}${n > 1 ? 's' : ''}` : '';
+  const rows = best.map(d => `<div class="rs" style="--t:${db.teams[d.team].color}"><span>${who(d.id)}<small>${[count(d.t.races, 'race'), count(d.t.wins, 'win'), count(d.t.sprints, 'sprint win'), count(d.t.podiums, 'podium')].filter(Boolean).join(', ')}</small></span><b>${d.pts}</b></div>`).join('');
+
+  const f1 = t.weekends.filter(w => !w[0].x.f2), f2 = t.weekends.filter(w => w[0].x.f2), at = tracks.indexOf(t);
+  box.innerHTML = `<a class="cz-back" href="/circuits">← All circuits</a>
+    <header class="hm-race cz-hero">${trackMap(t.circuit)}<h1 class="xn">${t.flag} ${esc(t.name)}</h1><span>${esc(t.circuit)}</span>${stats(facts)}</header>
+    ${f1.length ? sec('Every Grand Prix', `<div class="czs">${f1.map(card).join('')}</div>`) : ''}
+    ${best.length ? sec('Most points here', `<div class="rss">${rows}</div>`) : ''}
+    ${f2.length ? sec('Formula 2', `<div class="czs">${f2.map(card).join('')}</div>`) : ''}
+    ${sec('More circuits', list([1, 2, 3].map(i => tracks[(at + i) % tracks.length])))}${TRACK_CREDIT}`;
+  twemoji?.parse(box, { folder: 'svg', ext: '.svg' });
+}
+init().catch(err => { console.error(err); document.getElementById('content').textContent = 'Failed to load the circuit.'; });
+</script>
+</body>
+</html>

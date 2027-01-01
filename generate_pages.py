@@ -86,6 +86,10 @@ def main():
     for team in db.get('teams', {}):
         shutil.copy('pages/team.html', f'{team}.html')
 
+    # One page per circuit (/monza), named after its drawing; circuits.html reads it from its address
+    for path in glob.glob('assets/tracks/*.svg'):
+        shutil.copy('pages/circuits.html', f'{os.path.splitext(os.path.basename(path))[0]}.html')
+
     # 6. One page per race (/2026_Monaco_GP); race.html reads the race from its address
     for key, season in db.get('seasons', {}).items():
         if os.path.exists(f'data/races_{key}.json'):

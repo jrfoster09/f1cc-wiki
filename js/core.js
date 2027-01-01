@@ -177,6 +177,12 @@ function posBadge(pos) {
   return `<div class="pos-badge ${cls}">${pos}</div>`;
 }
 
+// [given name, surname] for the cards that set the surname large. Chinese names have the surname in front: surname_first in db.json
+function nameParts(d) {
+  const [first, ...rest] = d.name.trim().split(/\s+/);
+  return !rest.length ? ['', first] : d.surname_first ? [rest.join(' '), first] : [first, rest.join(' ')];
+}
+
 function getDriverSlug(driverId, drivers) {
   const d = (drivers || (typeof DB !== 'undefined' ? DB?.drivers : null))?.[driverId];
   if (d && d.name) {

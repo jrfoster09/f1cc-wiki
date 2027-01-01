@@ -93,7 +93,7 @@ const seasonBtns = (l, on) => `<div class="tabs2">${l.map(x => `<button data-sea
 const tile = (e, r) => r ? `<a class="tl ${cls(r)}" href="${raceHref(e)}" title="${esc(e.name)}: ${fin(r.pos)}">${isN(r.pos) ? r.pos : r.pos === 'DSQ' ? 'DQ' : 'NF'}</a>` : `<span class="tl none" title="${esc(e.name)}: did not race"></span>`;
 const KEY = `<div class="key"><span><i class="tl p1"></i>Win</span><span><i class="tl p2"></i>2nd</span><span><i class="tl p3"></i>3rd</span><span><i class="tl pts"></i>Points</span><span><i class="tl out"></i>No points</span><span><i class="tl dnf"></i>Not classified</span></div>`;
 const flags = ev => ev.map(e => `<span class="fl" title="${esc(e.name)}">${e.flag}${e.sprint ? '<b>S</b>' : ''}</span>`).join('');
-const duel = (a, b, what) => { const n = a + b || 1; return `<div class="du"><b class="${a >= b ? 'up' : ''}">${a}</b><div><span>${what}</span><i><u style="width:${a / n * 100}%"></u></i></div><b class="${b > a ? 'up' : ''}">${b}</b></div>`; };
+const duel = (a, b, what) => `<div class="du"><b class="${a >= b ? 'up' : ''}">${a}</b><div><span>${what}</span></div><b class="${b > a ? 'up' : ''}">${b}</b></div>`;
 function posLine(pts) {   // championship place by season; 1st at the top
   const W = 600, H = 190, max = Math.max(5, ...pts.map(p => p.v)), X = i => pts.length < 2 ? W / 2 : 50 + i * (W - 100) / (pts.length - 1), Y = v => 40 + (v - 1) / (max - 1) * (H - 85);
   return `<svg class="pl" viewBox="0 0 ${W} ${H}" role="img" aria-label="${pts.map(p => `${p.k}: ${ord(p.v)}`).join(', ')}"><polyline points="${pts.map((p, i) => X(i) + ',' + Y(p.v)).join(' ')}"/>${pts.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.v)}" r="6"/><text class="v" x="${X(i)}" y="${Y(p.v) - 14}">${ord(p.v)}</text><text x="${X(i)}" y="${H - 8}">${p.k}</text>`).join('')}</svg>`;
@@ -118,10 +118,10 @@ function milestones(runs, list, db, titles = []) {
 }
 function best(all) {   // best circuits: most points, then the better average finish
   const by = {};
-  all.forEach(e => { const k = trackMap(e.circuit); if (!k) return; const o = by[k] ??= { map: k, name: e.name.replace(' · Sprint', ''), flag: e.flag, l: [], pts: 0, sum: 0 }; o.l.push(e); o.pts += e.r.points || 0; o.sum += isN(e.r.pos) ? e.r.pos : 20; });
+  all.forEach(e => { const k = trackMap(e.circuit); if (!k) return; const o = by[k] ??= { map: k, id: trackId(e.circuit), name: e.name.replace(' · Sprint', ''), flag: e.flag, l: [], pts: 0, sum: 0 }; o.l.push(e); o.pts += e.r.points || 0; o.sum += isN(e.r.pos) ? e.r.pos : 20; });
   const top = Object.values(by).sort((a, b) => b.pts - a.pts || a.sum / a.l.length - b.sum / b.l.length).slice(0, 3);
   return top.length ? sec('Best circuits', `<div class="trk">${top.map(o => { const t = tally(o.l), hi = Math.min(...o.l.map(e => isN(e.r.pos) ? e.r.pos : 99));
-    return `<div><div class="tm">${o.map}</div><b>${o.flag} ${esc(o.name)}</b>${stats([['Wins', t.wins], t.sprints && ['Sprint wins', t.sprints], ['Podiums', t.podiums], ['Points', o.pts], !t.wins && !t.sprints && hi < 99 && ['Best', ord(hi)]])}</div>`; }).join('')}</div>`) : '';
+    return `<a href="/${o.id}"><div class="tm">${o.map}</div><b>${o.flag} ${esc(o.name)}</b>${stats([['Wins', t.wins], t.sprints && ['Sprint wins', t.sprints], ['Podiums', t.podiums], ['Points', o.pts], !t.wins && !t.sprints && hi < 99 && ['Best', ord(hi)]])}</a>`; }).join('')}</div>`) : '';
 }
 
 // Tabs over the page; the season table inside one of them is redrawn when another season is picked

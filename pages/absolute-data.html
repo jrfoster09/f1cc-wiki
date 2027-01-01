@@ -60,8 +60,8 @@ async function init() {
 
     const moved = (t, s) => { const old = races.length > 1 && before[t.id][s.driver], n = old ? old - s.pos : 0; return n ? `<small class="${n > 0 ? 'up' : 'dn'}" title="${ord(old)} before the last race">${n > 0 ? '▲' : '▼'}${Math.abs(n)}</small>` : '<small></small>'; };
     const card = t => {
-      const top = t.standings[0].points, avg = t.id.includes('avg'), mine = here && t.standings.findIndex(s => s.driver === me);
-      const li = s => `<li class="${s.pos === 1 ? 'top' : ''}${s.driver === me ? ' me' : ''}" style="--c:${color(s.driver)};--w:${avg ? 0 : Math.max(0, s.points / top * 100)}%"><i>${s.pos}</i><span>${name(s.driver)}</span>${moved(t, s)}<b>${show(s.points, t.unit)}</b></li>`;
+      const avg = t.id.includes('avg'), mine = here && t.standings.findIndex(s => s.driver === me);
+      const li = s => `<li class="${s.pos === 1 ? 'top' : ''}${s.driver === me ? ' me' : ''}" style="--c:${color(s.driver)}"><i>${s.pos}</i><span>${name(s.driver)}</span>${moved(t, s)}<b>${show(s.points, t.unit)}</b></li>`;
       return `<article class="rec cut" id="${t.id}"><h3>${t.id in LOGOS ? `<img src="/assets/series/${t.id}.webp" alt="${esc(t.name)}">${LOGOS[t.id]}` : esc(t.name)}</h3><p>${esc(t.desc)}</p><ol>${t.standings.slice(0, 5).map(li).join('')}${mine > 4 ? li(t.standings[mine]) : ''}</ol>
         <details><summary>Show ${t.standings.length - 5} more</summary><ol>${t.standings.slice(5).map(li).join('')}</ol></details></article>`;
     };

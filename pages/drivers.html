@@ -64,9 +64,9 @@ async function init() {
     return { m, teams, note, t, color: db.teams[teams[teams.length - 1] || m.teamId].color, num: one ? m.d.seasons[key]?.number || m.d.number : m.num,
       name: m.d.name, points: one ? x.row?.points || 0 : m.points, wins: t.wins, podiums: t.podiums, titles: m.titles.filter(k => !one || k === key) };
   };
-  const card = e => { const [first, ...rest] = e.name.trim().split(/\s+/);
+  const card = e => { const [first, last] = nameParts(e.m.d);
     return `<a class="dc${e.teams.length ? '' : ' off'}" style="--c:${e.color}" href="${drvHref(e.m.d)}"><div class="no">${raceNum(e.teams[e.teams.length - 1] || e.m.teamId, e.num)}</div><div class="lgs">${e.teams.map(t => `<img src="${logo(t)}" alt="${esc(db.teams[t].short)}">`).join('')}</div>
-      <span>${e.m.d.flag_emoji || ''} ${esc(first)}</span><b>${esc(rest.join(' ') || first)}${e.titles.map(k => `<img class="wdc" src="${cup(k)}" alt="${label(k)} champion" title="${label(k)} champion">`).join('')}</b><small>${esc(e.note)}</small>
+      <span>${e.m.d.flag_emoji || ''} ${esc(first)}</span><b>${esc(last)}${e.titles.map(k => `<img class="wdc" src="${cup(k)}" alt="${label(k)} champion" title="${label(k)} champion">`).join('')}</b><small>${esc(e.note)}</small>
       ${stats([['Points', e.points], ['Wins', e.wins], ['Podiums', e.podiums]])}</a>`; };
 
   const draw = () => {
