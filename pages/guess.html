@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guess the Driver — F1CC Wiki</title>
+  <script src="/js/head.js"></script>
+  <link rel="stylesheet" href="/css/profile.css">
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+<div class="sticky-header">
+  <div id="site-header" data-active="drivers"></div>
+  <script src="/js/layout.js"></script>
+</div>
+
+<div class="hero-strip">
+  <div class="hero-eyebrow">Community Career</div>
+  <h1 class="hero-title">Guess the driver</h1>
+  <p class="hero-sub">One career, team by team. Whose is it? Every wrong guess opens a hint, and you have five.</p>
+</div>
+
+<main class="page-container" id="main-content">
+  <div class="g-score" id="score"></div>
+  <div class="g-path" id="path"><span style="color:var(--text-muted)">Loading…</span></div>
+  <div class="g-hints" id="hints" aria-live="polite"></div>
+  <form class="g-form" id="form" autocomplete="off">
+    <input id="guess" list="names" placeholder="Driver name" aria-label="Driver name">
+    <datalist id="names"></datalist>
+    <button class="hm-btn" id="go">Guess</button>
+    <button class="hm-btn ghost" type="button" id="skip">Give up</button>
+  </form>
+  <div class="g-tries" id="tries"></div>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="/js/core.js"></script>
+<script src="/js/numbers.js"></script>
+<script src="/js/profile.js"></script>
+<script src="/js/careers.js"></script>
+<script>
+// Steps of a career in order: {at, years, team, label}. `at` counts half seasons from 2024, like OTHER in careers.js
+function career(id, { db, S }) {
+  const steps = [], first = parseInt(S[0].key);
+  S.forEach(x => {
+    const own = db.drivers[id].seasons[x.key];
+    if (!own) return;
+    const y = (x.year - first) * 2, runs = x.ev.map(e => e.res.find(r => r.driver === id)?.team);
+    (own.teams || [own.team]).filter(Boolean).forEach(team => steps.push({ at: y + 2 * Math.max(0, runs.indexOf(team)) / (x.ev.length || 1), year: +x.year, team, label: '' }));
+  });
+  // junior years are only a label there; the F2 seasons we have results for are already in
+  (OTHER[id] || []).forEach(([from, , label, team]) => { if (label !== 'F2') steps.push({ at: from, year: first + Math.floor(from / 2), team, label }); });
+  steps.sort((a, b) => a.at - b.at);
+  return steps.filter((s, i) => !i || s.team !== steps[i - 1].team || s.label !== steps[i - 1].label);
+}
+
+(async () => {
+  const data = await loadAll(), { db } = data, $ = id => document.getElementById(id), D = db.drivers;
+  const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  const all = Object.keys(D).map(id => ({ id, steps: career(id, data) })), sign = c => c.steps.map(s => s.team + '|' + s.label).join('>');
+  const pool = all.filter(c => c.steps.filter(s => s.team).length && c.steps.length > 1 && all.filter(o => sign(o) === sign(c)).length === 1);
+  $('names').innerHTML = [...new Set(all.map(c => D[c.id].name.trim()))].sort().map(n => `<option value="${esc(n)}">`).join('');
+  const names = [...$('names').options].map(o => o.value);
+
+  let bag = [], now, tries, over, run = 0, best = 0;
+  try { best = +localStorage.getItem('guess-best') || 0; } catch {}
+  const step = s => `<div class="g-st" style="--c:${db.teams[s.team]?.color || '#6b727c'}">${s.team ? `<img src="/${getTeamLogo(s.team, '')}" alt=""><b>${esc(db.teams[s.team].short)}</b>` : ''}${s.label ? `<small>${esc(s.label === 'TP' ? 'Team principal' : s.label)}</small>` : ''}${tries.length || over ? `<i>${s.year}</i>` : ''}</div>`;
+  const draw = () => {
+    const d = D[now.id];
+    $('score').innerHTML = `<span>In a row <b>${run}</b></span><span>Best <b>${best}</b></span>`;
+    $('path').innerHTML = now.steps.map(step).join('<span class="g-ar" aria-hidden="true">→</span>');
+    $('hints').innerHTML = over ? `<p class="${over}">${over === 'won' ? 'Right!' : 'It was'} ${d.flag_emoji || ''} <a href="${drvHref(d)}">${esc(d.name)}</a></p>`
+      : [tries.length > 1 && `Flag ${d.flag_emoji}`, tries.length > 2 && `Number ${d.number}`, tries.length > 3 && `Starts with ${esc(d.name.trim()[0])}`].filter(Boolean).map(h => `<span>${h}</span>`).join('');
+    $('tries').innerHTML = tries.map(t => `<span>${esc(t)}</span>`).join('');
+    $('guess').hidden = $('skip').hidden = !!over;
+    $('go').textContent = over ? 'Next driver' : 'Guess';
+    if (window.twemoji) twemoji.parse($('hints'), { folder: 'svg', ext: '.svg' });
+  };
+  const next = () => {
+    if (!bag.length) bag = pool.filter(c => c !== now).sort(() => Math.random() - .5);   // nobody comes back until all have been
+    now = bag.pop(); tries = []; over = ''; $('guess').value = ''; draw(); $('guess').focus({ preventScroll: true });
+  };
+  const end = how => {
+    over = how; run = how === 'won' ? run + 1 : 0;
+    if (run > best) { best = run; try { localStorage.setItem('guess-best', best); } catch {} }
+    draw(); $('go').focus({ preventScroll: true });
+  };
+  $('form').onsubmit = e => {
+    e.preventDefault();
+    if (over) return next();
+    const g = names.find(n => same(n, $('guess').value));
+    $('guess').setCustomValidity(!g ? 'Pick a name from the list' : tries.includes(g) ? 'Already tried' : '');
+    if (!$('guess').reportValidity()) return;
+    $('guess').value = '';
+    if (same(g, D[now.id].name)) return end('won');
+    tries.push(g);
+    tries.length > 4 ? end('lost') : draw();
+  };
+  $('guess').oninput = () => $('guess').setCustomValidity('');
+  $('skip').onclick = () => end('lost');
+  next();
+})();
+</script>
+</body>
+</html>
