@@ -19,7 +19,7 @@
 <div class="hero-strip">
   <div class="hero-eyebrow">Community Career</div>
   <h1 class="hero-title">Career Timeline</h1>
-  <p class="hero-sub">Every Formula 1 driver since 2024 and where they drove, race by race. Open a driver to see each spell in numbers. Think you know them all? <a href="/guess">Guess the driver</a> or <a href="/higher-lower">Higher or lower</a>.</p>
+  <p class="hero-sub">Every Formula 1 driver since 2024 and where they drove, race by race. Open a driver to see each spell in numbers. Formula 2 drivers have their own list. Think you know them all? <a href="/guess">Guess the driver</a> or <a href="/higher-lower">Higher or lower</a>.</p>
 </div>
 
 <main class="page-container" id="main-content">
@@ -30,7 +30,7 @@
   <div class="tm-view"><span>Show</span><div class="tabs2" id="tm-view" role="group" aria-label="What the blocks show"></div></div>
   <div class="tm-teams" id="tm-teams" role="group" aria-label="Highlight a team"></div>
   <div id="content"><div style="color:var(--text-muted)">Loading…</div></div>
-  <div class="tm-key"><span><i class="f1"></i>Formula 1 seat</span><span><i class="jr"></i>F2 or F3, in the colour of the academy</span><span><i class="role"></i>Team principal</span><span><i class="cvk"></i>Stood in for an absent driver</span><span class="rk"><i class="w"></i>Win</span><span class="rk"><i class="d"></i>Not classified</span><span class="rk">Taller bar, better finish</span></div>
+  <div class="tm-key"><span><i class="f1"></i>Formula 1 seat</span><span><i class="jr"></i>F2, or F3 in the colour of the academy</span><span><i class="role"></i>Team principal</span><span><i class="cvk"></i>Stood in for an absent driver</span><span class="rk"><i class="w"></i>Win</span><span class="rk"><i class="d"></i>Not classified</span><span class="rk">Taller bar, better finish</span></div>
 </main>
 
 <footer id="site-footer"></footer>
@@ -42,7 +42,7 @@
 
 async function init() {
   const data = await loadAll(), { db } = data, $ = id => document.getElementById(id);
-  const S = data.S.filter(x => !x.f2), box = $('content');
+  const S = data.S.filter(x => !x.f2), S2 = data.S.filter(x => x.f2), box = $('content');
   const seat = (x, id) => x.upcoming ? (x.s.driver_standings || []).find(r => r.driver === id)?.team : '';
 
   // Standing in: a short run in a seat whose regular driver has the race just before and the race just after it
@@ -58,10 +58,11 @@ async function init() {
   });
 
   // One cell per race; equal neighbours become one spell
-  function spells(id) {
-    const cells = S.flatMap((x, y) => {
+  function spells(id, list = S) {
+    const cells = list.flatMap(x => {
+      const y = x.year - S[0].year, f2 = db.drivers[id].seasons[x.year + '_f2'];
       const n = x.upcoming || !x.ev.length ? 2 : x.ev.length, half = i => y * 2 + (i < n / 2 ? 0 : 1);
-      const other = h => { const o = (OTHER[id] || []).find(o => h >= o[0] && h < o[1]); return o && { label: o[2], team: o[3] }; };
+      const other = h => { const o = (OTHER[id] || []).find(o => h >= o[0] && h < o[1]); return o && (o[2] === 'F2' && f2 ? { label: 'F2', team: f2.teams?.[0] || f2.team, academy: o[3] } : { label: o[2], team: o[3] }); };
       const l = Array.from({ length: n }, (_, i) => { const e = x.upcoming ? null : x.ev[i], r = e?.res.find(r => r.driver === id), sub = covers.find(v => v.id === id && v.x === x && i >= v.a && i <= v.b), t = sub ? '' : r?.team || seat(x, id); return { x, i, n, r, sub, sprint: e?.sprint, race: e?.race, f1: !!t, team: t }; });
       const on = l.filter(c => c.f1).map(c => c.i), a = on[0], b = on[on.length - 1];
       l.forEach((c, i) => {
@@ -74,48 +75,63 @@ async function init() {
       return l;
     });
     const out = [];
-    cells.forEach(c => { const p = out[out.length - 1]; if (p && p.f1 === c.f1 && p.team === c.team && p.label === c.label) p.c.push(c); else out.push({ f1: c.f1, team: c.team, label: c.label, c: [c] }); });
-    out.forEach(s => { s.w = s.c.reduce((n, c) => n + 1 / c.n, 0) / S.length * 100; s.t = tally(s.c.filter(c => c.r && !c.sub)); s.pts = s.c.reduce((n, c) => n + (c.sub ? 0 : c.r?.points || 0), 0); });
+    cells.forEach(c => { const p = out[out.length - 1]; if (p && p.f1 === c.f1 && p.team === c.team && p.label === c.label) p.c.push(c); else out.push({ f1: c.f1, team: c.team, label: c.label, academy: c.academy, c: [c] }); });
+    out.forEach(s => { s.w = s.c.reduce((n, c) => n + 1 / c.n, 0) / list.length * 100; s.t = tally(s.c.filter(c => c.r && !c.sub)); s.pts = s.c.reduce((n, c) => n + (c.sub ? 0 : c.r?.points || 0), 0); });
     return out;
   }
 
   const ids = [...new Set([...Object.keys(OTHER), ...S.flatMap(x => [...x.ev.flatMap(e => e.res.map(r => r.driver)), ...(x.upcoming ? x.s.driver_standings.map(r => r.driver) : [])])])];
   const LAST = ['so_33', 'ss_05'];   // always at the bottom, in this order
   const rows = [...ids.filter(id => !LAST.includes(id)), ...LAST].map(id => { const l = spells(id), end = l[l.length - 1]; return { id, d: db.drivers[id], l, now: end.f1, teams: new Set(l.filter(s => s.f1).map(s => s.team)), tp: l.some(s => s.label === 'TP'), titles: S.filter(x => x.s.champion_driver === id).length }; });
+  // F2 drivers who have not been in Formula 1 get a list of their own
+  const rows2 = Object.keys(db.drivers).filter(id => !ids.includes(id) && S2.some(x => x.ev.some(e => e.res.some(r => r.driver === id)) || seat(x, id)))
+    .map(id => { const l = spells(id, S2); return { id, d: db.drivers[id], l, now: l[l.length - 1].f1, teams: new Set(l.filter(s => s.f1).map(s => s.team)), titles: S2.filter(x => x.s.champion_driver === id).length }; });
   const next = S[S.length - 1].key;
-  const FILTERS = [['All', () => true], [next + ' grid', r => r.now], ['Changed teams', r => r.teams.size > 1], ['Team principals', r => r.tp], ['No longer racing', r => !r.now]];
+  const FILTERS = [['All', () => true], [next + ' grid', r => r.now], ['Changed teams', r => r.teams.size > 1], ['Team principals', r => r.tp], ['No longer racing', r => !r.now], ['F2', () => true]];
   let filter = 0, team = '', results = false;
 
   const short = t => db.teams[t]?.name || t;
-  const text = s => s.f1 ? short(s.team) : s.label === 'TP' ? `${short(s.team)} ${s.label}` : s.label;
+  const text = s => s.f1 || s.academy ? short(s.team) : s.label === 'TP' ? `${short(s.team)} ${s.label}` : s.label;
   const kind = s => s.f1 ? 'f1' : /^F[23]$/.test(s.label) ? 'jr' : s.team ? 'role' : 'off';
   const when = s => {
-    const a = s.c[0], b = s.c[s.c.length - 1], y = a.x.key, z = b.x.key, from = a.i ? a.race.flag : '', to = b.i < b.n - 1 && b.race ? b.race.flag : '';
+    const a = s.c[0], b = s.c[s.c.length - 1], y = a.x.year, z = b.x.year, from = a.i ? a.race.flag : '', to = b.i < b.n - 1 && b.race ? b.race.flag : '';
     if (y !== z) return `${from} ${y} to ${to} ${z}`;
     return from && to ? (a === b ? `${y}, ${from} only` : `${y}, ${from} to ${to}`) : from ? `${y}, from ${from}` : to ? `${y}, until ${to}` : y;
   };
   const subs = s => [...new Set(s.c.map(c => c.sub).filter(Boolean))];
   // Results view: one bar per race, taller for a better finish
   const races = s => `<em>${s.c.map(({ x, n, r }) => `<u class="${x.upcoming ? 'nx' : !r ? 'no' : !isN(r.pos) ? 'd' : r.pos === 1 ? 'w' : ''}" style="flex-grow:${100 / n}${r && isN(r.pos) ? `;height:${Math.max(8, (23 - r.pos) / 22 * 100)}%` : ''}"></u>`).join('')}</em>`;
-  const bar = s => `<i class="sp ${kind(s)}${subs(s).length ? ' has' : ''}${team && s.team !== team ? ' dim' : ''}" style="flex-grow:${s.w};--c:${db.teams[s.team]?.color || '#888'}" title="${esc(text(s))}">${results && s.f1 ? races(s) : ''}${s.f1 || kind(s) === 'role' ? `<img src="${getTeamSvg(s.team)}" alt="">` : ''}<span>${esc(kind(s) === 'role' ? s.label : text(s).replace(' by team', ''))}</span></i>`;
+  const bar = s => `<i class="sp ${kind(s)}${subs(s).length ? ' has' : ''}${team && s.team !== team && s.academy !== team ? ' dim' : ''}" style="flex-grow:${s.w};--c:${db.teams[s.team]?.color || '#888'}" title="${esc(text(s))}">${results && s.f1 ? races(s) : ''}${s.f1 || s.academy || kind(s) === 'role' ? `<img src="${getTeamSvg(s.team)}" alt="">` : ''}<span>${esc(kind(s) === 'role' ? s.label : s.academy || s.f1 && filter === F2 ? db.teams[s.team].short : text(s).replace(' by team', ''))}</span></i>`;
   const white = t => t ? `<img class="wl" src="${getTeamSvg(t)}" alt="">` : '';
   const chip = v => `<i class="cv${team && v.team !== team ? ' dim' : ''}" style="left:${(S.indexOf(v.x) + (v.a + v.b + 1) / 2 / v.x.ev.length) / S.length * 100}%;--c:${db.teams[v.team].color}" title="${esc(short(v.team))}, in for ${esc(db.drivers[v.who].name)}"><img src="${getTeamSvg(v.team)}" alt=""></i>`;
   const score = (t, pts) => `${t.races} ${t.races > 1 ? 'races' : 'race'}, ${t.wins + t.sprints} ${t.wins + t.sprints === 1 ? 'win' : 'wins'}, ${pts} ${pts === 1 ? 'point' : 'points'}`;
   const flags2 = v => v.a === v.b ? v.x.ev[v.a].race.flag : `${v.x.ev[v.a].race.flag} to ${v.x.ev[v.b].race.flag}`;
   const sub = v => { const c = v.x.ev.slice(v.a, v.b + 1).map(e => ({ sprint: e.sprint, r: e.res.find(r => r.driver === v.id) })); return `<li><span class="wh">${v.x.key}, ${flags2(v)}</span><b>${white(v.team)}<a href="/${v.team}">${esc(short(v.team))}</a> <small>in for ${esc(db.drivers[v.who].name)}</small></b><span>${score(tally(c), c.reduce((n, e) => n + (e.r.points || 0), 0))}</span></li>`; };
-  const line = s => `<li><span class="wh">${when(s)}</span><b>${white(s.team)}${s.team && kind(s) !== 'jr' ? `<a href="/${s.team}">${esc(text(s))}</a>` : esc(text(s)) + (s.team ? ` <small>${esc(short(s.team))} academy</small>` : '')}</b><span>${s.f1 && s.t.races ? `${score(s.t, s.pts)}` : s.f1 ? 'Signed' : ''}</span></li>`;
+  const line = s => `<li><span class="wh">${when(s)}</span><b>${white(s.team)}${s.academy ? `<a href="/${s.team}">${esc(text(s))}</a> <small>F2, ${esc(short(s.academy))} academy</small>` : s.team && kind(s) !== 'jr' ? `<a href="/${s.team}">${esc(text(s))}</a>` : esc(text(s)) + (s.team ? ` <small>${esc(short(s.team))} academy</small>` : '')}</b><span>${s.f1 && s.t.races ? `${score(s.t, s.pts)}` : s.f1 ? 'Signed' : ''}</span></li>`;
+
+  // The principals get a row per team instead of a row per driver
+  const at = n => FILTERS.findIndex(f => f[0] === n), TP = at('Team principals'), F2 = at('F2'), years = Object.keys(PRINCIPALS);
+  const person = n => { const d = Object.values(db.drivers).find(d => d.name.trim() === n); return d ? `<a href="${drvHref(d)}">${esc(n)}</a>` : esc(n); };
+  const principals = q => {
+    const l = Object.keys(db.teams).filter(t => years.some(y => PRINCIPALS[y][t]) && (!team || t === team) && (short(t) + ' ' + years.map(y => PRINCIPALS[y][t] || '').join(' ')).toLowerCase().includes(q));
+    const cells = t => years.map((y, i) => { const n = PRINCIPALS[y][t]; if (i && n && n === PRINCIPALS[years[i - 1]][t]) return '';   // drawn as one block with the year before
+      let w = 1; while (n && PRINCIPALS[years[i + w]]?.[t] === n) w++;
+      return n ? `<i class="sp f1" style="flex-grow:${w}">${white(t)}<span>${person(n)}</span></i>` : '<i class="sp"></i>'; }).join('');
+    return `<div class="tm-head"><span>${l.length} teams</span><div>${years.map(y => `<a href="/${y}">${y}</a>`).join('')}</div></div>${l.map(t => `<div class="tm tp" style="--c:${db.teams[t].color}"><span class="nm"><a href="/${t}">${esc(short(t))}</a></span><span class="ln" style="--n:${years.length}">${cells(t)}</span></div>`).join('') || '<p>No team principal matches.</p>'}`;
+  };
 
   function draw() {
     const q = $('tm-search').value.trim().toLowerCase(), open = new Set([...box.querySelectorAll('details[open]')].map(e => e.id));
-    const l = rows.filter(r => FILTERS[filter][1](r) && r.d.name.toLowerCase().includes(q) && (!team || r.l.some(s => s.team === team) || covers.some(v => v.id === r.id && v.team === team)));
-    box.innerHTML = `<div class="tm-head"><span>${l.length} drivers</span><div>${S.map(x => `<a href="/${x.key}">${x.key}</a>`).join('')}</div></div>${l.map(r => `<details class="tm" id="${r.id}"${open.has(r.id) ? ' open' : ''}><summary><span class="nm${r.now ? '' : ' gone'}">${r.d.flag_emoji || ''} <a href="${drvHref(r.d)}">${esc(r.d.name)}</a>${'<img class="wdc" src="/assets/WDC.svg" alt="World champion">'.repeat(r.titles)}</span><span class="ln" style="--n:${S.length}">${r.l.map(bar).join('')}${covers.filter(v => v.id === r.id).map(chip).join('')}</span></summary><ul>${r.l.map(s => (s.f1 || s.label ? line(s) : '') + subs(s).map(sub).join('')).join('')}</ul></details>`).join('') || '<p>No driver matches.</p>'}`;
-    document.body.classList.toggle('tm-res', results);
+    const list = filter === F2 ? rows2 : rows, l = list.filter(r => FILTERS[filter][1](r) && r.d.name.toLowerCase().includes(q) && (!team || r.l.some(s => s.team === team || s.academy === team) || covers.some(v => v.id === r.id && v.team === team)));
+    box.innerHTML = filter === TP ? principals(q) : `<div class="tm-head"><span>${l.length} drivers</span><div>${(filter === F2 ? S2 : S).map(x => `<a href="/${x.key}">${x.year}</a>`).join('')}</div></div>${l.map(r => `<details class="tm" id="${r.id}"${open.has(r.id) ? ' open' : ''}><summary><span class="nm${r.now ? '' : ' gone'}">${r.d.flag_emoji || ''} <a href="${drvHref(r.d)}">${esc(r.d.name)}</a>${(filter === F2 ? '<img class="wdc" src="/assets/F2C.svg" alt="F2 champion">' : '<img class="wdc" src="/assets/WDC.svg" alt="World champion">').repeat(r.titles)}</span><span class="ln" style="--n:${(filter === F2 ? S2 : S).length}">${r.l.map(bar).join('')}${covers.filter(v => v.id === r.id).map(chip).join('')}</span></summary><ul>${r.l.map(s => (s.f1 || s.label ? line(s) : '') + subs(s).map(sub).join('')).join('')}</ul></details>`).join('') || '<p>No driver matches.</p>'}`;
+    document.body.classList.toggle('tm-res', results && filter !== TP);
+    document.querySelector('.tm-view').hidden = document.querySelector('.tm-key').hidden = filter === TP;
     $('tm-view').innerHTML = ['Teams', 'Results'].map((n, i) => `<button aria-pressed="${results === !!i}">${n}</button>`).join('');
     $('tm-filter').innerHTML = FILTERS.map(([n], i) => `<button aria-pressed="${i === filter}" data-i="${i}">${n}</button>`).join('');
-    $('tm-teams').innerHTML = Object.keys(db.teams).filter(t => rows.some(r => r.teams.has(t))).map(t => `<button aria-pressed="${t === team}" data-t="${t}" title="${esc(short(t))}" aria-label="${esc(short(t))}" style="--c:${db.teams[t].color}"><img src="${logo(t)}" alt=""></button>`).join('');
+    $('tm-teams').innerHTML = Object.keys(db.teams).filter(t => filter === TP ? years.some(y => PRINCIPALS[y][t]) : list.some(r => r.teams.has(t))).map(t => `<button aria-pressed="${t === team}" data-t="${t}" title="${esc(short(t))}" aria-label="${esc(short(t))}" style="--c:${db.teams[t].color}"><img src="${logo(t)}" alt=""></button>`).join('');
     window.twemoji?.parse(box, { folder: 'svg', ext: '.svg' });
   }
-  $('tm-filter').onclick = e => { const b = e.target.closest('button'); if (b) { filter = +b.dataset.i; draw(); } };
+  $('tm-filter').onclick = e => { const b = e.target.closest('button'); if (b) { const i = +b.dataset.i; if ([i, filter].some(f => f === TP || f === F2)) team = ''; filter = i; draw(); } };
   $('tm-view').onclick = e => { const b = e.target.closest('button'); if (b) { results = b.textContent === 'Results'; draw(); } };
   $('tm-teams').onclick = e => { const b = e.target.closest('button'); if (b) { team = team === b.dataset.t ? '' : b.dataset.t; draw(); } };
   $('tm-search').oninput = draw;

@@ -38,3 +38,9 @@ const OTHER = {
   cp_02: [[0, 4, 'F3', 'red_bull'], [4, 6, 'F2', 'red_bull']],
   ss_05: [[3, 8, 'Retired']],
 };
+
+// Who ran each team, by season. There were no team principals before 2026; a team without an entry had none that year.
+const PRINCIPALS = {
+  2026: { red_bull: 'Julien Feuer', ferrari: 'Shane Onim', mclaren: 'Colin Hongnoi', mercedes: 'CM Design', alpine: 'Andrei Hagi', williams: 'Jack TEF', haas: 'Jack Stone', audi: 'Ethan Audi' },
+  2027: { red_bull: 'Julien Feuer', ferrari: 'Gunner Tai', mclaren: 'Colin Hongnoi', mercedes: 'Jonatan Christensen', aston_martin: 'Kevin Moore', alpine: 'Andrei Hagi', williams: 'Ignacio Urreta', vcarb: 'Luke Johnson', haas: 'Jack Stone', audi: 'Ethan Audi' },
+};
