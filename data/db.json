@@ -22,7 +22,7 @@
       "name": "McLaren",
       "color": "#FF8000",
       "short": "McLaren",
-      "team_principal": "Colin Hongnoi",
+      "team_principal": "Colin Norris",
       "secondary_color": "#47C7FC"
     },
     "mercedes": {
@@ -1481,7 +1481,7 @@
       "flag": "cz"
     },
     "ch_39": {
-      "name": "Colin Hongnoi",
+      "name": "Colin Norris",
       "number": 39,
       "flag_emoji": "🇧🇪",
       "academy": "mclaren",
