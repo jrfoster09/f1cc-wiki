@@ -17,6 +17,7 @@
     ['records', '/records', 'Records'],
     ['elo', '/elo', 'ELO'],
     ['fantasy', '/fantasy-home', 'Fantasy'],
+    ['games', '/games', 'Games'],
     ['radio', '/radio', 'Radio Card'],
     ['absolute-data', '/absolute-data', 'Absolute Data'],
   ];

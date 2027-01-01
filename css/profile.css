@@ -196,3 +196,8 @@ div.pts { display: flex; flex-wrap: wrap; gap: 12px; --k: 1px; } div.pts.big { -
 .hl-n { position: absolute; right: 18px; bottom: 16px; font: 900 90px/1 var(--font-display); color: #fff; opacity: .16; }
 .hl-say { min-height: 30px; margin: 14px 0; font: 800 20px var(--font-display); } .hl-say.won { color: var(--gold); } .hl-go { display: flex; gap: 10px; } .hl-go button { min-width: 130px; min-height: 48px; justify-content: center; cursor: pointer; }
 @media (max-width: 760px) { .hl { gap: 8px; } .hl-c { min-height: 200px; padding: 16px 12px; } .hl-c strong { font-size: 16px; } .hl-c > b { font-size: 42px; } .hl-n { font-size: 54px; right: 10px; } .hl-go button { flex: 1; } }
+
+/* Games */
+.gm { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.gm-c { display: flex; flex-direction: column; gap: 6px; padding: 24px; border-top: 4px solid var(--c); border-radius: 24px 0; corner-shape: bevel; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 30%, var(--navy-mid)), var(--navy-mid)); color: var(--text-secondary); text-decoration: none; } .gm-c:hover { filter: brightness(1.15); }
+.gm-p { display: flex; align-items: center; gap: 14px; height: 90px; margin-bottom: 8px; font-size: 20px; } .gm-p img { width: 56px; height: 40px; object-fit: contain; } .gm-p b { font: 900 60px/1 var(--font-display); color: var(--text-primary); } .gm-c strong { font: 900 24px var(--font-display); color: var(--text-primary); }

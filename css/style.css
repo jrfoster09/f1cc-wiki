@@ -185,6 +185,8 @@ body {
   transition: background 0.12s ease;
 }
 
+@media (min-width: 701px) and (max-width: 1300px) { .nav-row a { padding-inline: 0.45rem; } }
+
 .nav-row a:hover,
 .nav-link:hover,
 .nav-row a.active,
