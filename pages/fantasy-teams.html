@@ -40,8 +40,8 @@
 <script src="/js/core.js"></script>
 <script src="/js/profile.js"></script>
 <script>
-// Discord name → the driver they race as, or the team they are principal of. Their fantasy points count for that team.
-const MEMBERS = { ernygen: 'ea_18', george_mcl: 'gk_07', jacktef2009: 'jt_94', mtndeweyjr: 'lw_81', codecoffe: 'mercedes', '.eggy_.': 'aston_martin', gangsta_playz_2: 'vcarb', wauhyx: 'lw_57' };
+// Discord name → the driver they race as, or the team they are principal of. Their fantasy points count for that team. Filled by fantasy_members.py every hour.
+let MEMBERS = {};
 
 // Scores of the season so far. `lineups`: one row per player and locked weekend. Weekend n is column n of the stats.
 // A player's weekend = their 7 picks, the boosted driver twice. A team's weekend = the average of its players who had a
@@ -72,7 +72,8 @@ function scoreLeague(P, lineups, teamOf) {
   const box = document.getElementById('teams');
   const fail = t => { box.innerHTML = `<div class="elo-empty">${t}</div>`; };
   const get = (u, o) => fetch(u, { cache: 'no-cache', ...o }).then(r => (r.ok ? r.json() : null)).catch(() => null);
-  const [db, P] = await Promise.all([get('/data/db.json'), get('/data/fantasy_prices.json')]);
+  const [db, P, who] = await Promise.all([get('/data/db.json'), get('/data/fantasy_prices.json'), get('/data/fantasy_members.json')]);
+  MEMBERS = who || {};
   if (!db || !P) return fail('Could not load fantasy data.');
   // publishable key, same as fantasy.html: safe in the browser, the table is read-all / write-own
   const rest = path => get(`https://wqruqkvtzumlrpsevgrz.supabase.co/rest/v1/${path}&season=eq.${P.season}`,

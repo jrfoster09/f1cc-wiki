@@ -30,10 +30,16 @@ jobs:
       - name: Run ELO engine
         run: python elo.py
 
+      - name: Link new fantasy players
+        run: python fantasy_members.py
+        continue-on-error: true   # Discord or Supabase being down must not stop the results
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+
       - name: Commit updated JSON files
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/races_2026.json data/races_2026_f2.json data/db.json data/elo.json
+          git add data/races_2026.json data/races_2026_f2.json data/db.json data/elo.json data/fantasy_members.json
           git diff --staged --quiet || git commit -m "Auto: sync F1 + F2 from Google Sheets"
           git push
