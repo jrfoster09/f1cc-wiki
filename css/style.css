@@ -2302,6 +2302,9 @@ body.f2-theme .lbl,
   letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-muted);
 }
 .fx-cap-val { color: var(--text-primary); font-size: 0.85rem; }
+.fx-cap-bar { height: 8px; background: var(--navy-light); border-radius: 4px; overflow: hidden; }
+.fx-cap-fill { height: 100%; width: 0; background: var(--blue-accent); transition: width 0.25s, background 0.25s; }
+.fx-cap-bar.low .fx-cap-fill { background: var(--gold); }
 .fx-team-proj { display: flex; flex-direction: column; align-items: flex-end; }
 .fx-proj-lbl {
   font-family: var(--font-display); font-size: 0.62rem; font-weight: 800;

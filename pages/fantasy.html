@@ -40,6 +40,9 @@
           <span>Cost cap remaining</span>
           <span class="fx-cap-val" id="cap-remaining">$100.0M</span>
         </div>
+        <div class="fx-cap-bar" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" id="cap-bar">
+          <div class="fx-cap-fill" id="cap-fill"></div>
+        </div>
       </div>
       <div class="fx-team-proj">
         <span class="fx-proj-lbl">Projected / race</span>
@@ -265,7 +268,9 @@
 
     const used = spent(), left = BUDGET - used;
     document.getElementById('cap-remaining').textContent = money(left);
-    document.getElementById('cap-remaining').style.color = left < 5 ? 'var(--gold)' : '';
+    document.getElementById('cap-fill').style.width = Math.min(100, used / BUDGET * 100) + '%';
+    document.getElementById('cap-bar').setAttribute('aria-valuenow', Math.round(used));
+    document.getElementById('cap-bar').classList.toggle('low', left < 5);
 
     const proj = team.drivers.reduce((s, id) => s + byId('drivers', id).score_per_race * (team.boost === id ? 2 : 1), 0)
                + team.constructors.reduce((s, id) => s + byId('constructors', id).score_per_race, 0);

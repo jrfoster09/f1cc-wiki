@@ -60,7 +60,7 @@ async function init() {
   const card = p => { const l = m.all.filter(e => e.r.driver === p.id); return `<a class="dc" href="${drvHref(p)}"><div class="no">${raceNum(id, p.seasons?.[cur.key]?.number || p.number)}</div><span>${p.flag_emoji || ''} ${esc(nameParts(p)[0])}</span><b>${surname(p)}</b>${l.length ? stats([['Races', l.length], ['Wins', l.filter(e => e.r.pos === 1).length], ['Points', l.reduce((n, e) => n + (e.r.points || 0), 0)]]) : '<span>New to the team</span>'}</a>`; };
   const runs = m.raced.flatMap(x => x.run), first = (t, f) => { const e = runs.find(f); return e && [t, e]; };
   const ms = milestones(runs, [first('First points', e => e.r.points > 0), first('First podium', e => e.r.pos <= 3), first('First pole', e => e.r.quali_pos === 1), first('First win', e => e.r.pos === 1), first('First one-two', e => e.r.pos === 1 && e.cars.some(r => r.pos === 2))], db, m.titles.map(k => ({ key: k, points: m.seasons.find(x => x.key === k)?.row?.points || 0 })));
-  const line = m.seasons.filter(x => x.row && !x.upcoming).map(x => ({ k: label(x.key), v: x.row.pos }));
+  const line = m.seasons.filter(x => x.row && !x.upcoming).map(x => ({ k: label(x.key), v: x.row.pos })), max = Math.max(1, ...m.roster.map(p => p.points));
   const at = p => m.seasons.findIndex(x => p.by[x.key]), span = [...m.roster].sort((a, b) => at(a) - at(b) || b.races - a.races);
   // The team's reserve and its academy drivers in the newest F2 season, then the academy drivers who moved up to F1
   const f2 = data.S.filter(x => x.f2), f1 = data.S.filter(x => !x.f2), rows = x => x?.s.driver_standings || [], of = (x, d) => rows(x).find(y => y.driver === d);
@@ -79,7 +79,7 @@ async function init() {
   const overview = `${sec(`${label(cur.key)} drivers`, `<div class="two">${cur.drivers.map(card).join('')}</div>`, '<small>races and points for this team</small>')}
     ${nextUp}
     ${ms ? sec('Milestones', ms) : ''}
-    ${runs.length ? `<div class="two">${line.length > 1 ? sec('Championship place', `<div class="cut pad">${posLine(line)}</div>`) : ''}${sec('Points by driver', `<div class="cut pad">${m.roster.filter(p => p.points).slice(0, 5).map(p => `<div class="rs"><div><a href="${drvHref(p)}">${p.flag_emoji || ''} ${esc(p.name)}</a><small>${p.races} races, ${p.wins} wins</small></div><b>${p.points}</b></div>`).join('')}</div>`)}</div>` : ''}
+    ${runs.length ? `<div class="two">${line.length > 1 ? sec('Championship place', `<div class="cut pad">${posLine(line)}</div>`) : ''}${sec('Points by driver', `<div class="cut pad">${m.roster.filter(p => p.points).slice(0, 5).map(p => `<div class="rs"><div><a href="${drvHref(p)}">${p.flag_emoji || ''} ${esc(p.name)}</a><small>${p.races} races, ${p.wins} wins</small></div><i style="width:${p.points / max * 100}%"></i><b>${p.points}</b></div>`).join('')}</div>`)}</div>` : ''}
     ${sec('Who drove when', `<div class="cut pad scroll"><div class="ga" style="grid-template-columns:auto repeat(${m.seasons.length}, minmax(76px, 1fr))"><div></div>${m.seasons.map(x => `<div class="y">${label(x.key)}</div>`).join('')}${span.map(p => `<div><a href="${drvHref(p)}">${p.flag_emoji || ''} ${esc(p.name)}</a></div>${m.seasons.map(x => { const y = p.by[x.key]; return `<div class="${y ? 'on' : 'of'}">${y ? x.upcoming ? 'Signed' : y.points + ' pts' : ''}</div>`; }).join('')}`).join('')}</div></div>`)}
     ${best(m.all)}`;
 
