@@ -37,7 +37,7 @@ async function init() {
     const f1 = ev.filter(e => !e.x.f2), last = f1.filter(e => !e.sprint).pop() || ev[ev.length - 1];
     return last && { id, ev, f1, weekends, up, name: last.name.replace(' · Sprint', ''), flag: last.flag, circuit: up?.circuit || ev.map(e => e.circuit).sort((a, b) => b.length - a.length)[0] };
   }).filter(Boolean);
-  const slug = decodeURIComponent(location.pathname.split('/').pop().replace(/\.html$/, '')), t = tracks.find(t => t.id === (new URLSearchParams(location.search).get('id') || slug));
+  const slug = decodeURIComponent(location.pathname.split('/').pop().replace(/\.html$/, '')), t = tracks.find(t => t.id === (new URLSearchParams(location.search).get('id') || (slug.toLowerCase() === 'babi' ? 'yas_marina' : slug)));   // /babi: the Abu Babi joke has its own address
   const small = t => `<a class="hm-race" href="/${t.id}">${trackMap(t.circuit)}<strong class="xn">${t.flag} ${esc(t.name)}</strong></a>`;
   const list = l => `<div class="cz-all">${l.map(small).join('')}</div>`;
 

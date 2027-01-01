@@ -90,6 +90,8 @@ def main():
     for path in glob.glob('assets/tracks/*.svg'):
         shutil.copy('pages/circuits.html', f'{os.path.splitext(os.path.basename(path))[0]}.html')
 
+    shutil.copy('pages/circuits.html', 'babi.html')   # Yas Marina's second address
+
     # 6. One page per race (/2026_Monaco_GP); race.html reads the race from its address
     for key, season in db.get('seasons', {}).items():
         if os.path.exists(f'data/races_{key}.json'):
