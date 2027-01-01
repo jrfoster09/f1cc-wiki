@@ -51,8 +51,8 @@ function career(id, { db, S }) {
     const y = (x.year - first) * 2, runs = x.ev.map(e => e.res.find(r => r.driver === id)?.team);
     (own.teams || [own.team]).filter(Boolean).forEach(team => steps.push({ at: y + 2 * Math.max(0, runs.indexOf(team)) / (x.ev.length || 1), year: +x.year, team, label: '' }));
   });
-  // junior years are only a label there; the F2 seasons we have results for are already in
-  (OTHER[id] || []).forEach(([from, , label, team]) => { if (label !== 'F2') steps.push({ at: from, year: first + Math.floor(from / 2), team, label }); });
+  // F2 seasons are already in from their results; F3 and spells without a seat give nothing to guess by
+  (OTHER[id] || []).forEach(([from, , label, team]) => { if (!['F2', 'F3', 'Free agent', 'Dropped by team'].includes(label)) steps.push({ at: from, year: first + Math.floor(from / 2), team, label }); });
   steps.sort((a, b) => a.at - b.at);
   return steps.filter((s, i) => !i || s.team !== steps[i - 1].team || s.label !== steps[i - 1].label);
 }
