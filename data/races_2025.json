@@ -2079,9 +2079,9 @@
     {
       "round": 13,
       "id": "aus_r13",
-      "name": "Australian Grand Prix",
-      "flag": "🇦🇺",
-      "circuit": "Albert Park",
+      "name": "Austrian Grand Prix",
+      "flag": "🇦🇹",
+      "circuit": "Red Bull Ring",
       "date": "2025",
       "sprint": false,
       "status": "complete",
@@ -5025,6 +5025,7 @@
       "circuit": "Yas Marina",
       "date": "2025",
       "sprint": false,
+      "double_points": true,
       "status": "complete",
       "results": [
         {

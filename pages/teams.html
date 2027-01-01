@@ -47,7 +47,7 @@ async function init() {
   const card = ({ id, m, f2, name, points, wins, podiums, titles }) => {
     const cur = m.seasons[m.seasons.length - 1], now = cur.key === S.filter(x => x.f2 === f2).pop().key;
     const who = now ? cur.drivers.slice(0, 2).map(p => `<span>${p.flag_emoji || ''} ${esc(p.name)}</span>`).join('') : `<span>Raced ${m.seasons[0].year === cur.year ? cur.year : `${m.seasons[0].year} to ${cur.year}`}</span>`;
-    return `<a class="dc" style="--c:${m.team.color}" href="/team?id=${id}"><img class="lg" src="${logo(id)}" alt=""><b>${esc(name)}</b><div class="who">${who}</div>
+    return `<a class="dc" style="--c:${m.team.color}" href="/${id}"><img class="lg" src="${logo(id)}" alt=""><b>${esc(name)}</b><div class="who">${who}</div>
       ${stats([['Points', points], ['Wins', wins], ['Podiums', podiums], ['Titles', titles ? `<span class="won">${titles}</span>` : 0]])}<div class="cw"><img class="car" src="${id === 'kick_sauber' ? carSrc(id, '2025') : carSrc(id, '2026')}" alt="" loading="lazy" onerror="this.remove()"></div></a>`;
   };
   const draw = () => {

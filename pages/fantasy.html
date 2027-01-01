@@ -34,7 +34,7 @@
   <!-- Team builder -->
   <section class="fx-team" aria-label="My team">
     <div class="fx-team-head">
-      <div class="fx-team-title">My Team</div>
+      <input class="fx-team-title fx-name" id="team-name" maxlength="24" placeholder="Name your team" aria-label="Team name" autocomplete="off" spellcheck="false" oninput="team.name = this.value; save()">
       <div class="fx-cap">
         <div class="fx-cap-labels">
           <span>Cost cap remaining</span>
@@ -99,7 +99,7 @@
 <script>
   const BUDGET = 100, MAX_D = 5, MAX_C = 2;
   let PRICES = null, tab = 'drivers', sortKey = 'price', sortDir = -1;
-  let team = { drivers: [], constructors: [], boost: null };
+  let team = { name: '', drivers: [], constructors: [], boost: null };
   let storeKey = 'f1cc_fantasy';
 
   const byId = (kind, id) => PRICES[kind].find(x => x.id === id);
@@ -116,7 +116,7 @@
   // ── Supabase (Discord login + saved teams) ─────────────────────────────────
   // publishable key: safe in the browser, fantasy_teams has RLS (read all, write own row)
   const SB = window.supabase?.createClient('https://wqruqkvtzumlrpsevgrz.supabase.co', 'sb_publishable_4_3qcPHzSR0yfKae8_eeqw_QzLkMdJs');
-  let user = null, saveTimer = null, saveState = 'local', locked = null, nextLock = null;   // locked: ids of my last locked team
+  let user = null, saveTimer = null, saveState = 'local', noNames = false, locked = null, nextLock = null;   // locked: ids of my last locked team
 
   function signIn() {
     // core.js strips .html from the URL; the local python server needs it back to serve the page
@@ -135,7 +135,7 @@
       return;
     }
     const m = user.user_metadata || {};
-    const status = { saving: 'Saving…', saved: '✓ Saved', error: 'Save failed — retrying on next change', local: '' }[saveState];
+    const status = { saving: 'Saving…', saved: noNames && team.name.trim() ? '✓ Picks saved, name only in this browser' : '✓ Saved', error: 'Save failed — retrying on next change', local: '' }[saveState];
     const rules = [locked && `Transfers left: ${Math.max(0, transfersLeft())}`,
       nextLock && `Round ${nextLock.round} locks ${new Date(nextLock.locks_at).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`].filter(Boolean).join(' · ');
     el.innerHTML = `${m.avatar_url ? `<img class="fx-avatar" src="${m.avatar_url}" alt="">` : ''}
@@ -148,10 +148,10 @@
   async function saveRemote() {
     saveState = 'saving'; renderAuth();
     // shortcut: the cost cap is checked in the browser only (size and transfers also in the database); add a server check before a real leaderboard
-    const { error } = await SB.from('fantasy_teams').upsert({
-      user_id: user.id, season: PRICES.season,
-      drivers: team.drivers, constructors: team.constructors, boost: team.boost,
-    });
+    const row = { user_id: user.id, season: PRICES.season, drivers: team.drivers, constructors: team.constructors, boost: team.boost };
+    const put = r => SB.from('fantasy_teams').upsert(r);
+    let { error } = await put(noNames ? row : { ...row, team_name: team.name.trim() || null });
+    if (error?.code === 'PGRST204') { noNames = true; ({ error } = await put(row)); }   // the team_name column is not in the database yet: save the picks anyway
     saveState = error ? 'error' : 'saved';
     renderAuth();
   }
@@ -166,10 +166,13 @@
 
   async function loadRemote() {
     await loadLocks();
-    const { data, error } = await SB.from('fantasy_teams').select('drivers,constructors,boost')
+    const { data, error } = await SB.from('fantasy_teams').select('*')
       .eq('user_id', user.id).eq('season', PRICES.season).maybeSingle();
     if (error) return;
-    if (data) { applyTeam(data); localStorage.setItem(storeKey, JSON.stringify(team)); }
+    if (data) {
+      applyTeam({ ...data, name: data.team_name || team.name }); localStorage.setItem(storeKey, JSON.stringify(team));
+      if (team.name.trim() && data.team_name === null) await saveRemote();   // named here before the database could keep it
+    }
     else if (team.drivers.length || team.constructors.length) await saveRemote();  // first login: keep the local team
     saveState = data ? 'saved' : saveState;
   }
@@ -182,6 +185,8 @@
   }
 
   function applyTeam(t) {
+    team.name = String(t.name || '').slice(0, 24);
+    document.getElementById('team-name').value = team.name;
     // drop assets that no longer exist in the price list
     team.drivers = (t.drivers || []).filter(id => byId('drivers', id)).slice(0, MAX_D);
     team.constructors = (t.constructors || []).filter(id => byId('constructors', id)).slice(0, MAX_C);
@@ -219,7 +224,7 @@
   }
 
   function setBoost(id) { team.boost = team.boost === id ? null : id; save(); renderTeam(); }
-  function resetTeam() { team = { drivers: [], constructors: [], boost: null }; save(); renderAll(); }
+  function resetTeam() { team = { name: team.name, drivers: [], constructors: [], boost: null }; save(); renderAll(); }
 
   // projected price move after one race at last season's average (fantasy.py → trend)
   function trendHtml(t) {

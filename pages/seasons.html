@@ -24,7 +24,7 @@
 
 <main class="page-container" id="main-content">
   <div id="content"><div style="color:var(--text-muted)">Loading…</div></div>
-  <p class="credit">2024 and 2025 car photos &copy;&#xFE0E; Formula One and the teams. This project is unofficial and is not associated with Formula 1.</p>
+  <p class="credit">2024 and 2025 F1 car photos &copy;&#xFE0E; Formula One and the teams. This project is unofficial and is not associated with Formula 1.</p>
 </main>
 
 <footer id="site-footer"></footer>
@@ -35,17 +35,17 @@
 async function init() {
   const { db, S } = await loadAll(), box = document.getElementById('content');
   const mark = t => `<img class="wl" src="${getTeamSvg(t)}" alt="">`, short = t => esc(db.teams[t].short);
-  const year = (x, note) => `<div class="y"><a class="go" href="/season?year=${x.key}">${x.year}</a><small>${note}</small></div>`;
+  const year = (x, note) => `<div class="y"><a class="go" href="/${x.key}">${x.year}</a><small>${note}</small></div>`;
   const next = x => { const c = x.s.calendar?.[0], n = seasonWeekends(x.s, []).length;
-    return `<article class="sn up">${year(x, n ? `${n} rounds` : 'Calendar to come')}<div class="grid10"><small>${c ? `Starts with the ${esc(c.name)}` : 'The grid is set'}</small><div>${x.s.constructor_standings.map(r => `<a href="/team?id=${r.team}" title="${esc(db.teams[r.team].name)}">${mark(r.team)}</a>`).join('')}</div></div></article>`; };
+    return `<article class="sn up">${year(x, n ? `${n} rounds` : 'Calendar to come')}<div class="grid10"><small>${c ? `Starts with the ${esc(c.name)}` : 'The grid is set'}</small><div>${x.s.constructor_standings.map(r => `<a href="/${r.team}" title="${esc(db.teams[r.team].name)}">${mark(r.team)}</a>`).join('')}</div></div></article>`; };
   const card = x => {
     if (x.upcoming) return next(x);
     const [a, b] = x.s.driver_standings, [c, d] = x.s.constructor_standings, champ = db.drivers[a.driver], over = db.drivers[b.driver], live = x.s.status === 'live';
     const gps = x.ev.some(e => !e.sprint) ? x.ev.filter(e => !e.sprint) : x.ev, won = gps.map(e => ({ e, w: e.res.find(r => r.pos === 1) })).filter(o => o.w);
-    const car = x.f2 && x.year !== '2026' ? '' : carSrc(a.team, x.year);
+    const car = carSrc(a.team, x.key);
     return `<article class="sn" style="--c:${db.teams[a.team].color}">${year(x, `${gps.length} rounds, ${new Set(won.map(o => o.w.driver)).size} winners`)}
-      <div class="ch"><img class="cup" src="/assets/WDC.svg" alt="${live ? 'Drivers leader' : 'Drivers champion'}"><div><b>${champ.flag_emoji || ''} <a href="${drvHref(champ)}">${esc(champ.name)}</a></b><small>${a.points} points, ${a.points - b.points} ahead of ${esc(over.name)}</small></div></div>
-      <div class="ch"><img class="cup" src="/assets/WCC.svg" alt="${live ? 'Constructors leader' : 'Constructors champion'}"><div><b>${mark(c.team)}<a href="/team?id=${c.team}">${short(c.team)}</a></b><small>${c.points} points, ${c.points - d.points} ahead of ${short(d.team)}</small></div></div>
+      <div class="ch"><img class="cup" src="${cup(x.key)}" alt="${live ? 'Drivers leader' : 'Drivers champion'}"><div><b>${champ.flag_emoji || ''} <a href="${drvHref(champ)}">${esc(champ.name)}</a></b><small>${a.points} points, ${a.points - b.points} ahead of ${esc(over.name)}</small></div></div>
+      <div class="ch"><img class="cup" src="${cup(x.key, true)}" alt="${live ? 'Constructors leader' : 'Constructors champion'}"><div><b>${mark(c.team)}<a href="/${c.team}">${short(c.team)}</a></b><small>${c.points} points, ${c.points - d.points} ahead of ${short(d.team)}</small></div></div>
       ${car ? `<img class="car" src="${car}" alt="" loading="lazy" onerror="this.remove()">` : ''}
       <div class="rib">${won.map(({ e, w }) => `<a href="${raceHref(e)}" style="--c:${db.teams[w.team].color}" title="${esc(e.name)}: ${esc(db.drivers[w.driver].name)}, ${short(w.team)}">${mark(w.team)}</a>`).join('')}</div>${x.s.note ? `<small class="nt">${esc(x.s.note)}</small>` : ''}</article>`;
   };

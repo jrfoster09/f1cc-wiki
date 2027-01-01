@@ -1,0 +1,19 @@
+/* TRIAL 2: the Formula1 font for titles and names, slanted Cardemir for the F2 numbers, Barlow for the rest. To undo: delete this file and its line in js/head.js. */
+@font-face { font-family: 'F1 Bold'; font-weight: 100 900; src: url('/assets/fonts/Formula1-Bold_web_0.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Cardemir Timing'; font-weight: 100 900; src: url('/assets/fonts/cardemir/Cardemir-Timing.woff2') format('woff2'); font-display: swap; }
+
+/* Normal-width Barlow: the semi condensed one looks squeezed next to the wide titles */
+:root, body, .f2-theme, .f2-scope, [data-series="f2"] { --font-display: "Barlow", sans-serif !important; --font-wide: "Barlow", sans-serif !important; --font-f2-display: "Barlow", sans-serif; --font-mono: "Barlow", sans-serif; }
+
+/* Page titles */
+.hero-title, .hm-hero h1, .fl-hero h1 { font-family: 'F1 Bold', sans-serif !important; text-transform: none !important; letter-spacing: 0 !important; }
+.hero-title { font-size: clamp(1.6rem, 4.6vw, 2.8rem); } .hm-hero h1, .fl-hero h1 { font-size: clamp(38px, 5.4vw, 64px) !important; }
+
+/* Driver and team names on cards, and section headings */
+.dc b, .hero h1, .a-d .nm, .a-head b, .sec h2, .xn, .hm-t { font-family: 'F1 Bold', sans-serif !important; text-transform: none !important; }
+.hero h1 .fn { font-family: var(--font-body) !important; }
+.dc b { font-size: 21px; } .teams:not(.drv) .dc b { font-size: 19px; } .a-d .nm, .a-head b, .sec h2 { font-size: 19px !important; } .hero h1 { font-size: clamp(28px, 4.6vw, 48px); }
+
+/* F2 numbers; the F1 teams have their own digits as pictures */
+.dc .no, .a-num, .hero .big, .tc .n, .sr .no, .ss-team .no { font-family: 'Cardemir Timing', sans-serif !important; }
+.hero-title { line-height: 1.15; }

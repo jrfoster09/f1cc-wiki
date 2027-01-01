@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Drivers — F1CC Wiki</title>
   <script src="/js/head.js"></script>
+  <link rel="stylesheet" href="/css/profile.css">
 </head>
 <body>
 
@@ -16,226 +17,77 @@
 </div>
 
 <div class="hero-strip">
-  <div class="hero-eyebrow">F1CC Database</div>
+  <div class="hero-eyebrow">Community Career</div>
   <h1 class="hero-title">Drivers</h1>
-  <p class="hero-sub">Every driver who has competed in the F1 Community Career. Click a driver for their full profile and career stats.</p>
+  <p class="hero-sub">Everyone who has raced in Formula 1 or Formula 2 of the Community Career. Pick a season to see its grid and results.</p>
 </div>
 
 <main class="page-container" id="main-content">
-  <div class="section-header mb-2">
-    <h2 class="section-title" id="driver-count">All Drivers</h2>
-
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <label for="series-filter" class="sr-only">Filter by series</label>
-      <select id="series-filter" class="filter-select" style="background:var(--navy-light);border:1px solid var(--blue-border);color:var(--text-secondary);padding:8px 10px;min-height:44px;border-radius:var(--radius);font-size:13px;">
-        <option value="">All Series</option>
-        <option value="f1">Formula 1</option>
-        <option value="f2">Formula 2</option>
+  <div class="dbar">
+    <div class="tabs2" id="groups" role="group" aria-label="Show"></div>
+    <label class="sr-only" for="search">Search drivers</label>
+    <input class="search-bar" id="search" type="search" placeholder="Search driver">
+    <label class="sortby">Season <select id="season" class="filter-select"><option value="">All</option></select></label>
+    <label class="sortby">Sort by
+      <select id="sort" class="filter-select">
+        <option value="points">Points</option>
+        <option value="wins">Wins</option>
+        <option value="podiums">Podiums</option>
+        <option value="name">Name</option>
       </select>
-
-      <label for="sort-filter" class="sr-only">Sort drivers by</label>
-      <select id="sort-filter" class="filter-select" style="background:var(--navy-light);border:1px solid var(--blue-border);color:var(--text-secondary);padding:8px 10px;min-height:44px;border-radius:var(--radius);font-size:13px;">
-        <option value="name">Name (A-Z)</option>
-        <option value="points">Points (High-Low)</option>
-        <option value="wins">Wins (High-Low)</option>
-        <option value="podiums">Podiums (High-Low)</option>
-      </select>
-
-      <label for="season-filter" class="sr-only">Filter by season</label>
-      <select id="season-filter" class="filter-select" style="background:var(--navy-light);border:1px solid var(--blue-border);color:var(--text-secondary);padding:8px 10px;min-height:44px;border-radius:var(--radius);font-size:13px;">
-        <option value="">All Seasons</option>
-      </select>
-    </div>
+    </label>
   </div>
-  <label for="search" class="sr-only">Search drivers</label>
-  <input class="search-bar mb-2" id="search" type="text" placeholder="Search drivers…">
-  <div class="driver-grid" id="driver-grid"></div>
+  <div id="content"><div style="color:var(--text-muted)">Loading…</div></div>
 </main>
 
 <footer id="site-footer"></footer>
 
 <script src="../js/core.js"></script>
+<script src="/js/numbers.js"></script>
+<script src="/js/profile.js"></script>
 <script>
-  let ALL_DRIVERS = [];
+async function init() {
+  const data = await loadAll(), { db, S } = data, $ = id => document.getElementById(id), box = $('content');
+  const now = S.filter(x => !x.f2).pop().year;
+  const models = Object.keys(db.drivers).filter(id => Object.keys(db.drivers[id].seasons || {}).length).map(id => driverModel(data, id));
+  const principal = {};
+  Object.entries(db.teams).forEach(([id, t]) => { if (t.team_principal) principal[t.team_principal] = id; });
+  let group = '';
 
+  // One card: career totals, or a single season's when a year is picked
+  const entry = (m, key) => {
+    const x = m.seasons.find(s => s.key === key), one = $('season').value && x, t = one ? x.t : m.t;
+    const f2only = !one && m.f1 && !m.seasons.some(s => !s.f2 && s.run.length), years = [m.seasons[0].year, m.seasons[m.seasons.length - 1].year];
+    const teams = one ? x.teams : x ? [m.teamId] : principal[m.d.name] ? [principal[m.d.name]] : [];
+    const note = one ? (x.row?.pos && !x.upcoming ? `${ord(x.row.pos)} in the championship` : '') : f2only ? 'New to F1, totals from F2' : x ? '' :
+      (principal[m.d.name] ? `Team principal of ${db.teams[principal[m.d.name]].short}, raced ` : m.d.status ? `${m.d.status}, raced ` : 'Raced ') + (years[0] === years[1] ? years[0] : years.join(' to '));
+    return { m, teams, note, t, color: db.teams[teams[teams.length - 1] || m.teamId].color, num: one ? m.d.seasons[key]?.number || m.d.number : m.num,
+      name: m.d.name, points: one ? x.row?.points || 0 : m.points, wins: t.wins, podiums: t.podiums, titles: m.titles.filter(k => !one || k === key) };
+  };
+  const card = e => { const [first, ...rest] = e.name.trim().split(/\s+/);
+    return `<a class="dc${e.teams.length ? '' : ' off'}" style="--c:${e.color}" href="${drvHref(e.m.d)}"><div class="no">${raceNum(e.teams[e.teams.length - 1] || e.m.teamId, e.num)}</div><div class="lgs">${e.teams.map(t => `<img src="${logo(t)}" alt="${esc(db.teams[t].short)}">`).join('')}</div>
+      <span>${e.m.d.flag_emoji || ''} ${esc(first)}</span><b>${esc(rest.join(' ') || first)}${e.titles.map(k => `<img class="wdc" src="${cup(k)}" alt="${label(k)} champion" title="${label(k)} champion">`).join('')}</b><small>${esc(e.note)}</small>
+      ${stats([['Points', e.points], ['Wins', e.wins], ['Podiums', e.podiums]])}</a>`; };
 
-
-  function render(drivers) {
-    const grid = document.getElementById('driver-grid');
-    document.getElementById('driver-count').textContent = `${drivers.length} Driver${drivers.length!==1?'s':''}`;
-
-    if (drivers.length === 0) {
-      grid.innerHTML = '<p style="color:var(--text-muted)">No drivers found.</p>';
-      return;
-    }
-
-    const selectedYear = document.getElementById('season-filter')?.value || '';
-    const selectedSeries = document.getElementById('series-filter')?.value || '';
-
-    grid.innerHTML = drivers.map(([id, d]) => {
-      const seasons = Object.keys(d.seasons||{}).sort((a,b) => {
-        const ya = parseInt(a), yb = parseInt(b);
-        if (yb !== ya) return yb - ya;
-        return (a.includes('_f2') ? 1 : 0) - (b.includes('_f2') ? 1 : 0);
-      });
-      const cleanYears = [...new Set(seasons.map(k => k.split('_')[0]))].sort((a,b) => b - a);
-      const targetYear = selectedYear || cleanYears[0] || '';
-      const displayNum = d.number ? `#${d.number}` : '#—';
-
-      // Şampiyonluk İkonlarını Hesaplama (WDC)
-      let champIcons = '';
-      Object.values(DB.seasons).forEach(s => {
-        if (s.champion_driver === id) {
-          const isF2 = s.series === 'f2';
-          const title = isF2 ? 'F2 Champion' : 'F1 World Drivers Champion';
-          champIcons += `<img src="../assets/WDC.svg" class="trophy-icon trophy-icon-wdc ${isF2 ? 'f2-trophy' : ''}" alt="WDC" title="${title}">`;
-        }
-      });
-      const allStars = champIcons;
-
-      const hasActiveSeat = d.seasons['2026'] || d.seasons['2026_f2'] || d.seasons['2027'] || d.seasons['2027_f2'];
-      const isRetired = d.status === 'retired';
-      const isPrincipal = d.status === 'principal';
-
-      // Collect all series & teams for targetYear (chronological: F2 then F1)
-      const yearSeasonKeys = seasons
-        .filter(k => k.split('_')[0] === targetYear)
-        .filter(k => !selectedSeries || (selectedSeries === 'f2' ? k.includes('_f2') : !k.includes('_f2')))
-        .sort((a,b) => (b.includes('_f2') ? 1 : 0) - (a.includes('_f2') ? 1 : 0));
-
-      let badgesHtml = '';
-      if (!selectedYear && isPrincipal) {
-        badgesHtml = `<span class="team-pill" style="background:var(--status-principal-bg);color:var(--status-principal-text);border-color:var(--status-principal-border)">Team Principal</span>`;
-      } else if (!selectedYear && isRetired) {
-        badgesHtml = `<span class="team-pill" style="background:var(--status-retired-bg);color:var(--status-retired-text);border-color:var(--status-retired-border)">Retired</span>`;
-      } else if (!selectedYear && !hasActiveSeat) {
-        const lastKey = seasons[0];
-        const sClass = lastKey?.includes('_f2') ? 'tag-f2' : 'tag-f1';
-        const sLabel = lastKey?.includes('_f2') ? 'F2' : 'F1';
-        badgesHtml = `<span class="series-tag ${sClass}">${sLabel}</span><span class="team-pill" style="background:var(--status-free-agent-bg);color:var(--status-free-agent-text);border-color:var(--status-free-agent-border)">Free Agent</span>`;
-      } else {
-        badgesHtml = yearSeasonKeys.map(skey => {
-          const isF2 = skey.includes('_f2');
-          const sLabel = isF2 ? 'F2' : 'F1';
-          const sClass = isF2 ? 'tag-f2' : 'tag-f1';
-          const ds = d.seasons[skey];
-          const tIds = (ds && typeof ds === 'object' && ds.teams && ds.teams.length)
-            ? ds.teams
-            : (ds?.team ? [ds.team] : []);
-          const pills = tIds.map(tid => {
-            return teamPill(tid, DB.teams);
-          }).filter(Boolean).join('<span style="color:var(--text-muted);font-size:10px">→</span>');
-          return `<span class="series-tag ${sClass}">${sLabel}</span>${pills}`;
-        }).join('');
-      }
-
-      const slug = d.name.trim().replace(/\s+/g, '_');
-      return `<a class="driver-tile" href="${slug}">
-      <div class="driver-tile-header">
-        <div class="driver-tile-number">${displayNum}</div>
-        <div class="driver-tile-flag">${d.flag_emoji}</div>
-      </div>
-      <div class="driver-tile-name">${d.name}${allStars}</div>
-      <div class="driver-tile-meta">
-        ${badgesHtml}
-        <span style="color:var(--text-muted)">${seasons.length} season${seasons.length!==1?'s':''}</span>
-      </div>
-      <div class="driver-tile-stats">
-        <div class="driver-tile-stat"><div class="val" style="color:var(--gold)">${d.stats.wins}</div><div class="lbl">Wins</div></div>
-        <div class="driver-tile-stat"><div class="val">${d.stats.podiums}</div><div class="lbl">Podiums</div></div>
-        <div class="driver-tile-stat"><div class="val" style="color:var(--blue-accent)">${d.stats.points}</div><div class="lbl">Points</div></div>
-      </div>
-    </a>`;
-    }).join('');
-
-    if (window.twemoji) twemoji.parse(grid, {folder:'svg',ext:'.svg'});
-  }
-
-  function filter() {
-    const q = document.getElementById('search').value.toLowerCase();
-    const sy = document.getElementById('season-filter').value;
-    const series = document.getElementById('series-filter').value;
-    const sortType = document.getElementById('sort-filter').value;
-
-    let filtered = ALL_DRIVERS.filter(([id, d]) => {
-      const seasons = Object.keys(d.seasons || {});
-      const cleanYears = seasons.map(k => k.split('_')[0]);
-
-      const matchName = d.name.toLowerCase().includes(q);
-      const matchSeason = !sy || cleanYears.includes(sy);
-
-      let matchSeries = true;
-      if (series) {
-        const relevantKeys = sy ? seasons.filter(k => k.split('_')[0] === sy) : seasons;
-        matchSeries = relevantKeys.some(k => series === 'f2' ? k.includes('_f2') : !k.includes('_f2'));
-      }
-
-      return matchName && matchSeason && matchSeries;
-    });
-
-    filtered.sort((a, b) => {
-      const driverA = a[1];
-      const driverB = b[1];
-
-      if (sortType === 'name') {
-        return driverA.name.localeCompare(driverB.name);
-      } else if (sortType === 'points') {
-        return driverB.stats.points - driverA.stats.points;
-      } else if (sortType === 'wins') {
-        return driverB.stats.wins - driverA.stats.wins;
-      } else if (sortType === 'podiums') {
-        return driverB.stats.podiums - driverA.stats.podiums;
-      }
-    });
-
-    if (series === 'f2') {
-      document.getElementById('driver-grid').classList.add('f2-scope');
-    } else {
-      document.getElementById('driver-grid').classList.remove('f2-scope');
-    }
-    render(filtered);
-  }
-
-  async function init() {
-    DB = await fetch('../data/db.json').then(r=>r.json());
-
-    ALL_DRIVERS = Object.entries(DB.drivers).filter(([id]) => !id.endsWith('_2024'));
-    ALL_DRIVERS.forEach(([id, d]) => {
-      d.stats = { wins: 0, podiums: 0, points: 0 };
-      Object.entries(DB.seasons).forEach(([year, s]) => {
-        if (year.includes('_f2')) return; // F1CC only
-        const row = (s.driver_standings||[]).find(r => r.driver === id);
-        if (row) {
-          d.stats.wins += row.wins || 0;
-          d.stats.podiums += row.podiums || 0;
-          d.stats.points += row.points || 0;
-        }
-      });
-    });
-
-    ALL_DRIVERS.sort((a,b) => a[1].name.localeCompare(b[1].name));
-
-    const sel = document.getElementById('season-filter');
-    // Dropdown'a yılların temiz halini (2026_f2 yerine 2026 yazarak) koyalım
-    const uniqueYears = [...new Set(Object.keys(DB.seasons).map(y => y.split('_')[0]))].sort((a,b) => b-a);
-    uniqueYears.forEach(y => {
-      const opt = document.createElement('option');
-      opt.value = y; opt.textContent = y;
-      sel.appendChild(opt);
-    });
-
-    document.getElementById('search').addEventListener('input', filter);
-    document.getElementById('season-filter').addEventListener('change', filter);
-    document.getElementById('sort-filter').addEventListener('change', filter);
-    document.getElementById('series-filter').addEventListener('change', filter);
-
-    render(ALL_DRIVERS);
-  }
-  init().then(() => {
-    if (window.twemoji) twemoji.parse(document.body, {folder:'svg', ext:'.svg'});
-  });
+  const draw = () => {
+    const y = $('season').value, q = $('search').value.trim().toLowerCase(), k = $('sort').value, year = y || now;
+    const inSeason = (m, key) => m.seasons.some(s => s.key === key), f1 = year, f2 = year + '_f2';
+    const groups = [['f1', `Formula 1 ${year}`, models.filter(m => inSeason(m, f1)), f1], ['f2', `Formula 2 ${year}`, models.filter(m => inSeason(m, f2)), f2]];
+    if (!y) groups.push(['past', `Not racing in ${now}`, models.filter(m => !inSeason(m, f1) && !inSeason(m, f2)), '']);
+    if (!groups.some(g => g[0] === group && g[2].length)) group = '';
+    $('groups').innerHTML = [['', 'All'], ...groups.filter(g => g[2].length)].map(([id, t]) => `<button data-group="${id}" aria-pressed="${id === group}">${t}</button>`).join('');
+    box.innerHTML = groups.filter(g => !group || g[0] === group).map(([, t, l, key]) => {
+      const rows = l.map(m => entry(m, key)).filter(e => e.name.toLowerCase().includes(q)).sort((a, b) => k === 'name' ? a.name.localeCompare(b.name) : b[k] - a[k] || b.points - a.points || a.name.localeCompare(b.name));
+      return rows.length ? `<section class="sec"><h2>${t}<small>${rows.length} driver${rows.length === 1 ? '' : 's'}</small></h2><div class="teams drv">${rows.map(card).join('')}</div></section>` : '';
+    }).join('') || '<p>No driver found.</p>';
+    window.twemoji?.parse(box);
+  };
+  $('season').insertAdjacentHTML('beforeend', [...new Set(S.map(x => x.year))].reverse().map(y => `<option>${y}</option>`).join(''));
+  $('groups').onclick = e => { const b = e.target.closest('button'); if (b) { group = b.dataset.group; draw(); } };
+  $('search').oninput = $('season').onchange = $('sort').onchange = draw;
+  draw();
+}
+init().catch(err => { console.error(err); document.getElementById('content').textContent = 'Failed to load the drivers.'; });
 </script>
 </body>
 </html>
-
-

@@ -117,13 +117,13 @@ function teamPill(teamId, teams, prefix = '../', label, href) {
 
 // Pill that opens the team page. Use teamPill inside cards that are links themselves.
 function teamLink(teamId, teams, label) {
-  return teamPill(teamId, teams, '../', label, `team?id=${teamId}`) || teamId || '—';
+  return teamPill(teamId, teams, '../', label, `/${teamId}`) || teamId || '—';
 }
 
 // Small tag for a driver's F1 academy
 function academyTag(teamId, teams, suffix = '') {
   const t = teams[teamId];
-  return t ? `<a class="academy-tag" href="team?id=${teamId}" title="${t.name} Academy" style="${getTeamStyle(teamId, teams)};display:inline-flex;align-items:center;gap:5px"><img src="${getTeamLogo(teamId)}" alt="" style="height:10px;width:auto;object-fit:contain" onerror="this.style.display='none'">${t.short}${suffix}</a>` : '';
+  return t ? `<a class="academy-tag" href="/${teamId}" title="${t.name} Academy" style="${getTeamStyle(teamId, teams)};display:inline-flex;align-items:center;gap:5px"><img src="${getTeamLogo(teamId)}" alt="" style="height:10px;width:auto;object-fit:contain" onerror="this.style.display='none'">${t.short}${suffix}</a>` : '';
 }
 
 // Top three as a podium. items: { icon, name, sub, val, color }, in finishing order
@@ -138,11 +138,12 @@ const TRACKS = [[/albert/i, 'albert_park'], [/bahrain/i, 'bahrain'], [/jeddah/i,
   [/red bull ring/i, 'red_bull_ring'], [/silverstone/i, 'silverstone'], [/\bspa\b/i, 'spa'], [/hungaroring/i, 'hungaroring'], [/zandvoort/i, 'zandvoort'],
   [/monza/i, 'monza'], [/baku/i, 'baku'], [/marina bay/i, 'marina_bay'], [/americas|cota/i, 'americas'], [/rodriguez/i, 'rodriguez'],
   [/interlagos/i, 'interlagos'], [/las vegas/i, 'vegas'], [/losail|lusail/i, 'losail'], [/yas marina/i, 'yas_marina']];
+const trackId = circuit => TRACKS.find(([re]) => re.test(circuit || ''))?.[1];
 function trackMap(circuit) {
-  const t = TRACKS.find(([re]) => re.test(circuit || ''))?.[1];
+  const t = trackId(circuit);
   return t ? `<img class="trackphoto" src="../assets/tracks/${t}.webp" alt="" loading="lazy"><span class="trackmap" style="-webkit-mask-image:url(../assets/tracks/${t}.svg);mask-image:url(../assets/tracks/${t}.svg)"></span>` : '';
 }
-const TRACK_CREDIT = '<p class="track-credit"><a href="../assets/tracks/credits.html" target="_blank" rel="noopener">Track drawing and photo credits</a></p>';
+const TRACK_CREDIT = '<p class="track-credit"><a href="/credits" target="_blank" rel="noopener">Track drawing and photo credits</a></p>';
 
 // A sprint that is its own round joins the Grand Prix after it: [[{ c: calendar entry, r: race }], …]
 function seasonWeekends(season, races) {
@@ -163,6 +164,12 @@ function seasonWeekends(season, races) {
 // Some race files only carry a code ("AUS", "SPR"); the calendar has the full name
 function raceName(race, season) {
   return /^[A-Z0-9]{2,5}$/.test(race.name) ? season?.calendar?.find(c => c.round === race.round)?.name || race.name : race.name;
+}
+
+// Short address of a race: 2026_Monaco_GP, 2026_Chinese_GP_Sprint, 2026_f2_Monaco_Feature
+// shortcut: two races with one name in a season would share it, add the round number if that ever happens. generate_pages.py (race_slug) makes the same names.
+function raceSlug(race, key, season) {
+  return `${key}_${raceName(race, season).replace('Grand Prix', 'GP').replace(/ Race$/, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '')}`;
 }
 
 function posBadge(pos) {
@@ -352,7 +359,7 @@ function buildConstructorTable(standings, db) {
         const gap = s.points === leader ? '—' : '+' + (leader - s.points);
         return `<tr class="${i === 0 ? 'leader' : ''}">
           <td>${posBadge(s.pos)}</td>
-          <td>${teamPill(s.team, db.teams)}&nbsp;&nbsp;<a class="driver-name-link" href="team?id=${s.team}">${t?.name || s.team}</a></td>
+          <td>${teamPill(s.team, db.teams)}&nbsp;&nbsp;<a class="driver-name-link" href="/${s.team}">${t?.name || s.team}</a></td>
           <td class="pts-cell">${s.points}</td>
           <td class="gap-cell">${gap}</td>
         </tr>`;

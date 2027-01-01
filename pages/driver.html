@@ -24,6 +24,7 @@
 <footer id="site-footer"></footer>
 
 <script src="../js/core.js"></script>
+<script src="/js/numbers.js"></script>
 <script src="/js/profile.js"></script>
 <script>
 async function init() {
@@ -32,6 +33,10 @@ async function init() {
   if (!id) {
     const slug = decodeURIComponent(location.pathname.split('/').pop().replace(/\.html$/, '')).toLowerCase();
     id = Object.keys(db.drivers).find(k => k === slug || db.drivers[k].name?.trim().replace(/\s+/g, '_').toLowerCase() === slug);
+    // The local servers send every short address here; on the live site seasons and teams have their own pages
+    if (!id && db.seasons[slug]) { location.replace(`/season?year=${slug}${location.hash}`); return; }
+    if (!id && /^\d{4}_/.test(slug)) { location.replace(`/race?slug=${slug}${location.hash}`); return; }
+    if (!id && db.teams[slug]) { location.replace(`/team?id=${slug}${location.hash}`); return; }
   }
   if (id === 'rb_33') id = 'so_33';   // same person, entered twice
   if (!db.drivers[id]) { document.getElementById('content').textContent = 'Driver not found.'; return; }
@@ -44,13 +49,14 @@ async function init() {
   const col = x => db.teams[x.teams[x.teams.length - 1]]?.color || '#888', img = (t, c = 'lg') => `<img class="${c}" src="${logo(t)}" alt="${esc(db.teams[t]?.name || t)}" title="${esc(db.teams[t]?.name || t)}">`;
   const academy = last.row?.academy || (last.f2 && d.academy);
 
-  const hero = `<header class="hero"><div>
-    <h1><span class="fn">${d.flag_emoji || ''} ${esc(words.length > 1 ? words[0] : '')}</span>${esc(words.slice(1).join(' ') || d.name)}</h1>
+  const flag = [...d.flag_emoji || ''].filter(c => c !== '\uFE0F').map(c => c.codePointAt(0).toString(16)).join('-');
+  const hero = `<header class="hero">${flag ? `<img class="fbg" src="/assets/flags/${flag}.svg" alt="">` : ''}<div>
+    <h1><span class="fn">${esc(words.length > 1 ? words[0] : '')}</span>${esc(words.slice(1).join(' ') || d.name)}</h1>
     <div class="sub">${pill(m.teamId, db)}${academy ? academyTag(academy, db.teams, ' Academy') : ''}<span>${m.seasons[0].year === last.year ? last.year : `${m.seasons[0].year} to ${last.year}`}</span>${m.titles.length ? `<b class="won">Champion ${m.titles.map(label).join(', ')}</b>` : ''}</div>
     ${stats([['Races', m.t.races], ['Wins', m.t.wins], m.t.sprints && ['Sprint wins', m.t.sprints], ['Podiums', m.t.podiums], ['Poles', m.t.poles], ['Fastest laps', m.t.fl], ['Points', m.points]])}
-    ${d.bio ? `<p>${esc(d.bio)}</p>` : ''}</div><div class="big">${m.num}</div></header>`;
+    ${d.bio ? `<p>${esc(d.bio)}</p>` : ''}</div><div class="big">${raceNum(m.teamId, m.num)}</div></header>`;
 
-  const places = `<div class="se" style="margin-top:18px">${m.seasons.map(x => `<a class="${x.row?.pos === 1 && !x.upcoming ? 'ch' : ''}${x.teams.length > 1 ? ' mix' : ''}" style="--k:${col(x)};--ks:${x.teams.map(t => db.teams[t].color).join()}" href="/season?year=${x.key}">
+  const places = `<div class="se" style="margin-top:18px">${m.seasons.map(x => `<a class="${x.row?.pos === 1 && !x.upcoming ? 'ch' : ''}${x.teams.length > 1 ? ' mix' : ''}" style="--k:${col(x)};--ks:${x.teams.map(t => db.teams[t].color).join()}" href="/${x.key}">
     <span>${label(x.key)}</span><b>${x.upcoming ? 'Next' : x.row ? ord(x.row.pos) : '—'}</b>${img(x.teams[x.teams.length - 1])}
     <span class="was">${x.upcoming ? 'Not started' : x.row ? `${x.row.points} pts` : ''}${x.teams.length > 1 ? ` · from ${x.teams.slice(0, -1).map(t => img(t, '')).join('')}` : ''}</span></a>`).join('')}</div>`;
 
@@ -64,7 +70,7 @@ async function init() {
     ${best(m.all)}`;
 
   // Results map
-  const map = `${[...m.raced].reverse().map(x => `<section class="yr" style="--k:${col(x)}"><header><b><a href="/season?year=${x.key}">${label(x.key)}</a></b>${x.teams.map(t => `<a href="/team?id=${t}">${img(t)}</a>`).join('')}<em>${x.row ? `${ord(x.row.pos)} · ${x.row.points} pts` : ''}</em></header>
+  const map = `${[...m.raced].reverse().map(x => `<section class="yr" style="--k:${col(x)}"><header><b><a href="/${x.key}">${label(x.key)}</a></b>${x.teams.map(t => `<a href="/${t}">${img(t)}</a>`).join('')}<em>${x.row ? `${ord(x.row.pos)} · ${x.row.points} pts` : ''}</em></header>
     <div class="hm">${x.ev.map(e => `${e.r?.joined ? `<div class="mv" style="--k:${db.teams[e.r.team].color}" title="Moved from ${esc(db.teams[e.r.joined].name)} to ${esc(db.teams[e.r.team].name)}"><span>→</span>${img(e.r.team, '')}</div>` : ''}<div>${flags([e])}${tile(e, e.r)}</div>`).join('')}</div></section>`).join('')}${KEY}`;
 
   // One season, race by race

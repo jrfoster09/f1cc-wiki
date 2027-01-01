@@ -29,7 +29,7 @@
       "name": "Mercedes",
       "color": "#27F4D2",
       "short": "Mercedes",
-      "team_principal": "John Christensen",
+      "team_principal": "Jonatan Christensen",
       "secondary_color": "#C8CCCE"
     },
     "aston_martin": {
@@ -37,6 +37,7 @@
       "color": "#229971",
       "short": "Aston Martin",
       "team_principal": "Kevin Moore",
+      "reserve": "Jan Kaskela #34",
       "secondary_color": "#CEDC00"
     },
     "alpine": {
@@ -51,6 +52,7 @@
       "color": "#64C4FF",
       "short": "Williams",
       "team_principal": "Ignacio Urreta",
+      "reserve": "Killua Zoldyck",
       "secondary_color": "#005AFF"
     },
     "vcarb": {
@@ -72,6 +74,7 @@
       "color": "#B6BABD",
       "short": "Haas",
       "team_principal": "Jack Stone",
+      "reserve": "Jordan Vance #80",
       "secondary_color": "#E8002D"
     },
     "audi": {
@@ -212,7 +215,8 @@
       },
       "photo": null,
       "flag_emoji": "🇪🇸",
-      "number": 47
+      "number": 47,
+      "status": "Retired"
     },
     "ds_27": {
       "flag": "pt",
@@ -237,7 +241,8 @@
         }
       },
       "photo": null,
-      "flag_emoji": "🇵🇹"
+      "flag_emoji": "🇵🇹",
+      "status": "Retired"
     },
     "ev_69": {
       "flag": "fi",
@@ -442,7 +447,8 @@
         }
       },
       "photo": null,
-      "flag_emoji": "🇬🇧"
+      "flag_emoji": "🇬🇧",
+      "status": "Retired"
     },
     "jr_40": {
       "flag": "gb",
@@ -510,7 +516,8 @@
         }
       },
       "photo": null,
-      "flag_emoji": "🇦🇺"
+      "flag_emoji": "🇦🇺",
+      "status": "Free agent"
     },
     "jk_67": {
       "flag": "bg",
@@ -562,7 +569,8 @@
         }
       },
       "photo": null,
-      "flag_emoji": "🇵🇱"
+      "flag_emoji": "🇵🇱",
+      "status": "Retired"
     },
     "ld_56": {
       "flag": "de",
@@ -595,7 +603,8 @@
         }
       },
       "photo": null,
-      "flag_emoji": "🇩🇪"
+      "flag_emoji": "🇩🇪",
+      "status": "Retired"
     },
     "lk_88": {
       "flag": "nl",
@@ -647,7 +656,8 @@
         }
       },
       "photo": null,
-      "flag_emoji": "🇳🇮"
+      "flag_emoji": "🇳🇮",
+      "status": "Retired"
     },
     "lw_81": {
       "flag": "us",
@@ -792,7 +802,8 @@
         }
       },
       "photo": null,
-      "flag_emoji": "🇩🇪"
+      "flag_emoji": "🇩🇪",
+      "status": "Retired"
     },
     "pv_04": {
       "flag": "be",
@@ -867,7 +878,8 @@
         }
       },
       "photo": null,
-      "flag_emoji": "🇪🇪"
+      "flag_emoji": "🇪🇪",
+      "status": "Retired"
     },
     "rh_24": {
       "flag": "au",
@@ -1012,7 +1024,8 @@
         }
       },
       "photo": null,
-      "flag_emoji": "🇩🇪"
+      "flag_emoji": "🇩🇪",
+      "status": "Free agent"
     },
     "ss_87": {
       "flag": "us",
@@ -1045,7 +1058,8 @@
         }
       },
       "photo": null,
-      "flag_emoji": "🇺🇸"
+      "flag_emoji": "🇺🇸",
+      "status": "IndyCar"
     },
     "ss_09": {
       "flag": "fi",
@@ -1062,7 +1076,8 @@
         }
       },
       "photo": null,
-      "flag_emoji": "🇫🇮"
+      "flag_emoji": "🇫🇮",
+      "status": "Retired"
     },
     "ss_05": {
       "flag": "sk",
@@ -1080,7 +1095,8 @@
         }
       },
       "photo": null,
-      "flag_emoji": "🇸🇰"
+      "flag_emoji": "🇸🇰",
+      "status": "Retired"
     },
     "wv_77": {
       "flag": "be",
@@ -1115,7 +1131,8 @@
         }
       },
       "photo": null,
-      "flag_emoji": "🇧🇪"
+      "flag_emoji": "🇧🇪",
+      "status": "Retired"
     },
     "zl_89": {
       "flag": "cn",
@@ -1200,7 +1217,8 @@
           ]
         }
       },
-      "flag": "sg"
+      "flag": "sg",
+      "status": "Dropped"
     },
     "cm_75": {
       "name": "Charles Mounir",
@@ -1217,7 +1235,8 @@
           ]
         }
       },
-      "flag": "ma"
+      "flag": "ma",
+      "status": "Dropped"
     },
     "ml_82": {
       "name": "Brock Lee",
@@ -1234,7 +1253,8 @@
           ]
         }
       },
-      "flag": "br"
+      "flag": "br",
+      "status": "Kicked"
     },
     "kc_44": {
       "name": "Kodiak Callahan",
@@ -1345,7 +1365,8 @@
           ]
         }
       },
-      "flag": "es"
+      "flag": "es",
+      "status": "Dropped"
     },
     "ta_10": {
       "name": "Takumi Aizawa",
@@ -1499,7 +1520,8 @@
           ]
         }
       },
-      "flag": "us"
+      "flag": "us",
+      "status": "Retired"
     },
     "kr_86": {
       "name": "Kanata Rivington",
@@ -1576,7 +1598,8 @@
           ]
         }
       },
-      "flag": "cz"
+      "flag": "cz",
+      "status": "Dropped"
     },
     "jv_45": {
       "name": "Jacob Vavro",
@@ -1673,7 +1696,8 @@
         }
       },
       "photo": null,
-      "rookie": true
+      "rookie": true,
+      "status": "Dropped"
     },
     "vj_55": {
       "flag": "gr",
@@ -1754,7 +1778,8 @@
         }
       },
       "photo": null,
-      "flag_emoji": "🇺🇳"
+      "flag_emoji": "🇺🇳",
+      "status": "Retired"
     },
     "rb_33": {
       "flag": "sk",
@@ -1886,7 +1911,7 @@
     },
     "jj_17": {
       "flag": "us",
-      "name": "Jordan Junter",
+      "name": "Jordan Hunter",
       "number": 17,
       "seasons": {
         "2027_f2": {
@@ -3184,7 +3209,7 @@
           "wins": 0,
           "podiums": 0,
           "fastest_laps": 0,
-          "races": 0,
+          "races": 19,
           "poles": 0,
           "teams": [
             "alpine"
@@ -3422,9 +3447,9 @@
         },
         {
           "round": 13,
-          "code": "AUS",
+          "code": "AUT",
           "sprint": false,
-          "name": "Australian Grand Prix"
+          "name": "Austrian Grand Prix"
         },
         {
           "round": 14,

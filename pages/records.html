@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Records — F1CC Wiki</title>
   <script src="/js/head.js"></script>
+  <link rel="stylesheet" href="/css/profile.css">
 </head>
 <body>
 
@@ -16,179 +17,52 @@
 </div>
 
 <div class="hero-strip">
-  <div class="hero-eyebrow">F1CC All-Time</div>
+  <div class="hero-eyebrow">Community Career</div>
   <h1 class="hero-title">Records</h1>
-  <p class="hero-sub">Every all-time F1CC record, automatically computed from all race and season data. Updates live after each new result is added.</p>
+  <p class="hero-sub">Who has the most of everything, over all seasons. Every new result counts straight away.</p>
 </div>
 
 <main class="page-container" id="main-content">
-
-
-  <div class="records-grid mt-2" id="records-grid">
-    <div style="color:var(--text-muted);padding:1rem">Computing records…</div>
-  </div>
+  <div class="tabs2" id="series" role="group" aria-label="Series"></div>
+  <div id="content"><div style="color:var(--text-muted)">Loading…</div></div>
 </main>
 
 <footer id="site-footer"></footer>
 
 <script src="../js/core.js"></script>
+<script src="/js/profile.js"></script>
 <script>
-function makeCard(title, rows) {
-  const isChronological = title.includes('Roll of Honour');
-  let effectiveRank = 1;
-
-  const rowHtml = rows.slice(0, 10).map((r, i, arr) => {
-    let rankDisplay = String(i + 1);
-    let rankClass = '';
-
-    if (isChronological) {
-      rankDisplay = String(i + 1);
-      if (i === 0) rankClass = 'r1';
-      else if (i === 1) rankClass = 'r2';
-      else if (i === 2) rankClass = 'r3';
-    } else {
-      if (i === 0) {
-        effectiveRank = 1;
-        rankDisplay = '1';
-      } else if (r.value === arr[i - 1].value) {
-        rankDisplay = '=';
-      } else {
-        effectiveRank = i + 1;
-        rankDisplay = String(effectiveRank);
-      }
-
-      if (effectiveRank === 1) rankClass = 'r1';
-      else if (effectiveRank === 2) rankClass = 'r2';
-      else if (effectiveRank === 3) rankClass = 'r3';
-    }
-
-    return `
-    <div class="record-row">
-      <div class="record-rank ${rankClass}">${rankDisplay}</div>
-      <div class="record-name">${r.label}</div>
-      <div class="record-val">${r.value}</div>
-    </div>`;
-  }).join('');
-  return `<div class="record-card">
-    <div class="record-card-header"><span class="record-card-title">${title}</span></div>
-    <div class="record-list">${rowHtml || '<div style="padding:10px 14px;color:var(--text-muted);font-size:13px">No data yet</div>'}</div>
-  </div>`;
-}
-
 async function init() {
-  DB = await fetch('../data/db.json').then(r=>r.json());
+  const { db, S } = await loadAll(), box = document.getElementById('content'), tabs = document.getElementById('series');
+  let f2 = location.hash === '#f2';
 
-  // Aggregate career stats per driver across all seasons
-  const driverStats = {};
-  const initDriver = (id) => {
-    if (!driverStats[id]) driverStats[id] = { wins:0, sprint_wins:0, podiums:0, points:0, races:0, poles:0, fl:0, champPoints:0, titles:0 };
+  // Totals per driver or team: points from the standings, everything else from the race results
+  const totals = (seasons, by) => { const o = {}, get = id => o[id] ??= { id, runs: [], points: 0 };
+    seasons.forEach(x => { x.s[by === 'driver' ? 'driver_standings' : 'constructor_standings'].forEach(r => get(r[by]).points += r.points || 0); x.ev.forEach(e => e.res.forEach(r => get(r[by]).runs.push({ ...e, r }))); });
+    return Object.values(o).map(p => ({ ...p, ...tally(p.runs), team: by === 'team' ? p.id : p.runs[p.runs.length - 1]?.r.team })); };
+  const nameOf = (p, by) => by === 'driver' ? `${db.drivers[p.id].flag_emoji || ''} <a href="${drvHref(db.drivers[p.id])}">${esc(db.drivers[p.id].name)}</a>` : `<img src="${logo(p.id)}" alt=""> <a href="/${p.id}">${esc(db.teams[p.id].short)}</a>`;
+  const card = (title, key, list, by) => {
+    const l = list.filter(p => p[key] > 0).sort((a, b) => b[key] - a[key] || b.points - a.points).slice(0, 10); if (!l.length) return '';
+    const top = l[0][key], first = l.filter(p => p[key] === top).length, row = p => { const n = l.findIndex(q => q[key] === p[key]) + 1;
+      return `<li class="${p[key] === top && first < 4 ? 'top' : ''}" style="--c:${db.teams[p.team].color};--w:${p[key] / top * 100}%"><i>${n}</i><span>${nameOf(p, by)}</span><b>${p[key]}</b></li>`; };
+    return `<article class="rec cut"><h3>${title}</h3><ol>${l.slice(0, 5).map(row).join('')}</ol>${l.length > 5 ? `<details><summary>Show ${l.length - 5} more</summary><ol>${l.slice(5).map(row).join('')}</ol></details>` : ''}</article>`;
   };
-
-  // From season standings
-  Object.entries(DB.seasons).filter(([year]) => !year.includes('_f2')).forEach(([year, s]) => {
-    (s.driver_standings||[]).forEach(row => {
-      initDriver(row.driver);
-      driverStats[row.driver].wins += row.wins||0;
-      driverStats[row.driver].sprint_wins += row.sprint_wins||0;
-      driverStats[row.driver].podiums += row.podiums||0;
-      driverStats[row.driver].points += row.points||0;
-      driverStats[row.driver].races += row.races||0;
-    });
-    if (s.champion_driver) {
-      initDriver(s.champion_driver);
-      driverStats[s.champion_driver].titles++;
-    }
-  });
-
-  // Fetch all race files in parallel
-  const seasonYears = Object.keys(DB.seasons).filter(k => !k.includes('_f2'));
-  const raceFiles = await Promise.all(
-    seasonYears.map(year =>
-      fetch(`../data/races_${year}.json`)
-        .then(r => r.ok ? r.json() : { races: [] })
-        .catch(() => ({ races: [] }))
-    )
-  );
-
-  // Driver stats from race files
-  raceFiles.forEach(raceData => {
-    for (const race of raceData.races) {
-      if (race.status !== 'complete') continue;
-      (race.results||[]).forEach(r => {
-        initDriver(r.driver);
-        if (r.quali_pos === 1) driverStats[r.driver].poles++;
-        if (r.fastest_lap) driverStats[r.driver].fl++;
-      });
-    }
-  });
-
-
-  const flag = (id) => DB.drivers[id]?.flag_emoji || '';
-  const label = (id) => `${flag(id)} ${driverLink(id, DB.drivers)}`;
-
-  const sorted = (key, desc=true) => {
-    return Object.entries(driverStats)
-      .sort((a,b) => desc ? b[1][key]-a[1][key] : a[1][key]-b[1][key])
-      .filter(([,v]) => v[key] > 0)
-      .map(([id,v]) => ({ label: label(id), value: v[key] }));
+  const draw = () => {
+    const seasons = S.filter(x => x.f2 === f2 && x.ev.length), D = totals(seasons, 'driver'), T = totals(seasons, 'team');
+    tabs.innerHTML = [['Formula 1', false], ['Formula 2', true]].map(([t, v]) => `<button data-f2="${v ? 1 : ''}" aria-pressed="${v === f2}">${t}</button>`).join('');
+    const champs = seasons.filter(x => x.s.champion_driver).reverse().map(x => { const d = db.drivers[x.s.champion_driver], t = x.s.champion_constructor;
+      return `<div class="cut chp" style="--c:${db.teams[x.s.driver_standings[0].team].color}"><a class="cy" href="/${x.key}">${x.year}</a><div><span><img src="${cup(x.key)}" alt="Drivers champion">${d.flag_emoji || ''} <a href="${drvHref(d)}">${esc(d.name)}</a></span>${t ? `<span><img src="${cup(x.key, true)}" alt="Constructors champion"><img class="wl" src="${getTeamSvg(t)}" alt=""><a href="/${t}">${esc(db.teams[t].short)}</a></span>` : ''}</div></div>`; }).join('');
+    const cards = (l, by) => [['Wins', 'wins'], ['Points', 'points'], ['Podiums', 'podiums'], ['Pole positions', 'poles'], ['Fastest laps', 'fl'], ['Sprint wins', 'sprints'], by === 'driver' && ['Races entered', 'races']].filter(Boolean).map(([t, k]) => card(t, k, l, by)).join('');
+    const note = seasons.map(x => x.s.note && `${x.year}: ${x.s.note}`).filter(Boolean).join(' ');
+    box.innerHTML = `${champs ? `<section class="sec"><h2>Champions</h2><div class="chps">${champs}</div></section>` : ''}
+      <section class="sec"><h2>Drivers</h2><div class="recs">${cards(D, 'driver')}</div></section>
+      <section class="sec"><h2>Teams</h2><div class="recs">${cards(T, 'team')}</div></section>${note ? `<p class="credit">${esc(note)}</p>` : ''}`;
+    window.twemoji?.parse(box);
   };
-
-  // Team records
-  const teamStats = {};
-  const initTeam = (id) => { if (!teamStats[id]) teamStats[id] = { wins:0, sprint_wins:0, podiums:0, points:0, titles:0 }; };
-  Object.entries(DB.seasons).filter(([year]) => !year.includes('_f2')).forEach(([,s]) => {
-    (s.constructor_standings||[]).forEach(row => { if(row.team){initTeam(row.team); teamStats[row.team].points += row.points||0;} });
-    if (s.champion_constructor) { initTeam(s.champion_constructor); teamStats[s.champion_constructor].titles++; }
-  });
-  // Team stats from race files (reuse already-fetched raceFiles)
-  raceFiles.forEach(raceData => {
-    for (const race of raceData.races) {
-      if (race.status !== 'complete' || !race.results?.length) continue;
-      const winTeam = race.results[0]?.team;
-      if (winTeam) {
-        initTeam(winTeam);
-        if (race.sprint) teamStats[winTeam].sprint_wins = (teamStats[winTeam].sprint_wins || 0) + 1;
-        else teamStats[winTeam].wins++;
-      }
-      race.results.slice(0,3).forEach(r => { if(r.team){ initTeam(r.team); teamStats[r.team].podiums++; } });
-    }
-  });
-  const teamLabel = (id) => teamLink(id, DB.teams);
-  const f1TeamIds = new Set(Object.keys(DB.teams).filter(id => !DB.teams[id].series));
-  const teamSorted = (key) => Object.entries(teamStats).filter(([id]) => f1TeamIds.has(id))
-    .sort((a,b) => b[1][key]-a[1][key])
-    .filter(([,v]) => v[key] > 0)
-    .map(([id,v]) => ({ label: teamLabel(id), value: v[key] }));
-
-  // Season records
-  const seasonRecords = Object.entries(DB.seasons).filter(([year]) => !year.includes('_f2')).map(([year,s]) => ({
-    year, champ: s.champion_driver, champTeam: s.champion_constructor,
-    points: (s.driver_standings?.[0]?.points || 0)
-  })).filter(s => s.champ);
-
-  const champHtml = seasonRecords.sort((a,b)=>b.year-a.year)
-    .map((s,i) => ({ label: `<a class="driver-name-link" href="season?year=${s.year}">${s.year}</a> — ${label(s.champ)}`, value: s.points + ' pts' }));
-
-  const grid = document.getElementById('records-grid');
-  grid.innerHTML = [
-    makeCard('Most Grand Prix Wins', sorted('wins')),
-    makeCard('Most Sprint Wins', sorted('sprint_wins')),
-    makeCard('Most Championship Points', sorted('points')),
-    makeCard('Most Podiums', sorted('podiums')),
-    makeCard('Most Fastest Laps', sorted('fl')),
-    makeCard('Most Pole Positions', sorted('poles')),
-    makeCard('Most Races Entered', sorted('races')),
-    makeCard('Championship Titles', sorted('titles')),
-    makeCard('Constructor Grand Prix Wins', teamSorted('wins')),
-    makeCard('Constructor Sprint Wins', teamSorted('sprint_wins')),
-    makeCard('Constructor Points', teamSorted('points')),
-    makeCard('Champions Roll of Honour', champHtml),
-  ].join('');
+  tabs.onclick = e => { const b = e.target.closest('button'); if (b) { f2 = !!b.dataset.f2; history.replaceState(null, '', f2 ? '#f2' : location.pathname); draw(); } };
+  draw();
 }
-init().then(() => {
-  if (window.twemoji) twemoji.parse(document.body, {folder:'svg', ext:'.svg'});
-});
+init().catch(err => { console.error(err); document.getElementById('content').textContent = 'Failed to load the records.'; });
 </script>
 </body>
 </html>
-

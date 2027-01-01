@@ -26,6 +26,7 @@
     .a-two { position: relative; display: grid; grid-template-columns: 1fr 1fr; }
     .a-d { display: block; padding: 6px 22px 18px; min-width: 0; } .a-d:nth-child(even) { border-left: 1px solid rgba(255,255,255,.1); } .a-d:nth-child(n+3) { border-top: 1px solid rgba(255,255,255,.1); padding-top: 14px; }
     .a-d:hover { background: rgba(255,255,255,.05); }
+    .a-num .rn { margin-bottom: 8px; }
     .a-num { font: italic 900 74px/1 var(--font-display); color: color-mix(in srgb, var(--c) 50%, #fff); }
     .a-d .f { color: var(--text-secondary); font-size: 14px; } .a-d .nm { font: 900 23px/1.1 var(--font-display); text-transform: uppercase; color: var(--text-primary); overflow-wrap: anywhere; }
     .a-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 10px; min-height: 22px; font-size: 13px; color: var(--text-secondary); }
@@ -56,6 +57,7 @@
 <footer id="site-footer"><a href="/market">Driver Market</a></footer>
 
 <script src="../js/core.js"></script>
+<script src="/js/numbers.js"></script>
 <script>
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ord = n => n + (['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th');
@@ -75,12 +77,12 @@ function card(team, year, sfx) {
     const kind = !S[last + sfx] || i ? '' : starts < 3 ? 'rookie' : !was ? 'back' : was.team !== team ? 'moved' : '';
     const res = next ? was || jr : x;
     const mid = moved ? `<span>${[i && `from ${DB.teams[x.teams[i - 1]].short}`, i < x.teams.length - 1 && `to ${DB.teams[x.teams[i + 1]].short}`].filter(Boolean).join(', ')}</span>` : '';
-    return `<a class="a-d" href="/${encodeURIComponent(getDriverSlug(id, DB.drivers))}"><div class="a-num">${p.seasons?.[year + sfx]?.number ?? p.number ?? ''}</div>
+    return `<a class="a-d" href="/${encodeURIComponent(getDriverSlug(id, DB.drivers))}"><div class="a-num">${raceNum(team, p.seasons?.[year + sfx]?.number ?? p.number)}</div>
       <div class="f">${p.flag_emoji || ''} ${esc(first)}</div><div class="nm">${esc(rest.join(' ') || first)}</div>
       <div class="a-meta">${kind ? `<span class="tag ${kind}">${TAG[kind]}</span>` : ''}${res ? `<span>${ord(res.pos)}${next && jr ? ' in F2' : ''} · ${res.points} pts</span>` : ''}${mid}</div></a>`;
   });
   return `<section class="a-card" style="--c:${t.color}"><img class="mark" src="${logo}" alt="">
-    <a class="a-head" href="/team?id=${team}"><img src="${logo}" alt=""><b class="nm">${esc(t.name)}</b>${rank ? `<span>${ord(rank)} in ${next ? last : year}</span>` : ''}</a><div class="a-two">${drivers.join('')}</div></section>`;
+    <a class="a-head" href="/${team}"><img src="${logo}" alt=""><b class="nm">${esc(t.name)}</b>${rank ? `<span>${ord(rank)} in ${next ? last : year}</span>` : ''}</a><div class="a-two">${drivers.join('')}</div></section>`;
 }
 
 let series = 'f1', year = 0;

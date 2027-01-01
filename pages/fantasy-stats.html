@@ -193,7 +193,7 @@
       const h = teamColor(x.team);
       const name = isD
         ? `${logoImg(x.team)}<span>${d?.flag_emoji || ''}</span> <a class="driver-name-link" href="${slug(x.name)}">${x.name}</a>`
-        : `${logoImg(x.team)}<a class="driver-name-link" href="team?id=${x.id}">${x.name}</a>`;
+        : `${logoImg(x.team)}<a class="driver-name-link" href="/${x.id}">${x.name}</a>`;
       html += `<tr>
         <td class="fx-pin fx-pin-0"><div class="elo-rank ${i < 3 ? 'r' + (i + 1) : ''}">${i + 1}</div></td>
         <td class="fx-pin fx-pin-1" style="box-shadow:inset 3px 0 0 ${h}">${name}</td>

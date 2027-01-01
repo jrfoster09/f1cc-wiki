@@ -77,7 +77,7 @@ function scoreLeague(P, lineups, teamOf) {
   // publishable key, same as fantasy.html: safe in the browser, the table is read-all / write-own
   const rest = path => get(`https://wqruqkvtzumlrpsevgrz.supabase.co/rest/v1/${path}&season=eq.${P.season}`,
     { headers: { apikey: 'sb_publishable_4_3qcPHzSR0yfKae8_eeqw_QzLkMdJs' } });
-  const [saved, lineups] = await Promise.all([rest('fantasy_teams?select=display_name,drivers,constructors,boost'),
+  const [saved, lineups] = await Promise.all([rest('fantasy_teams?select=*'),
     rest('fantasy_lineups?select=round,display_name,drivers,constructors,boost')]);   // empty until the first lock
   if (!saved) return fail('Could not load the teams. Try again in a moment.');
 
@@ -97,7 +97,7 @@ function scoreLeague(P, lineups, teamOf) {
     const issue = over ? 'Over the cost cap' : d.length < 5 || c.length < 2 ? 'Not finished' : '';
     const who = MEMBERS[t.display_name], drv = db.drivers[who];
     const team = teamOf(t.display_name);
-    return { handle: t.display_name || 'Player', name: drv?.name || db.teams[who]?.team_principal, team, d, c, cost, boost, over, issue, proj: sum(all, 'score_per_race') + (boost?.score_per_race || 0) };
+    return { handle: t.display_name || 'Player', title: t.team_name, name: drv?.name || db.teams[who]?.team_principal, team, d, c, cost, boost, over, issue, proj: sum(all, 'score_per_race') + (boost?.score_per_race || 0) };
   }).filter(t => t.d.length + t.c.length).sort((a, b) => a.over - b.over || b.proj - a.proj);
   if (!teams.length) return fail('No teams saved yet. <a href="/fantasy">Build the first one</a>.');
 
@@ -117,16 +117,16 @@ function scoreLeague(P, lineups, teamOf) {
     rows.sort((a, b) => b.total - a.total || (b.week ?? 0) - (a.week ?? 0)).map((r, i) => `<tr style="--tc:${color(r.team)}"><td>${i + 1}</td><td>${r.html}</td>${live ? `<td>${num(r.week)}</td>` : ''}<td><b>${num(r.total)}</b></td></tr>`).join('')}</tbody></table></section>`;
   const none = { week: null, total: 0 };
   const battle = `<div class="fb-2">${
-    table('Players', teams.filter(t => live || !t.over).map(t => ({ team: t.team, html: `${t.team ? logo(t.team) : ''}${esc(t.name || t.handle)}`, ...(live ? L.players[t.handle] || none : { total: t.proj }) })))}${
-    table('Teams', Object.entries(by).map(([id, who]) => ({ team: id, html: `<a href="/team?id=${id}">${logo(id)}${esc(db.teams[id].short)}</a><small>${who.map(t => esc(t.name)).join(', ')}</small>`,
+    table('Players', teams.filter(t => live || !t.over).map(t => ({ team: t.team, html: `${t.team ? logo(t.team) : ''}${esc(t.title || t.name || t.handle)}${t.title ? `<small>${esc(t.name || t.handle)}</small>` : ''}`, ...(live ? L.players[t.handle] || none : { total: t.proj }) })))}${
+    table('Teams', Object.entries(by).map(([id, who]) => ({ team: id, html: `<a href="/${id}">${logo(id)}${esc(db.teams[id].short)}</a><small>${who.map(t => esc(t.name)).join(', ')}</small>`,
       ...(live ? L.teams[id] || none : { total: mean(who) }) })))}</div>
     ${free.length ? `<p class="fb-n">Not linked to a team yet: ${free.map(t => esc(t.handle)).join(', ')}.</p>` : ''}`;
   box.innerHTML = battle + '<h2 class="ft-h">Everyone\'s picks</h2>' + teams.map(t => `<section class="ft">
-    <header><h2>${t.team ? logo(t.team) : ''}${esc(t.name || t.handle)}${t.name ? ` <small>${esc(t.handle)}</small>` : ''}</h2>
+    <header><h2>${t.team ? logo(t.team) : ''}${esc(t.title || t.name || t.handle)}${t.title || t.name ? ` <small>${[t.title && t.name, t.handle].filter(Boolean).map(esc).join(' · ')}</small>` : ''}</h2>
       <p><b>${t.proj.toFixed(1)}</b> projected</p><p><b>${money(t.cost)}</b> spent</p>${t.issue ? `<p class="ft-no">${t.issue}</p>` : ''}</header>
     <div class="ft-p">${t.d.map(x => `<a style="--tc:${color(x.team)}" href="/${getDriverSlug(x.id, db.drivers)}">
         <span>${db.drivers[x.id]?.flag_emoji || ''} ${esc(x.name)}</span><small>${money(x.price)}${x === t.boost ? '<i title="Double points">2X</i>' : ''}</small></a>`).join('')}
-      ${t.c.map(x => `<a class="ft-c" style="--tc:${color(x.id)}" href="/team?id=${x.id}">
+      ${t.c.map(x => `<a class="ft-c" style="--tc:${color(x.id)}" href="/${x.id}">
         <span>${logo(x.id)}${esc(db.teams[x.id]?.short || x.name)}</span><small>${money(x.price)}</small></a>`).join('')}</div>
   </section>`).join('');
   if (window.twemoji) twemoji.parse(box, { folder: 'svg', ext: '.svg' });

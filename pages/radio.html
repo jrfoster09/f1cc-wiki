@@ -163,17 +163,6 @@ const F2_TEAM_NAME_OVERRIDES = {
   rodin:'RODIN MOTORSPORT', var:'VAN AMERSFOORT', invicta:'INVICTA RACING',
   aix:'AIX RACING', hitech:'HITECH PULSE', dams:'DAMS LUCAS OIL', campos:'CAMPOS RACING',
 };
-const F2_DRIVER_ROSTER = {
-  trident:['Alex Thompson','Daniel Park'], prema:['Andrew Price','Korv Batt'],
-  mp_motorsport:['Brock Lee','Charles Mounir'], rodin:['Colin Hongnoi','Ryan Melon'],
-  var:['Corentin Premier','Frederik Frid'], invicta:['Hamish Porter','Marek Dubišar'],
-  aix:['Jacob Vavro','Jaromir Grunt'], hitech:['Kanata Rivington','Tim Mittens'],
-  dams:['Kodiak Callahan','Yann asdelian'], campos:['Marcos Olmedo','Takumi Aizawa'],
-};
-const F2_DB_NAME_ALIASES = {
-  'alex thompson':'alex thomspon','corentin premier':'corentin premeir','yann asdelian':'yann asdelion',
-};
-
 /* constants */
 const NAME_REFERENCE  = 'SWANSSON';
 const EXPORT_SIZE     = 720;
@@ -330,10 +319,6 @@ function drawLogo(ctx, logoImage, lx, ly, ls) {
 }
 
 /* ─── db helpers ────────────────────────────────────────── */
-function normalizeNameKey(name) {
-  return String(name||'').toLowerCase().normalize('NFD')
-    .replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-}
 function seasonSortRank(k) {
   const [y,sf]=String(k).split('_'); return parseInt(y,10)*10+(sf==='f2'?0:1);
 }
@@ -374,7 +359,7 @@ function loadTeamsFromDb(db) {
 }
 
 function loadDriversFromDb(db) {
-  CURRENT_YEAR=String(db?.meta?.currentSeason||'2026').split('_')[0];
+  CURRENT_YEAR=Object.keys(db.seasons).filter(k=>!k.includes('_')).sort().pop();
   const f1s=CURRENT_YEAR, f2s=`${CURRENT_YEAR}_f2`;
   const entries=Object.entries(db?.drivers||{});
   ALL_DB_DRIVERS=entries.map(([id,drv])=>{
@@ -389,23 +374,6 @@ function loadDriversFromDb(db) {
     const tk=drv?.seasons?.[f2s]?.team||''; if(!tk||tk==='kick_sauber') return null;
     return {id,name:drv?.name||id,number:drv?.number!=null?String(drv.number):'',teamKey:tk};
   }).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));
-
-  const dbByName=new Map(entries.map(([id,drv])=>[normalizeNameKey(drv?.name||id),{id,drv}]));
-  const fbF2=new Map();
-  CURRENT_F2_DRIVERS.forEach(d=>{ if(!fbF2.has(d.teamKey)) fbF2.set(d.teamKey,[]); fbF2.get(d.teamKey).push(d); });
-  const expl=[];
-  F2_TEAM_ORDER.forEach(tk=>{
-    const names=F2_DRIVER_ROSTER[tk]||[];
-    if (names.length) {
-      names.forEach(name=>{
-        const lk=normalizeNameKey(name), ak=F2_DB_NAME_ALIASES[lk];
-        const m=dbByName.get(lk)||dbByName.get(ak);
-        expl.push({id:m?.id||`f2_${tk}_${name}`,name,number:m?.drv?.number!=null?String(m.drv.number):'',teamKey:tk});
-      }); return;
-    }
-    (fbF2.get(tk)||[]).slice(0,2).forEach(d=>expl.push(d));
-  });
-  CURRENT_F2_DRIVERS=expl;
 }
 
 /* ─── seeded wave ───────────────────────────────────────── */
@@ -623,7 +591,10 @@ function buildCardState(W, logoImg) {
 }
 
 /* ─── preview: draw 720px offscreen then scale to 360px ── */
+// A canvas does not redraw when a font arrives, so every drawing waits for these first
+const FONTS = Promise.allSettled(['900 75px Octosquares', '700 26px "Formula1 Bold"', '400 26px "Formula1 Regular"'].map(f => document.fonts.load(f)));
 async function renderPreview() {
+  await FONTS;
   const logoUrl = document.getElementById('logoUrl').value.trim();
   let logoImg = null;
   if (logoUrl) {
@@ -645,7 +616,7 @@ function render() { renderPreview(); }
 
 /* ─── download ──────────────────────────────────────────── */
 async function downloadCard() {
-  if (document.fonts?.ready) await document.fonts.ready;
+  await FONTS;
   const logoUrl = document.getElementById('logoUrl').value.trim();
   let logoImg = null;
   if (logoUrl) try { logoImg = await loadImage(logoUrl); } catch (_) {}

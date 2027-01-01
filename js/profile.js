@@ -2,21 +2,25 @@
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ord = n => n + (['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th');
 const drvHref = d => '/' + encodeURIComponent(d.name.trim().replace(/\s+/g, '_'));
-const raceHref = e => `/race?id=${e.race.id}&season=${e.key}`;
+const raceHref = e => `/${e.slug}`;
 const logo = id => `/${getTeamLogo(id, '')}`;
 const label = k => k.replace('_f2', ' F2');
+const cup = (k, team) => `/assets/${k.includes('_f2') ? team ? 'F2T' : 'F2C' : team ? 'WCC' : 'WDC'}.svg`;   // the drivers' or teams' trophy of that season
+// One trophy per title won up to and including that season, in the same series
+const cups = (db, key, id, isTeam) => { const n = Object.keys(db.seasons).filter(k => k <= key && k.includes('_f2') === key.includes('_f2') && db.seasons[k][isTeam ? 'champion_constructor' : 'champion_driver'] === id).length;
+  return n ? `<span class="cupi" role="img" aria-label="${n} title${n > 1 ? 's' : ''}" title="${n} title${n > 1 ? 's' : ''}">${`<img src="${cup(key, isTeam)}" alt="">`.repeat(n)}</span>` : ''; };
 const isN = Number.isInteger;
 const fin = p => isN(p) ? 'P' + p : p;
 const cls = r => !r ? 'none' : !isN(r.pos) ? 'dnf' : r.pos <= 3 ? 'p' + r.pos : r.points > 0 ? 'pts' : 'out';
-// 2024 and 2025 ran the real cars: linked from formula1.com, not copied (pages that show them carry a credit). 2026 has the league's own.
+// 2024 and 2025 ran the real cars: linked from formula1.com, not copied (pages that show them carry a credit). 2026 has the league's own, and 2025 F2 borrows the 2026 ones.
 const F1_CARS = { red_bull: 'redbullracing', aston_martin: 'astonmartin', kick_sauber: 'kicksauber', vcarb: { 2024: 'rb', 2025: 'racingbulls' }, haas: { 2024: 'haas', 2025: 'haasf1team' } };
 const carSrc = (id, y) => {
-  if (y === '2026') return `/assets/cars/${id}.webp`;
+  if (['2026', '2026_f2', '2025_f2'].includes(y)) return `/assets/cars/${id}.webp`;
   if (y !== '2024' && y !== '2025') return '';
   const k = F1_CARS[id]?.[y] || F1_CARS[id] || id;
   return `https://media.formula1.com/image/upload/c_lfill,w_600/q_auto/v1740000001/common/f1/${y}/${k}/${y}${k}carright.webp`;
 };
-const pill = (id, db) => teamPill(id, db.teams, '../', '', `/team?id=${id}`);
+const pill = (id, db) => teamPill(id, db.teams, '../', '', `/${id}`);
 
 async function loadAll() {
   const db = await loadDB(), R = {};
@@ -26,7 +30,7 @@ async function loadAll() {
     const s = db.seasons[key], ev = [];
     seasonWeekends(s, R[key]).forEach(w => {
       const main = w[w.length - 1].r || w[0].r;
-      w.forEach(({ r }) => r?.status === 'complete' && ev.push({ key, race: r, flag: main.flag, circuit: main.circuit, sprint: !!r.sprint, name: raceName(main, s) + (r.sprint && w.length > 1 ? ' · Sprint' : ''), res: r.results || [] }));
+      w.forEach(({ r }) => r?.status === 'complete' && ev.push({ key, race: r, slug: raceSlug(r, key, s), flag: main.flag, circuit: main.circuit, sprint: !!r.sprint, name: raceName(main, s) + (r.sprint && w.length > 1 ? ' · Sprint' : ''), res: r.results || [] }));
     });
     return { key, year: key.slice(0, 4), f2: key.includes('f2'), upcoming: s.status === 'upcoming', s, ev };
   });
@@ -110,7 +114,7 @@ function milestones(runs, list, db, titles = []) {
   out.sort((a, b) => a.at - b.at);
   return out.length ? `<div class="tl2">${out.map(({ t, e, key, points }) => e
     ? `<a href="${raceHref(e)}"><span>${label(e.key)}</span><b>${t}</b><span>${e.flag} ${esc(e.name)}</span>${db ? `<span>${esc(db.drivers[e.r.driver].name)}</span>` : ''}</a>`
-    : `<a class="ti" href="/season?year=${key}"><span>${label(key)}</span><b>${db ? t.replace('champion', 'champions') : t}</b><span>${points} points</span></a>`).join('')}</div>` : '';
+    : `<a class="ti" href="/${key}"><span>${label(key)}</span><b>${db ? t.replace('champion', 'champions') : t}</b><span>${points} points</span></a>`).join('')}</div>` : '';
 }
 function best(all) {   // best circuits: most points, then the better average finish
   const by = {};

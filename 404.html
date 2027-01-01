@@ -25,29 +25,29 @@
 
       // 1. Check known core pages
       const corePages = {
-        'seasons': 'pages/seasons.html',
-        'season': 'pages/season.html',
-        'drivers': 'pages/drivers.html',
-        'driver': 'pages/driver.html',
-        'teams': 'pages/teams.html',
-        'team': 'pages/team.html',
-        'records': 'pages/records.html',
-        'elo': 'pages/elo.html',
-        'radio': 'pages/radio.html',
-        'market': 'pages/market.html',
-        'race': 'pages/race.html',
-        'absolute-data': 'pages/absolute-data.html',
-        'absolute_data': 'pages/absolute-data.html',
-        'absolute': 'pages/absolute-data.html',
-        'hub': 'pages/hub.html',
-        'lineup': 'pages/lineup.html',
-        'line-up': 'pages/lineup.html',
-        'line_up': 'pages/lineup.html',
-        'f1_lineup': 'pages/lineup.html?series=f1',
-        'f2_lineup': 'pages/lineup.html?series=f2',
-        'timeline': 'pages/timeline.html',
-        'career-timeline': 'pages/timeline.html',
-        'career_timeline': 'pages/timeline.html'
+        'seasons': 'seasons',
+        'season': 'season',
+        'drivers': 'drivers',
+        'driver': 'driver',
+        'teams': 'teams',
+        'team': 'team',
+        'records': 'records',
+        'elo': 'elo',
+        'radio': 'radio',
+        'market': 'market',
+        'race': 'race',
+        'absolute-data': 'absolute-data',
+        'absolute_data': 'absolute-data',
+        'absolute': 'absolute-data',
+        'hub': 'hub',
+        'lineup': 'lineup',
+        'line-up': 'lineup',
+        'line_up': 'lineup',
+        'f1_lineup': 'lineup?series=f1',
+        'f2_lineup': 'lineup?series=f2',
+        'timeline': 'timeline',
+        'career-timeline': 'timeline',
+        'career_timeline': 'timeline'
       };
 
       if (corePages[cleanSlug]) {
@@ -57,25 +57,25 @@
 
       // 2. Check series shortcuts (f1_teams / f2_teams)
       if (cleanSlug === 'f1_teams' || cleanSlug === 'f1-teams' || cleanSlug === 'f1teams') {
-        window.location.replace(toUrl('pages/teams.html?series=f1') + window.location.hash);
+        window.location.replace(toUrl('teams?series=f1') + window.location.hash);
         return;
       }
       if (cleanSlug === 'f2_teams' || cleanSlug === 'f2-teams' || cleanSlug === 'f2teams') {
-        window.location.replace(toUrl('pages/teams.html?series=f2') + window.location.hash);
+        window.location.replace(toUrl('teams?series=f2') + window.location.hash);
         return;
       }
 
       // 3. Check hub shortcut routes (e.g. hub-ferrari, hub_ferrari)
       if (cleanSlug.startsWith('hub-') || cleanSlug.startsWith('hub_')) {
         const teamKey = cleanSlug.slice(4);
-        window.location.replace(toUrl('pages/hub.html?team=' + encodeURIComponent(teamKey)) + window.location.hash);
+        window.location.replace(toUrl('hub?team=' + encodeURIComponent(teamKey)) + window.location.hash);
         return;
       }
 
       // 4. Check season year vanity URLs (e.g., 2027, 2026, 2025, 2026_f2, 2026-f2)
       if (/^\d{4}(?:_f2|-f2)?$/i.test(cleanSlug)) {
         const yr = cleanSlug.replace('-', '_');
-        window.location.replace(toUrl('pages/season.html?year=' + encodeURIComponent(yr)) + window.location.hash);
+        window.location.replace(toUrl(yr) + window.location.hash);
         return;
       }
 
@@ -108,7 +108,7 @@
 
           const matchedTeamId = teams[cleanSlug] ? cleanSlug : (teamAliases[cleanSlug] || null);
           if (matchedTeamId) {
-            window.location.replace(toUrl('pages/team.html?id=' + encodeURIComponent(matchedTeamId)) + (window.location.hash || ''));
+            window.location.replace(toUrl(matchedTeamId) + (window.location.hash || ''));
             return;
           }
 
@@ -121,7 +121,7 @@
           });
 
           if (match) {
-            window.location.replace(toUrl('pages/driver.html?id=' + encodeURIComponent(match[0])) + (window.location.hash || ''));
+            window.location.replace(toUrl('driver?id=' + encodeURIComponent(match[0])) + (window.location.hash || ''));
             return;
           }
         }

@@ -20,7 +20,7 @@
     ['radio', '/radio', 'Radio Card'],
     ['absolute-data', '/absolute-data', 'Absolute Data'],
   ];
-  const NEWS = 'https://thated.github.io/F1CC-News-Site/index.html';
+  const NEWS = 'https://thated.github.io/F1CC-News-Site/';
   const YOUTUBE = 'https://youtube.com/@ccf1m25';
 
   const header = document.getElementById('site-header');

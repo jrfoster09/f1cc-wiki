@@ -32,24 +32,27 @@
 <footer id="site-footer"></footer>
 
 <script src="../js/core.js"></script>
+<script src="/js/numbers.js"></script>
 <script>
 async function init() {
   DB = await fetch('../data/db.json').then(r=>r.json());
   const params = new URLSearchParams(window.location.search);
+  const slug = (params.get('slug') || location.pathname.split('/').pop().replace(/\.html$/, '')).toLowerCase();   // /2026_Monaco_GP
   const raceId = params.get('id');
-  const season = params.get('season') || DB.meta.currentSeason;
+  const season = params.get('season') || slug.match(/^\d{4}(_f2)?(?=_)/)?.[0] || DB.meta.currentSeason;
   if (season.includes('_f2')) document.body.classList.add('f2-theme');
 
-  document.getElementById('back-link').href = `season?year=${season}`;
+  document.getElementById('back-link').href = `/${season}`;
 
   const raceData = await fetch(`../data/races_${season}.json`).then(r=>r.json()).catch(()=>null);
   if (!raceData) { document.getElementById('content').innerHTML = '<p style="color:var(--text-muted)">Race data not found.</p>'; return; }
 
-  const race = raceData.races.find(r => r.id === raceId);
+  const race = raceData.races.find(r => raceId ? r.id === raceId : raceSlug(r, season, DB.seasons[season]).toLowerCase() === slug);
   if (!race) { document.getElementById('content').innerHTML = '<p style="color:var(--text-muted)">Race not found.</p>'; return; }
 
   // Hero
   const S = DB.seasons[season], title = raceName(race, S);
+  history.replaceState(null, '', raceSlug(race, season, S) + location.hash);
   const weekends = seasonWeekends(S || {}, raceData.races);
   const wk = weekends.findIndex(w => w.some(x => x.c.round === race.round));
   const other = raceData.races.find(r => r !== race && weekends[wk]?.some(x => x.c.round === r.round));   // the weekend's other race
@@ -75,14 +78,14 @@ async function init() {
   let html = '';
 
   // Switch between sprint and Grand Prix, then links to the weekends before and after
-  const href = r => `race?id=${r.id}&season=${season}`;
+  const href = r => `/${raceSlug(r, season, S)}`;
   const mainOf = i => { const w = weekends[i]; return w && raceData.races.find(r => r.round === w[w.length - 1].c.round && (!r.sprint || !raceData.races.some(y => y !== r && y.round === r.round))); };
   const prev = mainOf(wk - 1), next = mainOf(wk + 1);
-  const raceNav = `<nav class="race-nav" aria-label="Other races">
+  const kind = r => r.sprint ? 'Sprint' : isF2Race ? 'Feature race' : 'Grand Prix';
+  html += `<nav class="race-nav" aria-label="Other races">
     ${prev ? `<a href="${href(prev)}">← R${wk} ${prev.flag || ''} ${raceName(prev, S)}</a>` : '<span></span>'}
-    ${next ? `<a href="${href(next)}">R${wk + 2} ${next.flag || ''} ${raceName(next, S)} →</a>` : ''}</nav>${TRACK_CREDIT}`;
-  if (other) html += `<div class="race-switch"><span class="on">${race.sprint ? 'Sprint' : isF2Race ? 'Feature race' : 'Grand Prix'}</span><a href="${href(other)}">${other.sprint ? 'Sprint' : isF2Race ? 'Feature race' : 'Grand Prix'}</a></div>`;
-  else if (race.sprint) html += '<div class="race-switch"><span class="ss-tag">SPRINT WEEKEND</span></div>';
+    ${other ? `<div class="race-switch"><span class="on">${kind(race)}</span><a href="${href(other)}">${kind(other)}</a></div>` : race.sprint ? '<div class="race-switch"><span class="ss-tag">SPRINT WEEKEND</span></div>' : ''}
+    ${next ? `<a href="${href(next)}">R${wk + 2} ${next.flag || ''} ${raceName(next, S)} →</a>` : '<span></span>'}</nav>`;
 
   if (race.double_points) {
     html += `<div style="background:rgba(249,219,85,0.12);border:1px solid rgba(249,219,85,0.35);border-radius:var(--radius);padding:10px 14px;margin-bottom:1.5rem;display:flex;align-items:center;gap:10px;color:var(--gold);font-size:13px;font-weight:600">
@@ -101,7 +104,7 @@ async function init() {
   }
 
   if (race.status !== 'complete' || !race.results || race.results.length === 0) {
-    html += '<div class="card"><p style="color:var(--text-muted)">Results not yet available.</p></div>' + raceNav;
+    html += '<div class="card"><p style="color:var(--text-muted)">Results not yet available.</p></div>' + TRACK_CREDIT;
     document.getElementById('content').innerHTML = html;
     return;
   }
@@ -109,8 +112,23 @@ async function init() {
   const flRow = race.results.find(r => r.fastest_lap);
   const poleRow = race.results.find(r => r.quali_pos === 1);
 
+  // How many times so far, this race included, over every season of the series (sprint wins apart, as on the driver pages)
+  const keys = Object.keys(DB.seasons).filter(k => k.includes('_f2') === isF2Race && DB.seasons[k].status !== 'upcoming').sort();
+  const runs = await Promise.all(keys.map(k => k === season ? raceData : fetch(`../data/races_${k}.json`).then(r => r.json())))
+    .then(all => all.flatMap((x, i) => x.races.filter(r => r.status === 'complete' && r.results?.length).map(r => ({ ...r, key: keys[i] })))).catch(() => null);   // no counts rather than wrong ones
+  const sofar = runs?.filter(r => r.key < season || r.key === season && r.round <= race.round);
+  const here = (runs || []).filter(r => !r.sprint && trackId(r.circuit) && trackId(r.circuit) === trackId(circuit)).reverse();
+  const times = (row, test, what) => { if (!sofar || !row) return '';
+    const n = sofar.filter(r => r.results.some(x => x.driver === row.driver && test(x, r))).length;
+    return `<b class="times" title="${what} so far in ${isF2Race ? 'F2' : 'F1'}, this one included">x${n}</b>`; };
+
   html += podiumHtml(race.results.map(r => ({ icon: DB.drivers[r.driver]?.flag_emoji || '', name: driverLink(r.driver, DB.drivers),
     sub: teamLink(r.team, DB.teams), val: `${r.points ?? '—'} pts`, color: DB.teams[r.team]?.color })));
+
+  // The league's own YouTube videos; the player only loads after a click
+  const vids = (await fetch('../data/videos.json').then(r => r.json()).catch(() => ({})))[raceSlug(race, season, S)];
+  const video = (id, what) => id ? `<a class="vid" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" data-yt="${id}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><span>${what}</span></a>` : '';
+  if (vids) html += `<div class="vids">${video(vids.race, race.sprint ? 'Watch the sprint' : 'Watch the race')}${video(vids.quali, race.sprint ? 'Watch sprint qualifying' : 'Watch qualifying')}</div>`;
 
   // Main result grid
   html += `<div class="result-grid">`;
@@ -153,31 +171,37 @@ async function init() {
   html += `</tbody></table></div></div>`;
 
   // Race facts sidebar
-  html += `<div class="stat-mini">
+  const ord = n => n + (['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th');
+  const place = (w, n) => Number.isInteger(n) ? `${w} ${ord(n)}` : '';
+  const fact = (what, r, n, note) => { if (!r) return '';
+    const d = DB.drivers[r.driver], [fn, ...ln] = (d?.name || r.driver).split(' ');
+    return `<div class="tc" style="--c:${DB.teams[r.team]?.color}"><h3>${what} ${n}</h3><a href="/${r.team}" aria-label="${DB.teams[r.team]?.name}"><img src="${getTeamLogo(r.team)}" alt="" title="${DB.teams[r.team]?.short}"></a>
+      <span>${d?.flag_emoji || ''} ${fn}</span><strong class="xn"><a href="${getDriverSlug(r.driver, DB.drivers)}">${ln.join(' ') || fn}</a></strong><p>${note}</p><div class="n">${raceNum(r.team, d?.seasons?.[season]?.number || d?.number)}</div></div>`; };
+  const w = race.results[0];
+  html += `<div class="stat-mini"><div class="race-facts">
+    ${fact('Winner', w, times(w, (x, r) => x.pos === 1 && !r.sprint === !race.sprint, race.sprint ? 'Sprint wins' : 'Wins'), place('Started', w.quali_pos))}
+    ${fact('Fastest lap', flRow, times(flRow, x => x.fastest_lap, 'Fastest laps'), place('Finished', flRow?.pos))}
+    ${fact('Pole position', poleRow, times(poleRow, x => x.quali_pos === 1, 'Poles'), place('Finished', poleRow?.pos))}</div>
     <div class="stat-mini-row">
-      <div class="stat-mini-label">Winner</div>
-      <div class="stat-mini-val">${driverLink(race.results[0].driver, DB.drivers)}</div>
-      <div class="stat-mini-sub">${teamLink(race.results[0].team, DB.teams)}</div>
-    </div>
-    <div class="stat-mini-row">
-      <div class="stat-mini-label">Fastest Lap</div>
-      <div class="stat-mini-val">${flRow ? driverLink(flRow.driver, DB.drivers) : '—'}</div>
-      ${flRow ? `<div class="stat-mini-sub">${teamLink(flRow.team, DB.teams)}</div>` : ''}
-    </div>
-    <div class="stat-mini-row">
-      <div class="stat-mini-label">Pole Position</div>
-      <div class="stat-mini-val">${poleRow ? driverLink(poleRow.driver, DB.drivers) : '—'}</div>
-      ${poleRow ? `<div class="stat-mini-sub">${teamLink(poleRow.team, DB.teams)}</div>` : ''}
-    </div>
-    <div class="stat-mini-row">
+      <div class="circ">${trackMap(circuit)}</div>
       <div class="stat-mini-label">Circuit</div>
-      <div class="stat-mini-val" style="font-size:14px">${circuit}</div>
+      <div class="stat-mini-val">${circuit.replace(/ Sprint$/, '')}</div>
+      ${here.length ? `<div class="stat-mini-label circ-h">${isF2Race ? 'Feature race' : 'Grand Prix'} winners here</div>
+      <ul class="circ-w">${here.map(r => { const w = r.results[0], on = r.key === season;
+        return `<li${on ? ' class="on"' : ''} style="--c:${DB.teams[w.team]?.color}"><a href="/${raceSlug(r, r.key, DB.seasons[r.key])}">${r.key.slice(0, 4)}</a><span>${DB.drivers[w.driver]?.flag_emoji || ''} ${driverLink(w.driver, DB.drivers)}</span><img src="${getTeamLogo(w.team)}" alt="${DB.teams[w.team]?.short}" title="${DB.teams[w.team]?.short}"></li>`; }).join('')}</ul>` : ''}
     </div>
     ${date ? `<div class="stat-mini-row"><div class="stat-mini-label">Date</div><div class="stat-mini-val" style="font-size:14px">${date}</div></div>` : ''}
   </div>`;
 
-  html += `</div>` + raceNav;
+  html += `</div>` + TRACK_CREDIT;
   document.getElementById('content').innerHTML = html;
+  document.querySelectorAll('.vid').forEach(v => v.onclick = e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;   // these open YouTube in a new tab, as on any link
+    e.preventDefault();
+    const f = document.createElement('iframe');
+    Object.assign(f, { className: 'vid', src: `https://www.youtube-nocookie.com/embed/${v.dataset.yt}?autoplay=1`, title: v.textContent, allow: 'autoplay; fullscreen; picture-in-picture', allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin' });
+    v.replaceWith(f); f.focus();
+  });
 }
 init().then(() => {
   if (window.twemoji) twemoji.parse(document.body, {folder:'svg', ext:'.svg'});
