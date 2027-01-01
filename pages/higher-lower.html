@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Higher or Lower — F1CC Wiki</title>
+  <script src="/js/head.js"></script>
+  <link rel="stylesheet" href="/css/profile.css">
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+<div class="sticky-header">
+  <div id="site-header" data-active="drivers"></div>
+  <script src="/js/layout.js"></script>
+</div>
+
+<div class="hero-strip">
+  <div class="hero-eyebrow">Community Career</div>
+  <h1 class="hero-title">Higher or lower</h1>
+  <p class="hero-sub">Pick the driver who has more. One mistake ends the run. Formula 1 careers only. Also try <a href="/guess">Guess the driver</a>.</p>
+</div>
+
+<main class="page-container" id="main-content">
+  <div class="g-score" id="score"></div>
+  <h2 class="hl-q" id="question">Loading…</h2>
+  <div class="hl" id="cards"></div>
+  <p class="hl-say" id="say" aria-live="polite"></p>
+  <div class="hl-go" id="go"></div>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="/js/core.js"></script>
+<script src="/js/numbers.js"></script>
+<script src="/js/profile.js"></script>
+<script>
+(async () => {
+  const data = await loadAll(), { db } = data, $ = id => document.getElementById(id), pick = l => l[Math.floor(Math.random() * l.length)];
+  const STATS = [['races', 'races'], ['wins', 'wins'], ['podiums', 'podiums'], ['poles', 'poles'], ['fl', 'fastest laps'], ['points', 'points']];
+  const pool = Object.keys(db.drivers).filter(id => data.S.some(x => !x.f2 && x.ev.some(e => e.res.some(r => r.driver === id))))
+    .map(id => { const m = driverModel(data, id); return { d: m.d, num: m.num, team: m.teamId, v: { ...m.t, points: m.points } }; });
+
+  let a, b, stat, over, run = 0, best = 0;
+  try { best = +localStorage.getItem('higher-best') || 0; } catch {}
+  const val = x => x.v[stat[0]];
+  const card = (x, show, done) => `<button class="hl-c${done && val(x) === Math.max(val(a), val(b)) ? ' up' : ''}"${done ? ' disabled' : ''} style="--c:${db.teams[x.team]?.color || '#6b727c'}"><span class="hl-n" aria-hidden="true">${raceNum(x.team, x.num)}</span><img src="${logo(x.team)}" alt="${esc(db.teams[x.team]?.name || '')}"><strong>${x.d.flag_emoji || ''} ${esc(x.d.name)}</strong><b>${show ? val(x) : '?'}</b></button>`;
+  const draw = show => {
+    $('score').innerHTML = `<span>In a row <b>${run}</b></span><span>Best <b>${best}</b></span>`;
+    $('question').textContent = `Who has more ${stat[1]}?`;
+    $('cards').innerHTML = card(a, true, show) + card(b, show, show);
+    $('go').innerHTML = show ? `<button class="hm-btn">${over ? 'Play again' : 'Next'}</button>` : '';
+    if (window.twemoji) twemoji.parse($('cards'), { folder: 'svg', ext: '.svg' });
+  };
+  const next = () => {
+    a = over === false ? b : pick(pool);   // the driver just guessed stays on
+    stat = pick(STATS.filter(s => a.v[s[0]] > 0 && s !== stat)) || STATS[0];   // against 0 the answer is always higher; everyone here has raced
+    b = pick(pool.filter(x => val(x) !== val(a)));
+    over = undefined; $('say').textContent = ''; $('say').className = 'hl-say'; draw(false);
+  };
+  $('cards').onclick = e => {
+    const c = e.target.closest('button');
+    if (!c || over !== undefined) return;
+    const [x, y] = c === $('cards').firstElementChild ? [a, b] : [b, a];
+    over = val(x) < val(y);
+    if (!over) run++;
+    if (run > best) { best = run; try { localStorage.setItem('higher-best', best); } catch {} }
+    $('say').textContent = over ? `Wrong. That run was ${run} in a row.` : 'Right!'; $('say').classList.add(over ? 'lost' : 'won');
+    draw(true);
+    if (over) run = 0;
+    $('go').firstElementChild.focus({ preventScroll: true });
+  };
+  $('go').onclick = e => { if (e.target.closest('button')) { next(); $('cards').firstElementChild.focus({ preventScroll: true }); } };
+  next();
+})();
+</script>
+</body>
+</html>

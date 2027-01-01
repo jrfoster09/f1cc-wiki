@@ -19,7 +19,7 @@
 <div class="hero-strip">
   <div class="hero-eyebrow">Community Career</div>
   <h1 class="hero-title">Guess the driver</h1>
-  <p class="hero-sub">One career, team by team. Whose is it? Every wrong guess opens a hint, and you have five.</p>
+  <p class="hero-sub">One career, team by team. Whose is it? If more drivers took the same path, each of them counts. Every wrong guess opens a hint, and you have five. Also try <a href="/higher-lower">Higher or lower</a>.</p>
 </div>
 
 <main class="page-container" id="main-content">
@@ -61,18 +61,19 @@ function career(id, { db, S }) {
   const data = await loadAll(), { db } = data, $ = id => document.getElementById(id), D = db.drivers;
   const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
   const all = Object.keys(D).map(id => ({ id, steps: career(id, data) })), sign = c => c.steps.map(s => s.team + '|' + s.label).join('>');
-  const pool = all.filter(c => c.steps.filter(s => s.team).length && c.steps.length > 1 && all.filter(o => sign(o) === sign(c)).length === 1);
+  // one round per path: everyone who took it is a right answer, and the hints come from one of them
+  const pool = Object.values(all.filter(c => c.id !== 'rb_33' && c.steps.some(s => s.team)).reduce((o, c) => ((o[sign(c)] ??= []).push(c), o), {}));
   $('names').innerHTML = [...new Set(all.map(c => D[c.id].name.trim()))].sort().map(n => `<option value="${esc(n)}">`).join('');
   const names = [...$('names').options].map(o => o.value);
 
-  let bag = [], now, tries, over, run = 0, best = 0;
+  let bag = [], now, group, tries, over, run = 0, best = 0;
   try { best = +localStorage.getItem('guess-best') || 0; } catch {}
   const step = s => `<div class="g-st" style="--c:${db.teams[s.team]?.color || '#6b727c'}">${s.team ? `<img src="/${getTeamLogo(s.team, '')}" alt=""><b>${esc(db.teams[s.team].short)}</b>` : ''}${s.label ? `<small>${esc(s.label === 'TP' ? 'Team principal' : s.label)}</small>` : ''}${tries.length || over ? `<i>${s.year}</i>` : ''}</div>`;
   const draw = () => {
     const d = D[now.id];
     $('score').innerHTML = `<span>In a row <b>${run}</b></span><span>Best <b>${best}</b></span>`;
     $('path').innerHTML = now.steps.map(step).join('<span class="g-ar" aria-hidden="true">→</span>');
-    $('hints').innerHTML = over ? `<p class="${over}">${over === 'won' ? 'Right!' : 'It was'} ${d.flag_emoji || ''} <a href="${drvHref(d)}">${esc(d.name)}</a></p>`
+    $('hints').innerHTML = over ? `<p class="${over}">${over === 'won' ? 'Right!' : 'It was'} ${group.map(c => `${D[c.id].flag_emoji || ''} <a href="${drvHref(D[c.id])}">${esc(D[c.id].name)}</a>`).join(' or ')}</p>`
       : [tries.length > 1 && `Flag ${d.flag_emoji}`, tries.length > 2 && `Number ${d.number}`, tries.length > 3 && `Starts with ${esc(d.name.trim()[0])}`].filter(Boolean).map(h => `<span>${h}</span>`).join('');
     $('tries').innerHTML = tries.map(t => `<span>${esc(t)}</span>`).join('');
     $('guess').hidden = $('skip').hidden = !!over;
@@ -80,8 +81,8 @@ function career(id, { db, S }) {
     if (window.twemoji) twemoji.parse($('hints'), { folder: 'svg', ext: '.svg' });
   };
   const next = () => {
-    if (!bag.length) bag = pool.filter(c => c !== now).sort(() => Math.random() - .5);   // nobody comes back until all have been
-    now = bag.pop(); tries = []; over = ''; $('guess').value = ''; draw(); $('guess').focus({ preventScroll: true });
+    if (!bag.length) bag = pool.filter(g => g !== group).sort(() => Math.random() - .5);   // nobody comes back until all have been
+    group = bag.pop(); now = group[Math.floor(Math.random() * group.length)]; tries = []; over = ''; $('guess').value = ''; draw(); $('guess').focus({ preventScroll: true });
   };
   const end = how => {
     over = how; run = how === 'won' ? run + 1 : 0;
@@ -95,7 +96,7 @@ function career(id, { db, S }) {
     $('guess').setCustomValidity(!g ? 'Pick a name from the list' : tries.includes(g) ? 'Already tried' : '');
     if (!$('guess').reportValidity()) return;
     $('guess').value = '';
-    if (same(g, D[now.id].name)) return end('won');
+    if (group.some(c => same(g, D[c.id].name))) return end('won');
     tries.push(g);
     tries.length > 4 ? end('lost') : draw();
   };
